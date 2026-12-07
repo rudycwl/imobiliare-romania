@@ -5,7 +5,7 @@ import { MeniuCont } from "./MeniuCont";
 export function CadruCont({ u, children }: { u: { tip: string; email: string | null }; children: React.ReactNode }) {
   return (
     <div className="cadru-cont">
-      <MeniuCont agentie={u.tip === "agentie"} admin={esteAdmin(u.email)} />
+      <MeniuCont agentie={u.tip === "agentie"} dezvoltator={u.tip === "dezvoltator"} admin={esteAdmin(u.email)} />
       <div className="continut-cont">{children}</div>
     </div>
   );

@@ -44,12 +44,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link href="/legislatie">Legislație</Link>
               <Link href="/agentii">Agenții</Link>
               <Link href="/pentru-agentii">Pentru agenții</Link>
+              <Link href="/pentru-dezvoltatori">Pentru dezvoltatori</Link>
               <Link href="/preturi">Prețuri</Link>
               <Link href="/cont/autentificare">Contul meu</Link>
               <Link href="/cont/anunt-nou" className="buton">+ Adaugă anunț</Link>
             </nav>
           </div>
         </header>
+        <nav className="bara-profesionisti" aria-label="Pentru profesioniști">
+          <Link href="/pentru-agentii">Pentru agenții</Link>
+          <Link href="/pentru-dezvoltatori">Pentru dezvoltatori</Link>
+        </nav>
         <main className="container">{children}</main>
         <footer className="footer">
           <div className="container muted subsol">
@@ -58,6 +63,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link href="/indice-preturi">Prețuri pe cartiere</Link>
               <Link href="/proiecte">Proiecte noi</Link>
               <Link href="/pentru-agentii">Pentru agenții</Link>
+              <Link href="/pentru-dezvoltatori">Pentru dezvoltatori</Link>
               <Link href="/preturi">Prețuri</Link>
               <Link href="/legislatie">Legislație</Link>
               <Link href="/termeni">Termeni și condiții</Link>

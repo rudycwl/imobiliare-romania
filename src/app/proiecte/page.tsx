@@ -45,7 +45,7 @@ export default async function ProiectePage({ searchParams }: Props) {
       <div className="oferta">
         <h2>Ești dezvoltator imobiliar?</h2>
         <p>Prezintă-ți proiectul pe CheiaMea, cu toate unitățile și cererile clienților direct pe email.</p>
-        <Link href="/preturi#dezvoltatori" className="buton">Vezi oferta pentru dezvoltatori</Link>
+        <Link href="/pentru-dezvoltatori" className="buton">Pentru dezvoltatori</Link>
       </div>
     </>
   );

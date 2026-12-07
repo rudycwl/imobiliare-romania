@@ -1,82 +1,86 @@
 import Link from "next/link";
-import { Distribuie } from "@/components/Distribuie";
 import type { Metadata } from "next";
-import { LOCURI_FONDATOARE, LUNI_GRATUITE, TERMEN_FONDATOARE, formatData, getInvitatieValabila, locuriRamase } from "@/lib/fondatori";
+import { formatData, getInvitatieValabila } from "@/lib/fondatori";
 
 export const metadata: Metadata = {
   title: "Pentru agenții imobiliare",
-  description: "Zona CheiaMea pentru agenții imobiliare: profil public, oferte nelimitate și clienți din toate județele.",
+  description: "Cont de agenție pe CheiaMea: profil public, anunțurile agenției în toate județele, import din linkul anunțului de pe site-ul agenției.",
 };
 
-const AVANTAJE = [
-  { icon: "🏢", titlu: "Profil public de agenție", text: "Pagina agenției tale, cu logo, date de contact și toate ofertele într-un singur loc." },
-  { icon: "📥", titlu: "Conectezi CRM-ul", text: "Anunțurile vin singure din programul agenției, prin feed XML sau API, ori dintr-un fișier Excel (CSV), în orice abonament." },
-  { icon: "🏷️", titlu: "Insignă „Agenție”", text: "Anunțurile tale apar marcate clar, iar clienții te găsesc la filtrul „Oferit de”." },
-  { icon: "🇷🇴", titlu: "Acoperire națională", text: "Toate cele 41 de județe și Bucureștiul, organizate pe orașe." },
-];
-
-
+// Rudy, 07.12.2026: pagina publică pentru agenții e informativă – fără prețuri, fără oferte, fără contor de locuri.
+// Prețurile și oferta Agenție Fondatoare se văd doar în contul agenției (/cont/abonament). Deciziile din 23.10 (PR #55) și 25.10 (PR #92).
 export default async function PentruAgentiiPage({ searchParams }: { searchParams: Promise<{ cod?: string }> }) {
   const { cod } = await searchParams;
-  const [invitatie, locuri] = await Promise.all([getInvitatieValabila(cod), locuriRamase()]);
+  const invitatie = await getInvitatieValabila(cod);
   const inscriere = invitatie ? `/pentru-agentii/inregistrare?cod=${invitatie.cod}` : "/pentru-agentii/inregistrare";
   return (
-    <>
-      <section className="hero hero-anim">
-        <div className="forme" aria-hidden="true"><span>🏢</span><span>🤝</span><span>🔑</span></div>
+    <div className="pagina-pro">
+      <header className="pro-antet">
         <h1>CheiaMea pentru agenții imobiliare</h1>
-        <p>Un cont dedicat agenției tale, separat de anunțurile persoanelor fizice.</p>
-        {invitatie && (
-          <p className="rezervat">
-            🎟️ Ai o invitație valabilă până la {formatData(invitatie.expiraLa)}.
-          </p>
-        )}
-        <div className="filtre">
-          <Link href={inscriere} className="buton buton-alb">{invitatie ? "Folosește invitația" : "Creează cont de agenție"}</Link>
-          <Link href="/cont/autentificare" className="buton buton-contur">Am deja cont</Link>
-        </div>
-      </section>
-
-      {locuri > 0 && (
-        <div className="banner-fondator">
-          <p className="banner-fondator-titlu">⭐ Agenție Fondatoare: {LUNI_GRATUITE} luni gratuit, apoi 50% reducere pe viață</p>
-          <p>
-            Pentru primele {LOCURI_FONDATOARE} de agenții înscrise până la {formatData(TERMEN_FONDATOARE)}. Mai sunt <strong>{locuri} locuri</strong>.
-            Insigna „Agenție Fondatoare” rămâne permanent pe profil și pe anunțuri, iar ofertele ți le importăm noi.
-          </p>
-          <Link href={inscriere} className="buton">Rezervă locul agenției</Link>
-        </div>
-      )}
-
-      <h2>De ce CheiaMea</h2>
-      <div className="grid">
-        {AVANTAJE.map((a) => (
-          <div key={a.titlu} className="card card-body avantaj">
-            <div className="avantaj-icon" aria-hidden="true">{a.icon}</div>
-            <h3>{a.titlu}</h3>
-            <p className="muted">{a.text}</p>
-          </div>
-        ))}
-      </div>
-
-      {/* Rudy, 07.12.2026: „grila de prețuri pentru agenții să nu fie publică”, „lista de prețuri să fie în contul fiecărei agenții”.
-          Prețurile abonamentelor apar doar în /cont/abonament, după autentificare. */}
-      <section id="abonamente" className="oferta-la-cerere" style={{ marginTop: 24 }}>
-        <h2>Prețuri pentru agenții</h2>
-        <p>
-          Oferta pentru agenții se trimite personalizat, la cerere. După înscriere, prețurile abonamentelor se văd în contul agenției,
-          la „Abonament și prețuri”.
+        <p className="pro-intro">
+          Contul de agenție publică ofertele agenției pe un portal cu anunțuri din toate județele, sub numele agenției și separat de anunțurile
+          proprietarilor.
         </p>
+        {invitatie && <p>Ai o invitație valabilă până la {formatData(invitatie.expiraLa)}.</p>}
         <div className="rand">
           <Link href={inscriere} className="buton">Creează cont de agenție</Link>
-          <a href="mailto:agentii@cheiamea.ro" className="buton buton-contur-inchis">Scrie-ne la agentii@cheiamea.ro</a>
+          <Link href="/cont/autentificare" className="buton buton-contur-inchis">Am deja cont</Link>
         </div>
+      </header>
+
+      <section className="pro-sectiune">
+        <h2>Cum îți aduci anunțurile</h2>
+        <dl className="pro-lista">
+          <dt>Din linkul anunțului de pe site-ul agenției</dt>
+          <dd>
+            În „Adaugă anunț” lipești linkul paginii anunțului de pe site-ul agenției. Completăm formularul cu datele și pozele, tu verifici și publici.
+            După publicare, anunțul se actualizează singur, la 3 ore, după pagina de pe site-ul agenției. Deocamdată merge cu site-urile făcute cu
+            Soft Imobiliar; pentru alte site-uri scrie-ne la <a href="mailto:agentii@cheiamea.ro">agentii@cheiamea.ro</a>.
+          </dd>
+          <dt>Dintr-un fișier Excel (CSV)</dt>
+          <dd>Mai multe anunțuri odată, din „Contul meu” → „Import anunțuri”, după modelul de fișier de acolo.</dd>
+          <dt>Automat, din programul agenției</dt>
+          <dd>
+            Dacă programul agenției (CRM) are export XML sau poate trimite anunțuri prin API, anunțurile se publică și se actualizează singure. Detalii:{" "}
+            <Link href="/pentru-agentii/feed">feed XML</Link> și <Link href="/pentru-agentii/api">API</Link>.
+          </dd>
+        </dl>
       </section>
 
-      <Distribuie url="https://cheiamea.ro/pentru-agentii" text="CheiaMea pentru agenții imobiliare: cont de agenție și anunțuri în toată țara." />
-      <p className="muted" style={{ marginTop: 24 }}>
-        Ai deja un program imobiliar (CRM)? <Link href="/pentru-agentii/feed">Conectează-l în 2 minute</Link> și anunțurile se publică singure. Vezi și <Link href="/agentii">lista agențiilor de pe CheiaMea</Link>.
-      </p>
-    </>
+      <section className="pro-sectiune">
+        <h2>Cum apare agenția pe CheiaMea</h2>
+        <ul>
+          <li>Profil public, în <Link href="/agentii">lista agențiilor</Link>: denumirea agenției, CUI-ul, localitatea, telefonul și toate anunțurile active.</li>
+          <li>Pe fiecare anunț: eticheta „Agenție imobiliară” și numele agenției, cu legătură spre profil.</li>
+          <li>În căutare, clienții pot alege „Oferit de: Agenție imobiliară”.</li>
+          <li>În cont vezi câte vizualizări au avut anunțurile și de câte ori s-a apăsat pe „Sună”.</li>
+        </ul>
+      </section>
+
+      <section className="pro-sectiune">
+        <h2>Cum te înscrii</h2>
+        <ol>
+          <li>Completezi formularul: denumirea agenției, CUI-ul, persoana de contact, e-mailul, telefonul și localitatea.</li>
+          <li>Confirmi adresa de e-mail din mesajul primit. Anunțurile se publică după confirmare.</li>
+          <li>Adaugi anunțurile, în oricare dintre modurile de mai sus.</li>
+        </ol>
+        <Link href={inscriere} className="buton">Creează cont de agenție</Link>
+      </section>
+
+      <section id="abonamente" className="pro-sectiune">
+        <h2>Prețuri</h2>
+        <p>
+          Oferta pentru agenții se trimite personalizat, la cerere. După înscriere, prețurile abonamentelor se văd în contul agenției, la „Abonament și
+          prețuri”.
+        </p>
+      </section>
+
+      <section className="pro-sectiune">
+        <h2>Contact</h2>
+        <p>
+          Te ajutăm la înscriere și la aducerea anunțurilor: <a href="mailto:agentii@cheiamea.ro">agentii@cheiamea.ro</a>.
+        </p>
+      </section>
+    </div>
   );
 }

@@ -36,6 +36,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BAZA}/pentru-agentii` },
     { url: `${BAZA}/pentru-agentii/feed` },
     { url: `${BAZA}/preturi` },
+    { url: `${BAZA}/pentru-dezvoltatori` },
     { url: `${BAZA}/legislatie` },
     { url: `${BAZA}/impozite-locale` },
     { url: `${BAZA}/calculatoare` },

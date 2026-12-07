@@ -17,7 +17,7 @@ export default async function InregistrareAgentiePage({ searchParams }: { search
       <Breadcrumbs items={[{ label: "Pentru agenții", href: "/pentru-agentii" }, { label: "Cont de agenție" }]} />
       <h1>Creează contul agenției</h1>
       {invitatie ? (
-        <p className="succes">🎟️ Invitația ta e valabilă până la {formatData(invitatie.expiraLa)}. Facilitățile agenției le vezi în cont, după înscriere.</p>
+        <p className="succes">Invitația ta e valabilă până la {formatData(invitatie.expiraLa)}. Facilitățile agenției le vezi în cont, după înscriere.</p>
       ) : null}
       <FormularInregistrare tipInitial="agentie" tipuri={["agentie"]} cod={invitatie?.cod} />
       <p className="muted">

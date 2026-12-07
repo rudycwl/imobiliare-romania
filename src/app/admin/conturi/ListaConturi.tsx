@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 
-const TIPURI: Record<string, string> = { "persoana-fizica": "Persoană fizică", firma: "Firmă", agentie: "Agenție" };
+const TIPURI: Record<string, string> = { "persoana-fizica": "Persoană fizică", firma: "Firmă", agentie: "Agenție", dezvoltator: "Dezvoltator" };
 const data = (d: Date) => new Intl.DateTimeFormat("ro-RO", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Bucharest" }).format(d);
 
 /** Conturile înscrise, cele mai noi primele. `complet` adaugă emailul, telefonul și numărul de anunțuri. */

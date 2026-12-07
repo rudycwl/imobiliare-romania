@@ -18,6 +18,7 @@ export const TIPURI_UTILIZATOR: Record<TipUtilizator, string> = {
   "persoana-fizica": "Persoană fizică",
   firma: "Firmă",
   agentie: "Agenție imobiliară",
+  dezvoltator: "Dezvoltator imobiliar",
 };
 
 export function esteTipUtilizator(v: unknown): v is TipUtilizator {

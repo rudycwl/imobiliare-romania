@@ -21,6 +21,7 @@ export default async function ConturiPage({ searchParams }: { searchParams: Prom
           <option value="persoana-fizica">Persoane fizice</option>
           <option value="firma">Firme</option>
           <option value="agentie">Agenții</option>
+          <option value="dezvoltator">Dezvoltatori</option>
         </select>
         <button type="submit">Caută</button>
       </form>
