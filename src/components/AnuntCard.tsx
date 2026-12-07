@@ -13,7 +13,7 @@ export function AnuntCard({ a, curs = null }: { a: AnuntCuProprietar; curs?: num
     <Link href={`/anunt/${a.id}`} className={a.evidentiat ? "card evidentiat" : "card"}>
       <div className="card-img" style={{ background: a.imagine }}>
         <span>{TIPURI[a.tip]}</span>
-        <span className={`badge badge-${u.tip}`}>{u.fondator ? "⭐ " : ""}{TIPURI_UTILIZATOR[u.tip]}</span>
+        <span className={`badge badge-${u.tip}`}>{TIPURI_UTILIZATOR[u.tip]}</span>
         <Favorit id={a.id} />
       </div>
       <div className="card-body">

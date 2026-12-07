@@ -40,7 +40,7 @@ export type Anunt = {
  * - firma: persoană juridică ce nu e agenție (dezvoltator, firmă cu imobile proprii)
  * - agentie: firmă de imobiliare, cu profil public și agenți
  */
-export type TipUtilizator = "persoana-fizica" | "firma" | "agentie";
+export type TipUtilizator = "persoana-fizica" | "firma" | "agentie" | "dezvoltator";
 
 export type Utilizator = {
   id: string;

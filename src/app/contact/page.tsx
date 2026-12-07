@@ -14,7 +14,7 @@ export default function ContactPage() {
         {FIRMA.telefon && <> Telefon: <a href={`tel:${FIRMA.telefon.replace(/\s/g, "")}`}><strong>{FIRMA.telefon}</strong></a>.</>}
       </p>
       <p>
-        Agențiile imobiliare au o zonă separată: <Link href="/pentru-agentii">Pentru agenții</Link>.
+        Agențiile imobiliare și dezvoltatorii au zone separate: <Link href="/pentru-agentii">Pentru agenții</Link>, <Link href="/pentru-dezvoltatori">Pentru dezvoltatori</Link>.
       </p>
       <h2>Date de identificare</h2>
       <ul>

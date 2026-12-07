@@ -8,7 +8,7 @@ import { FormularInregistrare } from "./Formular";
 export const metadata: Metadata = { title: "Creează cont" };
 
 // Agențiile au pagina lor de înscriere, separată: /pentru-agentii/inregistrare.
-const VALIDE: TipUtilizator[] = ["persoana-fizica", "firma"];
+const VALIDE: TipUtilizator[] = ["persoana-fizica", "firma", "dezvoltator"];
 
 export default async function InregistrarePage({ searchParams }: { searchParams: Promise<{ tip?: string }> }) {
   if (await utilizatorCurent()) redirect("/cont");
@@ -21,6 +21,9 @@ export default async function InregistrarePage({ searchParams }: { searchParams:
       <FormularInregistrare tipInitial={tipInitial} tipuri={VALIDE} />
       <p className="muted">
         Ești agenție imobiliară? <Link href="/pentru-agentii">Vezi zona pentru agenții</Link>
+      </p>
+      <p className="muted">
+        Ești dezvoltator imobiliar? <Link href="/pentru-dezvoltatori">Vezi zona pentru dezvoltatori</Link>
       </p>
       <p className="muted">
         Ai deja cont? <Link href="/cont/autentificare">Autentifică-te</Link>

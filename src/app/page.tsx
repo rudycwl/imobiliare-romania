@@ -4,13 +4,12 @@ import { cautaAnunturi, numarAnunturi } from "@/lib/anunturi";
 import { STIRE_TVA } from "@/lib/continut";
 import { citesteStiri, citesteStiriPiata, impoziteOrasDb } from "@/lib/continut-db";
 import { TIPURI } from "@/lib/etichete";
-import { formatData, LOCURI_FONDATOARE, locuriRamase, LUNI_GRATUITE, TERMEN_FONDATOARE } from "@/lib/fondatori";
 import { getOras, JUDETE } from "@/lib/geo";
 import { caleImpozite } from "@/lib/impozite-locale";
 import { indiceOras } from "@/lib/indice";
 import { MAX_POZE } from "@/lib/poze";
 import { citesteTexte } from "@/lib/setari";
-import { ANUNTURI_GRATUITE, LUNI_GRATUITE_PROIECT, PRET_PROIECT_LUNAR, REDUCERE_FONDATOARE, ZILE_VALABILITATE, lei } from "@/lib/tarife";
+import { ANUNTURI_GRATUITE, ZILE_VALABILITATE } from "@/lib/tarife";
 
 // Regenerată cel mult o dată pe minut: pagina rămâne statică și rapidă.
 export const revalidate = 60;
@@ -51,7 +50,7 @@ const UNELTE = [
 ];
 
 export default async function Home() {
-  const [{ anunturi }, numar, texte, STIRI, STIRI_PIATA, indice, impozitPornire, locuri] = await Promise.all([
+  const [{ anunturi }, numar, texte, STIRI, STIRI_PIATA, indice, impozitPornire] = await Promise.all([
     cautaAnunturi({}, 8),
     numarAnunturi(),
     citesteTexte(),
@@ -59,7 +58,6 @@ export default async function Home() {
     citesteStiriPiata(),
     indiceOras(PORNIRE.judet, PORNIRE.oras),
     impoziteOrasDb(PORNIRE.judet, PORNIRE.oras),
-    locuriRamase(),
   ]);
   const BANDA = texte.banda;
   const orasPornire = getOras(PORNIRE.judet, PORNIRE.oras)?.nume ?? "Iași";
@@ -296,24 +294,20 @@ export default async function Home() {
         </section>
 
         <section className="profesionisti" aria-label="Pentru profesioniști">
-          {locuri > 0 && (
-            <div className="profesionist profesionist-inchis">
-              <span className="pastila pastila-portocalie">{locuri === 1 ? "Mai e 1 loc" : `Mai sunt ${locuri} ${locuri % 100 >= 20 || locuri % 100 === 0 ? "de " : ""}locuri`} din {LOCURI_FONDATOARE}</span>
-              <h2>Agenție Fondatoare</h2>
-              <p>
-                {LUNI_GRATUITE} luni gratuit, apoi {Math.round(REDUCERE_FONDATOARE * 100)}% reducere pe viață la abonament. Insigna „Agenție Fondatoare”
-                pe profil și pe anunțuri. Importul din fișier CSV și accesul prin API, incluse.
-              </p>
-              <p className="mic">Ofertă valabilă până la {formatData(TERMEN_FONDATOARE)}.</p>
-              <Link href="/pentru-agentii" className="buton-plin buton-plin-alb">Înscrie agenția</Link>
-            </div>
-          )}
+          <div className="profesionist profesionist-inchis">
+            <span className="pastila">Pentru agenții</span>
+            <h2>Cont de agenție</h2>
+            <p>
+              Profil public al agenției și toate anunțurile ei pe CheiaMea. Anunțurile vin din linkul de pe site-ul agenției, dintr-un fișier sau
+              din programul agenției.
+            </p>
+            <Link href="/pentru-agentii" className="buton-plin buton-plin-alb">Pentru agenții</Link>
+          </div>
           <div className="profesionist">
             <span className="pastila">Pentru dezvoltatori</span>
             <h2>Proiecte noi</h2>
             <p>Pagină de proiect cu galerie, hartă și lista unităților, cu preț și disponibilitate. Cererile clienților ajung direct la dezvoltator.</p>
-            <p className="mic">{LUNI_GRATUITE_PROIECT} luni gratuit, apoi {lei(PRET_PROIECT_LUNAR)} / lună pe proiect.</p>
-            <Link href="/proiecte" className="buton-plin">Vezi proiectele</Link>
+            <Link href="/pentru-dezvoltatori" className="buton-plin">Pentru dezvoltatori</Link>
           </div>
         </section>
 

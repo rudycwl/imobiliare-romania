@@ -7,8 +7,9 @@ import { inregistrare } from "../actiuni";
 
 const OPTIUNI: { tip: TipUtilizator; titlu: string; text: string }[] = [
   { tip: "persoana-fizica", titlu: "Persoană fizică", text: "Vând sau închiriez propria locuință." },
-  { tip: "firma", titlu: "Firmă", text: "Dezvoltator sau firmă cu imobile proprii." },
-  { tip: "agentie", titlu: "Agenție imobiliară", text: "Profil public de agenție, oferte nelimitate." },
+  { tip: "firma", titlu: "Firmă", text: "Firmă cu imobile proprii." },
+  { tip: "dezvoltator", titlu: "Dezvoltator imobiliar", text: "Proiecte noi: pagină de proiect cu unitățile disponibile." },
+  { tip: "agentie", titlu: "Agenție imobiliară", text: "Profil public de agenție și anunțurile agenției." },
 ];
 
 export function FormularInregistrare({ tipInitial, tipuri, cod }: { tipInitial: TipUtilizator; tipuri: TipUtilizator[]; cod?: string }) {
@@ -39,7 +40,7 @@ export function FormularInregistrare({ tipInitial, tipuri, cod }: { tipInitial: 
       {juridic && (
         <>
           <label>
-            Denumire {tip === "agentie" ? "agenție" : "firmă"}
+            Denumire {tip === "agentie" ? "agenție" : tip === "dezvoltator" ? "dezvoltator (firma)" : "firmă"}
             <input name="denumire" defaultValue={v?.denumire} required maxLength={120} autoComplete="organization" />
           </label>
           <label>

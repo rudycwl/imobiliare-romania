@@ -41,7 +41,6 @@ export default function FeedAgentiiPage() {
         <li>anunțurile noi din program apar pe CheiaMea în cel mult 3 ore, cu poze;</li>
         <li>prețurile și textele modificate în program se actualizează automat, iar scăderile de preț le trimitem pe email cumpărătorilor interesați;</li>
         <li>proprietățile vândute sau retrase din program dispar și de pe CheiaMea;</li>
-        <li>Agențiile Fondatoare au 6 luni gratuit, apoi 50% reducere pe viață.</li>
       </ul>
 
       <h2>Pașii</h2>

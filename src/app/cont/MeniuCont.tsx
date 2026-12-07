@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { deconectare } from "./actiuni";
 
 /** Meniul „Contul meu”: în stânga pe calculator, bandă sus pe telefon. */
-export function MeniuCont({ agentie, admin }: { agentie: boolean; admin: boolean }) {
+export function MeniuCont({ agentie, dezvoltator = false, admin }: { agentie: boolean; dezvoltator?: boolean; admin: boolean }) {
   const cale = usePathname();
   const legaturi = [
     { href: "/cont", text: "Anunțurile mele" },
@@ -13,6 +13,7 @@ export function MeniuCont({ agentie, admin }: { agentie: boolean; admin: boolean
     { href: "/cont/cautari", text: "🔔 Căutări salvate" },
     { href: "/cont/plati", text: "Plăți și facturi" },
     ...(agentie ? [{ href: "/cont/import", text: "Import anunțuri" }, { href: "/cont/abonament", text: "Abonament și prețuri" }] : []),
+    ...(dezvoltator ? [{ href: "/cont/tarif", text: "Tarif și servicii" }] : []),
     { href: "/cont/recomanda", text: "Recomandă CheiaMea" },
     { href: "/cont/setari", text: "Setări cont" },
     ...(admin ? [{ href: "/admin/moderare", text: "Moderare anunțuri" }] : []),
