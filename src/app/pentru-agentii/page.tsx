@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Distribuie } from "@/components/Distribuie";
 import type { Metadata } from "next";
-import { TabelAbonamente } from "@/components/TabelAbonamente";
 import { LOCURI_FONDATOARE, LUNI_GRATUITE, TERMEN_FONDATOARE, formatData, getInvitatieValabila, locuriRamase } from "@/lib/fondatori";
 
 export const metadata: Metadata = {
@@ -60,9 +59,19 @@ export default async function PentruAgentiiPage({ searchParams }: { searchParams
         ))}
       </div>
 
-      <div id="abonamente" style={{ marginTop: 24 }}>
-        <TabelAbonamente ofertaFondator={locuri > 0} />
-      </div>
+      {/* Rudy, 07.12.2026: „grila de prețuri pentru agenții să nu fie publică”, „lista de prețuri să fie în contul fiecărei agenții”.
+          Prețurile abonamentelor apar doar în /cont/abonament, după autentificare. */}
+      <section id="abonamente" className="oferta-la-cerere" style={{ marginTop: 24 }}>
+        <h2>Prețuri pentru agenții</h2>
+        <p>
+          Oferta pentru agenții se trimite personalizat, la cerere. După înscriere, prețurile abonamentelor se văd în contul agenției,
+          la „Abonament și prețuri”.
+        </p>
+        <div className="rand">
+          <Link href={inscriere} className="buton">Creează cont de agenție</Link>
+          <a href="mailto:agentii@cheiamea.ro" className="buton buton-contur-inchis">Scrie-ne la agentii@cheiamea.ro</a>
+        </div>
+      </section>
 
       <Distribuie url="https://cheiamea.ro/pentru-agentii" text="CheiaMea pentru agenții imobiliare: cont de agenție și anunțuri în toată țara." />
       <p className="muted" style={{ marginTop: 24 }}>
