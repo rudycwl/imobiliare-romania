@@ -8,7 +8,7 @@ import { formatData } from "@/lib/fondatori";
 import { CadruCont } from "../CadruCont";
 import { ABONAMENTE, LUNI_PLATITE_PE_AN, lei, pretAnual, pretLunar } from "@/lib/tarife";
 
-export const metadata: Metadata = { title: "Abonamentul agenției", robots: { index: false } };
+export const metadata: Metadata = { title: "Abonament și prețuri", robots: { index: false } };
 
 export default async function AbonamentPage() {
   const s = await utilizatorCurent();
@@ -20,7 +20,7 @@ export default async function AbonamentPage() {
   const gratuit = u.gratuitPanaLa && u.gratuitPanaLa > acum;
   return (
     <CadruCont u={s}>
-      <h1>Abonamentul agenției</h1>
+      <h1>Abonament și prețuri</h1>
       {u.abonamentPanaLa && u.abonamentPanaLa > acum ? (
         <p className="succes">Ai abonamentul <strong>{activ?.nume}</strong> până la {formatData(u.abonamentPanaLa)}. Dacă plătești din nou același abonament, perioada se adaugă.</p>
       ) : gratuit ? (
@@ -40,10 +40,8 @@ export default async function AbonamentPage() {
               Pe lună: {a.credite.reactualizari} reactualizări{a.credite.top7 > 0 && `, ${a.credite.top7} × Top în oraș 7 zile`}
               {a.extra && `, ${a.extra}`}
             </p>
-            <p className="pret">
-              {u.fondator && <span className="pret-vechi">{lei(a.pret)}</span>}
-              {lei(pretLunar(a, u.fondator))} / lună
-            </p>
+            <p className="pret">{lei(pretLunar(a, u.fondator))} / lună</p>
+            {u.fondator && <p className="muted small">Preț de listă {lei(a.pret)} / lună; ca Agenție Fondatoare plătești 50%.</p>}
             <Link href={`/cont/plata?abonament=${a.cod}`} className="buton">Plătește 30 de zile</Link>
             <Link href={`/cont/plata?abonament=${a.cod}&anual=1`} className="buton buton-contur-inchis">
               12 luni: {lei(pretAnual(a, u.fondator))} ({LUNI_PLATITE_PE_AN} luni plătite)
