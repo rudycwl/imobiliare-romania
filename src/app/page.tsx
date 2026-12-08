@@ -22,8 +22,9 @@ const ORASE = [
   { slug: "brasov", nume: "Brașov", c: "#a16207" },
 ];
 
-/** Reședințele de județ (primul oraș din lista fiecărui județ), în ordine alfabetică; Bucureștiul duce la pagina lui. */
-const RESEDINTE = JUDETE.map((j) =>
+/** Celelalte reședințe de județ (primul oraș din lista fiecărui județ), în ordine alfabetică; Bucureștiul duce la pagina lui. */
+// Fără orașele care au deja placă cu poză mai sus (Rudy, 08.12.2026: „nu are rost sa se repete”).
+const RESEDINTE = JUDETE.filter((j) => !["iasi", "bucuresti", "cluj", "timis", "constanta", "brasov"].includes(j.slug)).map((j) =>
   j.slug === "bucuresti" ? { href: "/bucuresti", nume: "București" } : { href: `/${j.slug}/${j.orase[0].slug}`, nume: j.orase[0].nume },
 ).sort((a, b) => a.nume.localeCompare(b.nume, "ro"));
 
