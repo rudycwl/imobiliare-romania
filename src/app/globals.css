@@ -832,9 +832,11 @@ a:hover .sageata { transform: translateX(4px); }
 @media (max-width: 760px) {
   .a2-erou { min-height: 0; align-items: flex-end; }
   /* Pe telefon poza se vede sus (fereastra, fotoliile), iar textul și căutarea stau dedesubt, pe fundal mai închis. */
-  .a2-erou-foto img { object-position: center 40%; }
-  .a2-erou::after { background: linear-gradient(180deg, rgba(8, 20, 40, .05) 0, rgba(8, 20, 40, .25) 190px, rgba(8, 20, 40, .78) 320px, rgba(8, 20, 40, .85) 100%); }
-  .acasa .a2-erou-interior { padding-top: 120px; padding-bottom: 28px; }
+  /* Pe telefon: poza (canapeaua și fereastra) ocupă partea de sus; textul și căutarea stau dedesubt, pe fundal închis. */
+  .a2-erou-foto { height: 300px; bottom: auto; }
+  .a2-erou-foto img { object-position: center 45%; }
+  .a2-erou::after { background: linear-gradient(180deg, rgba(8, 20, 40, 0) 0, rgba(8, 20, 40, .05) 140px, rgba(30, 41, 59, .85) 260px, #1e293b 300px, #1e293b 100%); }
+  .acasa .a2-erou-interior { padding-top: 190px; padding-bottom: 28px; }
   .a2-erou h1 { font-size: 1.9rem; }
   .a2-erou-desc { font-size: 1rem; }
   .a2-orase { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
