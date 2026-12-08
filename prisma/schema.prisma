@@ -33,6 +33,8 @@ model Utilizator {
   /// Ce a răspuns ANAF la înscriere (denumire, CAEN, stare), pentru verificare în /admin/conturi.
   anafDenumire         String?
   anafCaen             String?
+  /// De ce n-a răspuns ANAF la înscriere (dacă n-a răspuns).
+  anafEroare           String?
   /// Site-ul agenției, declarat la înscriere (pentru corelarea cu CUI-ul).
   site                 String?
   /// Nr. Registrul Comerțului, pentru facturile firmelor și agențiilor.
