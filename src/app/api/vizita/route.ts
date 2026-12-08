@@ -8,7 +8,7 @@ import { COOKIE_REF, COOKIE_SURSA, determinaSursa, DURATA_COOKIE } from "@/lib/a
 
 /**
  * Înregistrează o vizită nouă (o dată pe sesiune, fără date personale). Cookie-urile cu sursa primei vizite și recomandarea
- * se pun doar cu acordul din bannerul de cookie-uri (cm_cookie=da); `doarCookie` le pune după acord fără să numere din nou vizita,
+ * se pun doar cu acordul din bannerul de cookie-uri (cm_cookie=da, s sau sm); `doarCookie` le pune după acord fără să numere din nou vizita,
  * iar `stergeCookie` le șterge la „Doar necesare”.
  */
 export async function POST(req: NextRequest) {
@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
       },
     });
 
-  if (req.cookies.get("cm_cookie")?.value !== "da") return r;
+  if (!["da", "s", "sm"].includes(req.cookies.get("cm_cookie")?.value ?? "")) return r;
   const optiuni = { maxAge: DURATA_COOKIE, httpOnly: true, sameSite: "lax" as const, secure: req.nextUrl.protocol === "https:", path: "/" };
   // Prima atingere contează: nu suprascriem sursa sau recomandarea deja salvate.
   if (!req.cookies.has(COOKIE_SURSA)) r.cookies.set(COOKIE_SURSA, s.sursa, optiuni);

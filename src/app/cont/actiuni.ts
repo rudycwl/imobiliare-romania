@@ -129,7 +129,8 @@ export async function inregistrare(_: Stare, f: FormData): Promise<Stare> {
       return esec("Există deja un cont cu acest email.", f);
     throw e;
   }
-  redirect("/cont");
+  // ?bun-venit=1: contul nou se numără în GA4 / pixel (doar cu acordul din bannerul de cookie-uri).
+  redirect("/cont?bun-venit=1");
 }
 
 export async function autentificare(_: Stare, f: FormData): Promise<Stare> {
@@ -249,7 +250,7 @@ export async function publicaAnunt(_: Stare, f: FormData): Promise<Stare> {
   revalidatePath("/");
   if (u.tip === "agentie") revalidatePath(`/agentii/${u.slug}`);
   // Pozele se adaugă imediat după publicare, dacă stocarea (Cloudflare R2) e configurată.
-  redirect(stocareConfigurata() ? `/cont/anunt/${a.id}/poze?nou=1` : `/anunt/${a.id}`);
+  redirect(stocareConfigurata() ? `/cont/anunt/${a.id}/poze?nou=1` : `/anunt/${a.id}?nou=1`);
 }
 
 /** Salvează modificările unui anunț propriu; valabilitatea și promovările rămân neschimbate. */
