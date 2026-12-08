@@ -22,6 +22,11 @@ const ORASE = [
   { slug: "brasov", nume: "Brașov", c: "#a16207" },
 ];
 
+/** Reședințele de județ (primul oraș din lista fiecărui județ), în ordine alfabetică; Bucureștiul duce la pagina lui. */
+const RESEDINTE = JUDETE.map((j) =>
+  j.slug === "bucuresti" ? { href: "/bucuresti", nume: "București" } : { href: `/${j.slug}/${j.orase[0].slug}`, nume: j.orase[0].nume },
+).sort((a, b) => a.nume.localeCompare(b.nume, "ro"));
+
 export default async function Home() {
   const [{ anunturi }, numar] = await Promise.all([cautaAnunturi({}, 8), numarAnunturi()]);
   const MARI = ["bucuresti", "cluj", "timis", "iasi", "constanta", "brasov", "prahova", "bihor"];
@@ -110,6 +115,12 @@ export default async function Home() {
               </Link>
             ))}
           </div>
+          {/* Rudy, 08.12.2026: „doar cateva orase?” – sub plăci, toate reședințele de județ. */}
+          <nav className="a2-toate-orasele" aria-label="Toate orașele">
+            {RESEDINTE.map((o) => (
+              <Link key={o.href} href={o.href}>{o.nume}</Link>
+            ))}
+          </nav>
           <p className="a2-toate-judetele"><Link href="/harta">Toate județele, pe hartă <span className="sageata">→</span></Link></p>
         </section>
 

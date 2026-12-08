@@ -13,6 +13,12 @@ const inter = Inter({ subsets: ["latin", "latin-ext"], display: "swap", variable
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://cheiamea.ro";
 
+/** Orașele din subsol: cele mai mari; toate reședințele de județ sunt pe prima pagină și pe /harta. */
+const ORASE_SUBSOL: [string, string][] = [
+  ["/bucuresti", "București"], ["/cluj/cluj-napoca", "Cluj-Napoca"], ["/iasi/iasi", "Iași"], ["/timis/timisoara", "Timișoara"],
+  ["/constanta/constanta", "Constanța"], ["/brasov/brasov", "Brașov"], ["/dolj/craiova", "Craiova"], ["/galati/galati", "Galați"],
+];
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
   title: { default: "CheiaMea – anunțuri imobiliare din toată țara", template: "%s | CheiaMea" },
@@ -60,28 +66,52 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main className="container">{children}</main>
         <footer className="footer">
           <div className="container muted subsol">
-            <nav className="subsol-linkuri">
-              <Link href="/harta">Caută pe hartă</Link>
-              <Link href="/indice-preturi">Prețuri pe cartiere</Link>
-              <Link href="/proiecte">Proiecte noi</Link>
-              <Link href="/pentru-agentii">Pentru agenții</Link>
-              <Link href="/pentru-dezvoltatori">Pentru dezvoltatori</Link>
-              <Link href="/preturi">Prețuri</Link>
-              <Link href="/legislatie">Legislație</Link>
-              <Link href="/impozite-locale">Impozite locale</Link>
-              <Link href="/calculatoare">Calculatoare</Link>
-              <Link href="/agentii">Agenții</Link>
-              <Link href="/termeni">Termeni și condiții</Link>
-              <Link href="/confidentialitate">Confidențialitate și cookie-uri</Link>
-              <SetariCookie />
-              <Link href="/anulare-rambursare">Anulare și rambursare</Link>
-              <Link href="/livrare">Livrare</Link>
-              <Link href="/retragere">Retragere din contract</Link>
-              <Link href="/contact">Contact</Link>
-              <a href="https://www.instagram.com/cheiamea.ro/" target="_blank" rel="noopener noreferrer">Instagram</a>
-              <a href="https://www.facebook.com/profile.php?id=61595984848998" target="_blank" rel="noopener noreferrer">Facebook</a>
-              <a href="https://www.pinterest.com/cheiamearo/" target="_blank" rel="noopener noreferrer">Pinterest</a>
-            </nav>
+            {/* Subsolul pe coloane (Rudy, 08.12.2026: „footerul sitetului este dezorganizat”). */}
+            <div className="subsol-coloane">
+              <div className="subsol-marca">
+                <strong>CheiaMea</strong>
+                <p>Anunțuri imobiliare din toată țara: apartamente, case, terenuri și spații, de vânzare și de închiriat.</p>
+                <p className="subsol-retele">
+                  <a href="https://www.instagram.com/cheiamea.ro/" target="_blank" rel="noopener noreferrer">Instagram</a>
+                  <a href="https://www.facebook.com/profile.php?id=61595984848998" target="_blank" rel="noopener noreferrer">Facebook</a>
+                  <a href="https://www.pinterest.com/cheiamearo/" target="_blank" rel="noopener noreferrer">Pinterest</a>
+                </p>
+              </div>
+              <nav aria-label="Caută">
+                <h2>Caută</h2>
+                <Link href="/cautare">Toate anunțurile</Link>
+                <Link href="/harta">Caută pe hartă</Link>
+                <Link href="/proiecte">Proiecte noi</Link>
+                <Link href="/indice-preturi">Prețuri pe cartiere</Link>
+                <Link href="/agentii">Agenții imobiliare</Link>
+              </nav>
+              <nav aria-label="Orașe">
+                <h2>Orașe</h2>
+                {ORASE_SUBSOL.map(([href, nume]) => (
+                  <Link key={href} href={href}>{nume}</Link>
+                ))}
+              </nav>
+              <nav aria-label="Ghiduri">
+                <h2>Ghiduri</h2>
+                <Link href="/legislatie">Legislație</Link>
+                <Link href="/impozite-locale">Impozite locale</Link>
+                <Link href="/calculatoare">Calculatoare</Link>
+                <h2>Profesioniști</h2>
+                <Link href="/pentru-agentii">Pentru agenții</Link>
+                <Link href="/pentru-dezvoltatori">Pentru dezvoltatori</Link>
+                <Link href="/preturi">Prețuri</Link>
+              </nav>
+              <nav aria-label="Legal">
+                <h2>Legal</h2>
+                <Link href="/termeni">Termeni și condiții</Link>
+                <Link href="/confidentialitate">Confidențialitate și cookie-uri</Link>
+                <SetariCookie />
+                <Link href="/anulare-rambursare">Anulare și rambursare</Link>
+                <Link href="/livrare">Livrare</Link>
+                <Link href="/retragere">Retragere din contract</Link>
+                <Link href="/contact">Contact</Link>
+              </nav>
+            </div>
             <div className="subsol-plati">
               <span>Plăți securizate cu cardul prin</span>
               <a href="https://netopia-payments.com" target="_blank" rel="noopener noreferrer" className="netopia">
