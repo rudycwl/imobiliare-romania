@@ -89,7 +89,7 @@ export function CalculatorImpozit({ cota: cotaOras, rang: rangOras = "II", bonif
         <strong>{lei.format(r.impozit)} lei</strong>
         {bonificatie > 0 && <span>Dacă plătești tot până la 31 martie: {lei.format(r.cuBonificatie)} lei</span>}
         <span>Suprafață construită: {lei.format(r.construita)} m² · valoare impozabilă: {lei.format(r.valoare)} lei</span>
-        {r.lux > 0 && <span>Include {lei.format(r.lux)} lei pentru partea de peste 2.500.000 lei (0,9%).</span>}
+        {r.lux > 0 && <span>Include {lei.format(r.lux)} lei impozit pe clădirile de valoare mare (0,9% din partea de peste 2.500.000 lei, Codul fiscal art. 500²), separat de impozitul local; bonificația primăriei nu se aplică acestei sume.</span>}
         <small>Estimare după Codul fiscal 2026. Suma exactă o afli de la direcția de impozite locale.</small>
       </div>
     </div>

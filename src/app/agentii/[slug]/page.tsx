@@ -28,6 +28,7 @@ export default async function AgentiePage({ params }: Props) {
   return (
     <>
       <Breadcrumbs items={[{ href: "/agentii", label: "Agenții" }, { label: a.nume }]} />
+      <h1 className="ascuns-vizual">{a.nume}</h1>
       <Vanzator u={a} />
       <p className="muted">
         {getOras(a.judet, a.oras)?.nume}, {getJudet(a.judet)?.nume} · Tel. {a.telefon}

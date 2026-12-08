@@ -55,7 +55,8 @@ export function calculeazaImpozit(d: DateCladire) {
   const valoare = construita * peMp * coeficient(d.zona, d.rang) * (1 - d.reducereVechime / 100);
   const lux = valoare > PRAG_LUX ? (valoare - PRAG_LUX) * 0.009 : 0;
   const impozit = valoare * (d.cota / 100) + lux;
-  return { construita, valoare, lux, impozit, cuBonificatie: impozit * (1 - d.bonificatie / 100) };
+  // Bonificația primăriei (art. 462) e doar pentru impozitul pe clădiri; impozitul de 0,9% (art. 500², Titlul IX¹) e separat.
+  return { construita, valoare, lux, impozit, cuBonificatie: valoare * (d.cota / 100) * (1 - d.bonificatie / 100) + lux };
 }
 
 /** Prima cotă procentuală dintr-un text de pe pagina orașului, ex. „0,107%” → 0.107. */

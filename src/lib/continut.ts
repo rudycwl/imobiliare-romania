@@ -16,7 +16,7 @@ export const COD_FISCAL: Sursa = { nume: "Codul fiscal (Legea 227/2015), Portal 
 export const BANDA: { eticheta: string; text: string; href: string }[] = [
   { eticheta: "Impozite locale", text: "Impozitul pe clădiri în 2026, oraș cu oraș: cote, reduceri, termene, cu link la hotărârea primăriei", href: "/impozite-locale" },
   { eticheta: "Legislație", text: "TVA 9% la locuințe noi s-a aplicat până la 30 septembrie 2026 (Legea 161/2026). Vezi ce se aplică acum", href: "/legislatie#tva" },
-  { eticheta: "Vânzători", text: "Impozit la vânzare: 3% sub 3 ani de deținere, 1% peste 3 ani, fără plafon neimpozabil", href: "/legislatie#vanzatori" },
+  { eticheta: "Vânzători", text: "Impozit la vânzare: 3% la deținere de cel mult 3 ani, 1% peste 3 ani, fără plafon neimpozabil", href: "/legislatie#vanzatori" },
   { eticheta: "Clădiri vechi", text: "Din 2026: valoarea impozabilă scade cu 15% la clădirile de 50–100 de ani și cu 25% peste 100 de ani", href: "/legislatie#noutati" },
   { eticheta: "Calculator", text: "Cât ai plăti pe lună pentru o locuință? Calculează rata în câteva secunde", href: "/#credit" },
 ];
@@ -27,7 +27,7 @@ export const STIRI: Stire[] = [
     data: "04.08.2026",
     categorie: "TVA locuințe",
     titlu: "TVA 9% la locuințe noi, prelungit până la 30 septembrie 2026",
-    text: "Cota de 9% s-a putut aplica până la 30 septembrie 2026 pentru o singură locuință de cel mult 120 m² utili și 600.000 lei fără TVA, dacă antecontractul cu avans a fost semnat până la 1 august 2025. Cine a cumpărat între 1 august 2026 și intrarea în vigoare a legii cu TVA standard poate cere diferența, din 1 octombrie 2026, după procedura ANAF.",
+    text: "Cota de 9% s-a putut aplica până la 30 septembrie 2026 inclusiv pentru o singură locuință de cel mult 120 m² utili și 600.000 lei fără TVA, livrată și locuibilă până la 30 septembrie 2026, dacă antecontractul cu avans a fost semnat până la 1 august 2025 și cumpărătorul nu a mai cumpărat altă locuință cu TVA redus din 1 ianuarie 2023. La antecontractele semnate între 3 și 31 iulie 2025, avansul de 20% trebuia plătit până la 31 iulie 2025. Cine a cumpărat cu TVA standard între 1 august 2026 și intrarea în vigoare a legii poate cere diferența pentru o singură locuință, din 1 octombrie 2026, după procedura ANAF.",
     act: "Legea nr. 161/2026, Monitorul Oficial nr. 642 din 4 august 2026",
     sursa: { nume: "Textul legii (ANAF)", url: `${ANAF_LEGI}/L_161_2026.pdf` },
   },
@@ -86,7 +86,7 @@ export const STIRI_PIATA: { data: string; titlu: string; text: string; sursa: st
   {
     data: "29.10.2026",
     titlu: "Apartamentul mediu cere 114.900 de euro, cu aproape 5% mai mult decât acum un an",
-    text: "Prețul mediu cerut pentru un apartament în România a ajuns la 114.900 de euro, cu aproape 5% peste anul trecut, iar o casă costă în medie 170.000 de euro, pentru 116 mp utili. Cluj-Napoca rămâne cel mai scump oraș (peste 3.300 euro/mp util), urmat de București (2.312), Brașov (2.309), Craiova (2.142), Sibiu, Constanța și Iași (2.000 euro/mp util). Cele mai mari creșteri au fost la Reșița (+15,4%) și Zalău (+15,3%), iar în Călărași și Brăila prețurile au scăzut cu circa 3%. Sunt prețuri cerute în anunțuri, nu prețuri de vânzare.",
+    text: "Prețul mediu cerut pentru un apartament în România a ajuns la 114.900 de euro, cu aproape 5% peste anul trecut, iar o casă costă în medie 170.000 de euro, pentru 116 mp utili. Cluj-Napoca rămâne cel mai scump oraș (peste 3.300 euro/mp util), urmat de București (2.312), Brașov (2.309), Craiova (2.142), Sibiu (2.034), Constanța (2.020) și Iași (2.000 euro/mp util). Cele mai mari creșteri au fost la Reșița (+15,4%) și Zalău (+15,3%), iar în Călărași și Brăila prețurile au scăzut cu circa 3%. Sunt prețuri cerute în anunțuri, nu prețuri de vânzare.",
     sursa: "Agerpres, date Imobiliare.ro",
     url: "https://agerpres.ro/economic/2026/10/29/pretul-unui-apartament-in-romania-a-crescut-in-medie-cu-aproape-5-in-2026-analiza--1607982",
   },
@@ -150,7 +150,7 @@ export const STIRI_PIATA: { data: string; titlu: string; text: string; sursa: st
 
 export const STIRE_TVA = {
   titlu: "TVA la locuințele noi: ce se aplică după 30 septembrie 2026",
-  text: "Cota redusă de 9% s-a aplicat, tranzitoriu, până la 30 septembrie 2026 inclusiv (prelungire prin Legea 161/2026), cu condiții: o singură locuință, maximum 120 m² utili, cel mult 600.000 lei fără TVA, antecontract cu avans semnat până la 1 august 2025. Acum, la locuințele noi cumpărate de la firme se aplică cota standard de 21%. Între persoane fizice care nu fac afaceri cu imobile nu se plătește TVA.",
+  text: "Cota redusă de 9% s-a aplicat, tranzitoriu, până la 30 septembrie 2026 inclusiv (prelungire prin Legea 161/2026), cu condiții: o singură locuință, maximum 120 m² utili, cel mult 600.000 lei fără TVA, livrată și locuibilă până la 30 septembrie 2026, antecontract cu avans semnat până la 1 august 2025 (pentru antecontractele din 3–31 iulie 2025, avans de 20% plătit până la 31 iulie 2025) și nicio altă locuință cumpărată cu TVA redus din 1 ianuarie 2023. Acum, la locuințele noi cumpărate de la firme se aplică cota standard de 21%. Între persoane fizice care nu fac afaceri cu imobile nu se plătește TVA.",
   sursa: "Legea 161/2026 (ANAF)",
   url: `${ANAF_LEGI}/L_161_2026.pdf`,
 };
@@ -170,7 +170,7 @@ export const PUBLICURI: Public[] = [
     id: "vanzatori",
     nume: "Vânzători persoane fizice",
     reguli: [
-      { titlu: "Impozit de 3% sau 1%", text: "3% dacă ai deținut locuința sub 3 ani, 1% peste 3 ani. Se aplică la toată valoarea, fără plafon neimpozabil, dar cel puțin la valoarea minimă din grila notarilor.", sursa: { nume: "Codul fiscal, art. 111", url: COD_FISCAL.url } },
+      { titlu: "Impozit de 3% sau 1%", text: "3% dacă ai deținut locuința cel mult 3 ani (inclusiv), 1% dacă ai deținut-o mai mult de 3 ani. Se aplică la toată valoarea, fără plafon neimpozabil, dar cel puțin la valoarea minimă din grila notarilor.", sursa: { nume: "Codul fiscal, art. 111", url: COD_FISCAL.url } },
       { titlu: "Impozitul se plătește la notar", text: "Notarul îl calculează și îl încasează la semnarea contractului.", sursa: { nume: "Codul fiscal, art. 111", url: COD_FISCAL.url } },
       { titlu: "Actele de pregătit", text: "Actul de proprietate, documentația cadastrală, certificatul fiscal de la primărie și certificatul energetic." },
       { titlu: "Atenție la vânzările repetate", text: "Dacă vinzi des, ANAF poate considera că faci afaceri, iar atunci se pot datora TVA și alte taxe." },
