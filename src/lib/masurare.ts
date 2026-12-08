@@ -3,7 +3,9 @@
  * Rudy, 08.12.2026: „Recomandarea mea: întâi GA4 și pixelul … Abia apoi testul mic, pe un singur oraș. -- ocupa-te”.
  * ID-urile se pun în /configurare (NEXT_PUBLIC_GA4_ID = „G-…”, NEXT_PUBLIC_META_PIXEL_ID = cifre). Fără ele nu se încarcă nimic.
  */
-export const ID_GA4 = (process.env.NEXT_PUBLIC_GA4_ID ?? "").trim();
+// Proprietatea GA4 „CheiaMea” (cont cheiamearo@gmail.com, fluxul web cheiamea.ro, 08.12.2026). ID-ul de măsurare e public
+// (apare în pagină); din /configurare se poate înlocui.
+export const ID_GA4 = (process.env.NEXT_PUBLIC_GA4_ID || "G-0WP51LZ65V").trim();
 export const ID_PIXEL = (process.env.NEXT_PUBLIC_META_PIXEL_ID ?? "").trim();
 export const MASURARE_CONFIGURATA = /^G-[A-Z0-9]{4,}$/.test(ID_GA4) || /^\d{6,20}$/.test(ID_PIXEL);
 
