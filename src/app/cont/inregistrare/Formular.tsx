@@ -47,6 +47,18 @@ export function FormularInregistrare({ tipInitial, tipuri, cod }: { tipInitial: 
             CUI
             <input name="cui" defaultValue={v?.cui} required pattern="(RO|ro)?[0-9]{2,10}" placeholder="RO12345678" />
           </label>
+          {tip === "agentie" && (
+            <>
+              <label>
+                Site-ul agenției (dacă are)
+                <input name="site" defaultValue={v?.site} maxLength={200} placeholder="www.agentia-ta.ro" autoComplete="url" />
+              </label>
+              <p className="muted small">
+                Verificăm CUI-ul la ANAF și îl corelăm cu denumirea, emailul și site-ul agenției. Cu emailul de pe domeniul agenției
+                (ex. nume@agentia-ta.ro) contul se activează imediat; altfel îl confirmăm noi, de obicei în aceeași zi lucrătoare.
+              </p>
+            </>
+          )}
         </>
       )}
       <label>

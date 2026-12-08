@@ -31,6 +31,18 @@ export default async function AnuntNouPage({ searchParams }: { searchParams: Pro
       </div>
     );
   }
+  if (u.tip === "agentie" && !u.agentieConfirmata) {
+    return (
+      <div className="ingust">
+        <h1>Adaugă anunț</h1>
+        <p className="eroare">Contul agenției e în verificare.</p>
+        <p>
+          Confirmăm că CUI-ul e al agenției, de obicei în aceeași zi lucrătoare. După confirmare publici anunțuri aici, din link, CSV, feed XML sau API.
+          Ne poți grăbi scriind la agentii@cheiamea.ro de pe adresa agenției.
+        </p>
+      </div>
+    );
+  }
   if (!(await poatePublica(u))) {
     return (
       <div className="ingust">

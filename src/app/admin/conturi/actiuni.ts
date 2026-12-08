@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { cerePanou } from "@/lib/panou";
-import { esteAdmin } from "@/lib/fondatori";
+import { aplicaOfertaFondator, esteAdmin } from "@/lib/fondatori";
 import { stergeObiect } from "@/lib/stocare";
 
 export type StareStergere = { eroare?: string; ok?: string } | undefined;
@@ -42,4 +42,20 @@ export async function stergeAnunt(_: StareStergere, f: FormData): Promise<StareS
   await db.anunt.delete({ where: { id } });
   revalidatePath("/", "layout");
   return { ok: `Anunțul #${id} („${a.titlu}”) a fost șters, cu ${a.poze.length} poze.` };
+}
+
+/**
+ * Confirmă o agenție „în verificare” (CUI-ul corelat cu agenția: denumirea ANAF, emailul, site-ul sau un telefon).
+ * De acum apare public, poate publica anunțuri și primește oferta „Agenție Fondatoare” dacă mai sunt locuri.
+ */
+export async function confirmaAgentie(f: FormData) {
+  await cerePanou();
+  const id = String(f.get("id") ?? "");
+  const u = await db.utilizator.findFirst({ where: { id, tip: "agentie", stersLa: null, agentieConfirmataLa: null } });
+  if (!u) return;
+  await db.utilizator.update({ where: { id }, data: { agentieConfirmataLa: new Date() } });
+  await aplicaOfertaFondator(id, null);
+  revalidatePath("/admin/conturi");
+  revalidatePath("/agentii");
+  revalidatePath(`/agentii/${u.slug}`);
 }

@@ -13,6 +13,7 @@ export type StareFeed = { eroare?: string; raport?: RaportFeed; mesaj?: string }
 async function agentie() {
   const u = await utilizatorCurent();
   if (!u || u.tip !== "agentie") return { eroare: "Feed-ul de anunțuri e disponibil doar pentru conturile de agenție." } as const;
+  if (!u.agentieConfirmata) return { eroare: "Contul agenției e în verificare. După confirmare poți importa anunțuri." } as const;
   if (!u.emailConfirmat) return { eroare: "Confirmă întâi adresa de email a contului (linkul din emailul primit la înscriere)." } as const;
   return { u } as const;
 }

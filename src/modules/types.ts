@@ -57,4 +57,6 @@ export type Utilizator = {
   culoare: string;
   /** Agenție Fondatoare (oferta de lansare). */
   fondator?: boolean;
+  /** Agențiile: false cât timp contul e în verificare (CUI necorelat). Celelalte tipuri: true. */
+  agentieConfirmata?: boolean;
 };

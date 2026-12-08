@@ -12,7 +12,8 @@ import { creeazaAnunt, editeaza, poatePublica, prelungesteAnunt, retrageAnunt, t
 import { ANUNTURI_GRATUITE } from "@/lib/tarife";
 import { esteTipUtilizator, slugify, TIPURI, TRANZACTII } from "@/lib/etichete";
 import { getOras } from "@/lib/geo";
-import { anuntaAgentieNoua, aplicaOfertaFondator } from "@/lib/fondatori";
+import { anuntaAgentieNoua, aplicaOfertaFondator, getInvitatieValabila } from "@/lib/fondatori";
+import { cifreCui, confirmareAutomata, coreleaza, cuiValid, verificaCuiAnaf } from "@/lib/anaf";
 import { aplicaRecomandare } from "@/lib/atribuire";
 import { aplicaFiltru } from "@/lib/moderare";
 import { stocareConfigurata } from "@/lib/stocare";
@@ -64,10 +65,34 @@ export async function inregistrare(_: Stare, f: FormData): Promise<Stare> {
   if (!/^0\d{9}$/.test(telefon)) return esec("Telefonul trebuie să aibă 10 cifre și să înceapă cu 0.", f);
   if (parola.length < 8) return esec("Parola trebuie să aibă cel puțin 8 caractere.", f);
   if (!getOras(judet, oras)) return esec("Alege județul și orașul.", f);
+  const site = tip === "agentie" ? text(f, "site").slice(0, 200) : "";
+  if (site && !/^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?$/i.test(site)) return esec("Adresa site-ului nu e validă (ex. www.agentia-ta.ro).", f, "site");
   // Cel mult 5 conturi noi pe oră de la aceeași adresă.
   const ip = await ipClient();
   if (!permis(`inreg:${ip}`, 5, ORA)) return esec("Prea multe conturi create de la această conexiune. Încearcă peste o oră.", f);
   noteaza(`inreg:${ip}`);
+
+  // Agențiile: CUI-ul trebuie să fie al unei firme active la ANAF, unul singur pe CUI, iar contul rămâne
+  // „în verificare” până îl corelăm cu agenția (Rudy, 08.12.2026: „ca sa nu poata o persoana fizica sa se inregistreze ca agentie”;
+  // „trebuie corelat CUI-ul agentiei”). Fără confirmare: fără profil public, fără anunțuri, fără ofertă.
+  let anaf: { denumire: string; caen: string; regCom: string } | null = null;
+  let confirmata = false;
+  if (tip === "agentie") {
+    if (!cuiValid(cui!)) return esec("CUI-ul nu e valid (cifra de control nu se potrivește). Verifică cifrele.", f, "cui");
+    const cifre = cifreCui(cui!);
+    const existent = await db.utilizator.findFirst({ where: { tip: "agentie", stersLa: null, cui: { in: [cifre, `RO${cifre}`] } }, select: { id: true } });
+    if (existent) return esec("Există deja un cont de agenție cu acest CUI. Scrie-ne la agentii@cheiamea.ro dacă e agenția ta.", f, "cui");
+    const r = await verificaCuiAnaf(cifre);
+    if (r.stare === "inexistent") return esec("CUI-ul nu apare la ANAF. Verifică cifrele.", f, "cui");
+    if (r.stare === "radiat") return esec("Firma cu acest CUI e radiată la ANAF. Contul de agenție cere o firmă activă.", f, "cui");
+    if (r.stare === "inactiv") return esec("Firma cu acest CUI e declarată inactivă la ANAF. Contul de agenție cere o firmă activă.", f, "cui");
+    if (r.stare === "ok") {
+      anaf = { denumire: r.denumire, caen: r.caen, regCom: r.regCom };
+      confirmata = confirmareAutomata(coreleaza(r.denumire, { denumire, email, site }));
+    }
+    // ANAF indisponibil: contul se face, dar rămâne în verificare (îl verificăm noi).
+    if (await getInvitatieValabila(text(f, "cod"))) confirmata = true;
+  }
 
   try {
     const u = await db.utilizator.create({
@@ -75,11 +100,14 @@ export async function inregistrare(_: Stare, f: FormData): Promise<Stare> {
         tip,
         nume: denumire,
         contact: juridic ? persoana : null,
-        cui,
+        cui: tip === "agentie" ? cifreCui(cui!) : cui,
         email,
         telefon,
         judet,
         oras,
+        ...(tip === "agentie"
+          ? { site: site || null, anafDenumire: anaf?.denumire ?? null, anafCaen: anaf?.caen ?? null, regCom: anaf?.regCom || null, agentieConfirmataLa: confirmata ? new Date() : null }
+          : {}),
         parolaHash: await bcrypt.hash(parola, 10),
         slug: `${slugify(denumire)}-${randomBytes(3).toString("hex")}`,
       },
@@ -88,8 +116,9 @@ export async function inregistrare(_: Stare, f: FormData): Promise<Stare> {
     after(() => trimiteConfirmare(u.id));
     await aplicaRecomandare(u.id, tip);
     if (tip === "agentie") {
-      const fondator = await aplicaOfertaFondator(u.id, text(f, "cod"));
-      after(() => anuntaAgentieNoua({ ...u, email, telefon }, fondator));
+      // Oferta se aplică doar agențiilor confirmate; celelalte o primesc la confirmare (/admin/conturi).
+      const fondator = confirmata ? await aplicaOfertaFondator(u.id, text(f, "cod")) : false;
+      after(() => anuntaAgentieNoua({ ...u, email, telefon }, fondator, { confirmata, anafDenumire: anaf?.denumire ?? null, anafCaen: anaf?.caen ?? null, cui: u.cui, site: site || null }));
       revalidatePath("/agentii");
       revalidatePath("/pentru-agentii");
     }
@@ -198,6 +227,7 @@ export async function publicaAnunt(_: Stare, f: FormData): Promise<Stare> {
   if (!u) redirect("/cont/autentificare");
   // Doar conturile cu email confirmat publică: oprește anunțurile puse de pe adrese inventate.
   if (!u.emailConfirmat) return esec(MESAJ_EMAIL, f);
+  if (u.tip === "agentie" && !u.agentieConfirmata) return esec(MESAJ_AGENTIE_IN_VERIFICARE, f);
   const r = citesteAnunt(f);
   if ("eroare" in r) return esec(r.eroare, f, r.camp);
   if (!(await poatePublica(u))) return esec(MESAJ_LIMITA, f);
@@ -235,6 +265,7 @@ export async function editeazaAnunt(_: Stare, f: FormData): Promise<Stare> {
 }
 
 const MESAJ_EMAIL = "Confirmă întâi adresa de email: apasă linkul din emailul primit la înscriere (uită-te și în Spam). Din „Contul meu” îl poți cere din nou.";
+const MESAJ_AGENTIE_IN_VERIFICARE = "Contul agenției e în verificare: confirmăm că CUI-ul e al agenției (de obicei în aceeași zi lucrătoare). După confirmare poți publica anunțuri.";
 const MESAJ_LIMITA = `Ai deja ${ANUNTURI_GRATUITE} anunțuri active, cât permite publicarea gratuită. Retrage un anunț vândut sau închiriat din „Contul meu” și apoi publică-l pe cel nou.`;
 
 async function proprietarSiId(f: FormData) {

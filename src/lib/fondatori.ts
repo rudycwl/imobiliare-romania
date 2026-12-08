@@ -73,16 +73,28 @@ export function esteAdmin(email: string | null | undefined) {
 export const formatData = (d: Date) => new Intl.DateTimeFormat("ro-RO", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Bucharest" }).format(d);
 
 /** Fiecare agenție nouă e un client posibil: adminii află imediat cine s-a înscris și dacă a prins oferta. */
-export async function anuntaAgentieNoua(a: { nume: string; contact: string | null; email: string; telefon: string; slug: string }, fondator: boolean) {
+export async function anuntaAgentieNoua(
+  a: { nume: string; contact: string | null; email: string; telefon: string; slug: string },
+  fondator: boolean,
+  v?: { confirmata: boolean; anafDenumire: string | null; anafCaen: string | null; cui: string | null; site: string | null },
+) {
   for (const catre of emailuriAdmin())
     await trimiteEmail({
       catre,
-      subiect: `Agenție nouă înscrisă: ${a.nume}`,
+      subiect: `${v && !v.confirmata ? "De verificat – " : ""}Agenție nouă înscrisă: ${a.nume}`,
       paragrafe: [
         `Agenția „${a.nume}” și-a făcut cont pe CheiaMea.`,
         `Persoană de contact: ${a.contact ?? "-"} · ${a.email} · ${a.telefon}`,
+        ...(v
+          ? [
+              `CUI ${v.cui ?? "-"} · ANAF: ${v.anafDenumire ?? "neverificat (ANAF indisponibil)"}${v.anafCaen ? ` · CAEN ${v.anafCaen}` : ""}${v.site ? ` · site: ${v.site}` : ""}`,
+              v.confirmata
+                ? "Confirmată automat (denumirea ANAF și emailul pe domeniul agenției se potrivesc, sau a venit cu invitație)."
+                : "În verificare: nu apare public și nu poate publica până nu o confirmi din /admin/conturi?tip=agentie.",
+            ]
+          : []),
         fondator ? `A primit oferta „Agenție Fondatoare” (${LUNI_GRATUITE} luni gratuit, apoi 50% reducere).` : "Nu a primit oferta „Agenție Fondatoare” (locurile s-au terminat sau termenul a trecut).",
       ],
-      buton: { text: "Vezi pagina agenției", link: `${adresaSite()}/agentii/${a.slug}` },
+      buton: v && !v.confirmata ? { text: "Verifică agenția", link: `${adresaSite()}/admin/conturi?tip=agentie` } : { text: "Vezi pagina agenției", link: `${adresaSite()}/agentii/${a.slug}` },
     }).catch((e) => console.error("Email agenție nouă:", e));
 }

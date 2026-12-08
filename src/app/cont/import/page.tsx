@@ -18,6 +18,8 @@ export default async function ImportPage() {
   const u = await utilizatorCurent();
   if (!u) redirect("/cont/autentificare?inapoi=/cont/import");
   if (u.tip !== "agentie") redirect("/pentru-agentii");
+  // Agenția în verificare (CUI necorelat): nici import, nici abonament/prețuri până la confirmare.
+  if (!u.agentieConfirmata) redirect("/cont");
   const feeduri = await db.feedAgentie.findMany({ where: { utilizatorId: u.id }, orderBy: { creatLa: "asc" } });
   const data = (d: Date | null) => (d ? d.toLocaleString("ro-RO", { timeZone: "Europe/Bucharest", dateStyle: "short", timeStyle: "short" }) : "încă nu");
   return (

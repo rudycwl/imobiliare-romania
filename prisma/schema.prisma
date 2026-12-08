@@ -28,6 +28,13 @@ model Utilizator {
   judet                String
   oras                 String
   cui                  String?
+  /// Agenții: când am confirmat că firma e agenție reală (CUI verificat la ANAF + corelat cu denumirea, emailul sau site-ul). Null = în verificare: fără profil public, fără anunțuri, fără ofertă.
+  agentieConfirmataLa  DateTime?
+  /// Ce a răspuns ANAF la înscriere (denumire, CAEN, stare), pentru verificare în /admin/conturi.
+  anafDenumire         String?
+  anafCaen             String?
+  /// Site-ul agenției, declarat la înscriere (pentru corelarea cu CUI-ul).
+  site                 String?
   /// Nr. Registrul Comerțului, pentru facturile firmelor și agențiilor.
   regCom               String?
   /// Adresa de facturare (stradă, număr), obligatorie pe e-Factura pentru firme.
@@ -74,7 +81,7 @@ model Utilizator {
 }
 
 model Anunt {
-  id                  Int           @id @default(autoincrement())
+  id                  Int              @id @default(autoincrement())
   titlu               String
   descriere           String
   /// apartament | casa | teren | spatiu-comercial
@@ -112,12 +119,12 @@ model Anunt {
   /// nou | renovat | bun | necesita-renovare
   stare               String?
   /// Codurile dotărilor bifate (DOTARI din src/lib/caracteristici-liste.ts); la teren, utilitățile.
-  dotari              String[]      @default([])
+  dotari              String[]         @default([])
   /// Adresa, vizibilă doar proprietarului și administratorului; pe site apare doar dacă locatieExacta.
   strada              String?
   numar               String?
   /// false (implicit): pe pagina publică și pe hartă apare doar zona aproximativă (cerc ~300 m), fără număr.
-  locatieExacta       Boolean       @default(false)
+  locatieExacta       Boolean          @default(false)
   judet               String
   oras                String
   zona                String
@@ -125,55 +132,55 @@ model Anunt {
   lat                 Float?
   lng                 Float?
   /// true = punctul l-a pus proprietarul; false = l-am găsit noi după cartier și se recalculează la editare.
-  punctProprietar     Boolean       @default(false)
+  punctProprietar     Boolean          @default(false)
   /// De unde vine punctul pus automat (punctProprietar = false): adresa | zona | localitate (centrul localității).
   /// null = pus înainte de 17.11.2026 (sursă necunoscută): se recalculează o dată, la pornire (recompleteazaCoordonate).
   sursaLoc            String?
   imagine             String
-  publicatLa          DateTime      @default(now())
+  publicatLa          DateTime         @default(now())
   /// Anunțul e public cât timp expiraLa e în viitor (60 de zile, cu prelungire).
-  expiraLa            DateTime      @default(dbgenerated("(now() + '60 days'::interval)"))
+  expiraLa            DateTime         @default(dbgenerated("(now() + '60 days'::interval)"))
   /// Cheia de ordonare în liste: data publicării sau a ultimei reactualizări.
-  ordine              DateTime      @default(now())
+  ordine              DateTime         @default(now())
   /// Promovări active până la data respectivă.
   evidentiatPanaLa    DateTime?
   topPanaLa           DateTime?
   primaPaginaPanaLa   DateTime?
   /// Pachetul „Vânzare rapidă”: reactualizări automate, una pe săptămână.
-  reactualizariRamase Int           @default(0)
+  reactualizariRamase Int              @default(0)
   urmReactualizare    DateTime?
   /// ok | verificare | respins. Doar „ok” apare pe site.
-  moderare            String        @default("ok")
+  moderare            String           @default("ok")
   /// De ce a fost oprit (filtrul automat sau administratorul).
   motivModerare       String?
   /// Statistici pentru proprietar, numărate din browserul vizitatorilor (fără roboți și fără proprietar).
-  vizualizari         Int           @default(0)
-  afisariTelefon      Int           @default(0)
+  vizualizari         Int              @default(0)
+  afisariTelefon      Int              @default(0)
   raportari           Raportare[]
   poze                Poza[]
   favorite            Favorit[]
   /// Pagina anunțului de pe site-ul agenției (importul din link); de acolo se actualizează la 3 ore. null = fără sursă.
   sursaLink           String?
   /// Agenția poate opri actualizarea automată din cont (anunțul rămâne, nu se mai recitește pagina).
-  sursaActiva         Boolean       @default(true)
+  sursaActiva         Boolean          @default(true)
   sursaVerificatLa    DateTime?
   /// ok | disparut | eroare | interzis | retras (rezultatul ultimei verificări)
   sursaStare          String?
   /// De câte ori la rând pagina a lipsit (404 / trimite la listă); la 2 anunțul se retrage.
-  sursaDisparut       Int           @default(0)
+  sursaDisparut       Int              @default(0)
   /// Galeria de pe site la ultima verificare (linkuri despărțite prin spațiu): pozele se schimbă doar când ea se schimbă.
   sursaPoze           String?
   /// Codul anunțului în programul agenției (CRM), pentru anunțurile venite prin feed sau API; null la cele scrise pe site.
   externId            String?
   /// Feed-ul din care a venit anunțul; null = publicat pe site, prin fișier sau prin API.
   feedId              Int?
-  feed                FeedAgentie?  @relation(fields: [feedId], references: [id], onDelete: SetNull)
+  feed                FeedAgentie?     @relation(fields: [feedId], references: [id], onDelete: SetNull)
   /// Cheia aceleiași proprietăți la mai multe agenții (oraș, tip, tranzacție, camere, suprafață, cartier); vezi src/lib/duplicate.ts.
   cheieProprietate    String?
   istoricPret         IstoricPret[]
   postariSociale      PostareSociala[]
   proprietarId        String
-  proprietar          Utilizator    @relation(fields: [proprietarId], references: [id], onDelete: Cascade)
+  proprietar          Utilizator       @relation(fields: [proprietarId], references: [id], onDelete: Cascade)
 
   @@unique([proprietarId, externId])
   @@index([sursaLink])

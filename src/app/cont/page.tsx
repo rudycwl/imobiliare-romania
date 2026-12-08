@@ -96,9 +96,15 @@ export default async function ContPage({ searchParams }: { searchParams: Promise
       <p className="muted small">
         {u.email} · {u.telefon} · {getOras(u.judet, u.oras)?.nume}, {getJudet(u.judet)?.nume}
         {u.contact && ` · contact: ${u.contact}`} · <Link href="/cont/setari">Modifică</Link>
-        {u.tip === "agentie" && <> · <Link href={`/agentii/${u.slug}`}>Profilul public al agenției</Link></>}
+        {u.tip === "agentie" && u.agentieConfirmata && <> · <Link href={`/agentii/${u.slug}`}>Profilul public al agenției</Link></>}
       </p>
-      {u.tip === "agentie" && u.gratuitPanaLa && u.gratuitPanaLa > acum && (
+      {u.tip === "agentie" && !u.agentieConfirmata && (
+        <p className="eroare">
+          Contul agenției e în verificare: confirmăm că CUI-ul {u.cui} e al agenției, de obicei în aceeași zi lucrătoare. Până atunci profilul agenției
+          nu apare public și nu poți publica anunțuri. Ne poți grăbi răspunzând la emailul nostru sau scriind la agentii@cheiamea.ro de pe adresa agenției.
+        </p>
+      )}
+      {u.tip === "agentie" && u.agentieConfirmata && u.gratuitPanaLa && u.gratuitPanaLa > acum && (
         <p className="succes">
           {u.fondator ? "⭐ Ești Agenție Fondatoare. " : ""}Abonamentul tău e gratuit până la {formatData(u.gratuitPanaLa)}
           {u.fondator ? ", apoi ai 50% reducere permanent cât rămâi abonat." : "."}
@@ -112,7 +118,7 @@ export default async function ContPage({ searchParams }: { searchParams: Promise
         <div><strong>{curand}</strong><span className="muted small">expiră în {ZILE_AVERTIZARE} zile</span></div>
       </div>
 
-      {u.tip === "agentie" && (
+      {u.tip === "agentie" && u.agentieConfirmata && (
         <p className="abonament-stare">
           {plan ? (
             <>

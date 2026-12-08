@@ -14,6 +14,8 @@ export default async function AbonamentPage() {
   const s = await utilizatorCurent();
   if (!s) redirect("/cont/autentificare");
   if (s.tip !== "agentie") redirect("/pentru-agentii");
+  // Agenția în verificare (CUI necorelat): nici import, nici abonament/prețuri până la confirmare.
+  if (!s.agentieConfirmata) redirect("/cont");
   const u = await db.utilizator.findUniqueOrThrow({ where: { id: s.id } });
   const acum = new Date();
   const activ = abonamentActiv(u);
