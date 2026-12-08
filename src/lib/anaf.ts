@@ -58,8 +58,9 @@ export async function verificaCuiAnaf(cui: string): Promise<RezultatAnaf> {
       signal: AbortSignal.timeout(10_000),
       cache: "no-store",
     });
-    if (!r.ok) return { stare: "indisponibil" };
-    return citesteRaspunsAnaf(await r.json());
+    // ANAF răspunde cu 404 și {found: [], notFound: [cui]} când CUI-ul nu există: citim corpul și atunci.
+    if (!r.ok && r.status !== 404) return { stare: "indisponibil" };
+    return citesteRaspunsAnaf(await r.json().catch(() => null));
   } catch (e) {
     console.error("ANAF", e);
     return { stare: "indisponibil" };
