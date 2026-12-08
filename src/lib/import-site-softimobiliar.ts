@@ -157,6 +157,16 @@ export type OptiuniPagina = {
 };
 
 /** O pagină de anunț Soft Imobiliar → rând de import (aceleași câmpuri ca feed-ul XML) + codul din program. */
+// Unele site-uri Soft Imobiliar pierd cratima dintre prefix și titlu în pagina anunțului
+// („Exclusiv Stil Imobil-Apartament…” în listă devine „Exclusiv Stil ImobilApartament…” în <h1>).
+// Separăm doar un cuvânt mic lipit de unul cu majusculă (ambele de cel puțin 3 litere), ca să nu stricăm sigle sau nume.
+const TIP_LA_INCEPUT = /^(Apartament|Garsonier|Studio|Cas[aă]|Vil[aă]|Teren|Spa[tț]iu|Birou|Penthouse|Duplex|Hal[aă]|Depozit|Pensiune|Hotel)/;
+
+export function dezlipesteTitlu(titlu: string): string {
+  // Înaintea tipului de proprietate punem „ – ” (cratima pierdută), altfel doar un spațiu („StilImobil” → „Stil Imobil”).
+  return titlu.replace(/(\p{Ll}{3,})(\p{Lu}\p{Ll}{2,})/gu, (_, a: string, b: string) => (TIP_LA_INCEPUT.test(b) ? `${a} – ${b}` : `${a} ${b}`));
+}
+
 export function anuntDinPagina(html: string, url: string, opt: OptiuniPagina = {}): RandFeed | Eroare {
   const idUrl = url.match(/-(\d+)\.html(?:$|[?#])/)?.[1] ?? "";
   // Codul afișat („ID: 35592”) e cel din programul agenției (același ca în exportul XML); cel din link poate diferi.
@@ -167,7 +177,7 @@ export function anuntDinPagina(html: string, url: string, opt: OptiuniPagina = {
   }
 
   const ld = jsonLd(html);
-  const titlu = textDinHtml(html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1] ?? "") || decodeaza(ld.name ?? "");
+  const titlu = dezlipesteTitlu(textDinHtml(html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1] ?? "") || decodeaza(ld.name ?? ""));
 
   // Prețul: JSON-LD, altfel „245,000 EUR” din antet.
   const pretAntet = textDinHtml(html.match(/class="box-price[^"]*"[^>]*>([\s\S]*?)<\/div>/i)?.[1] ?? "");

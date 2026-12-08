@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { anuntDinPagina, decodeaza, esteLinkAnuntAgentie, paginaDisparuta, pozeDinSite, valoriFormular, judetPentruOras, listaAnunturi, paginiDeListaDinSitemap, robotsPermite } from "@/lib/import-site-softimobiliar";
+import { anuntDinPagina, decodeaza, dezlipesteTitlu, esteLinkAnuntAgentie, paginaDisparuta, pozeDinSite, valoriFormular, judetPentruOras, listaAnunturi, paginiDeListaDinSitemap, robotsPermite } from "@/lib/import-site-softimobiliar";
 
 // Pagină sintetică după șablonul Soft Imobiliar (aceleași clase și structură, date inventate).
 const PAGINA = `<!doctype html><html><head><base href="https://agentie.test/" />
@@ -122,4 +122,23 @@ test("pozele din import: doar galeria de pe același site, JPG/WebP, fără dubl
   assert.deepEqual(pozeDinSite(lista, link, 10), ["https://www.agentie.test/a/1.jpeg", "https://agentie.test/a/1.jpeg", "https://agentie.test/a/6.webp", "https://agentie.test/a/7.jpg"]);
   assert.equal(pozeDinSite(lista, link, 2).length, 2);
   assert.deepEqual(pozeDinSite(lista, "nu e link", 10), []);
+});
+
+test("titlul lipit de prefixul agenției se separă (Stil Imobil, 08.12.2026)", () => {
+  assert.equal(
+    dezlipesteTitlu("Exclusiv Stil ImobilApartament 3 camere, etaj 3, Tătărași, Ideal Investiție"),
+    "Exclusiv Stil Imobil – Apartament 3 camere, etaj 3, Tătărași, Ideal Investiție",
+  );
+  assert.equal(dezlipesteTitlu("Tudor – Iulius Mall 3 camere decomandat, Etaj 2"), "Tudor – Iulius Mall 3 camere decomandat, Etaj 2");
+  assert.equal(dezlipesteTitlu("Penthouse Newton Tătărași | 168 mp | Ready to Move"), "Penthouse Newton Tătărași | 168 mp | Ready to Move");
+  assert.equal(dezlipesteTitlu("Ap. eMAG iPhone McDonald"), "Ap. eMAG iPhone McDonald");
+  const pagina = PAGINA.replace("Tudor – Iulius Mall 3 camere decomandat, Etaj 2", "Exclusiv Stil ImobilApartament 2 camere, Newton Nicolina");
+  const r = anuntDinPagina(pagina, "https://agentie.test/apartament-2-camere-de-vanzare-nicolina-iasi-900.html");
+  assert.ok(!("eroare" in r));
+  if (!("eroare" in r)) assert.equal(r.rand.titlu, "Exclusiv Stil Imobil – Apartament 2 camere, Newton Nicolina");
+});
+
+test("titlu lipit fără tip de proprietate: doar spațiu", () => {
+  assert.equal(dezlipesteTitlu("Exclusiv StilImobil - Apartament o camera"), "Exclusiv Stil Imobil - Apartament o camera");
+  assert.equal(dezlipesteTitlu("Ideal investitie 2camereCanta"), "Ideal investitie 2camere Canta");
 });
