@@ -66,13 +66,13 @@ button:disabled { opacity: 0.6; cursor: not-allowed; }
 .formular label { display: flex; flex-direction: column; gap: 4px; font-weight: 500; }
 .formular label.check { flex-direction: row; gap: 8px; font-weight: 400; }
 .formular input { padding: 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); color: var(--fg); font: inherit; }
-.tipuri-cont { border: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.tipuri-cont { border: none; padding: 0; display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 8px; }
 .tipuri-cont legend { font-weight: 600; margin-bottom: 6px; }
 .tipuri-cont label { border: 2px solid var(--border); border-radius: 10px; padding: 10px; cursor: pointer; background: var(--card); }
 .tipuri-cont label.activ { border-color: var(--accent); }
 .tipuri-cont input { position: absolute; opacity: 0; }
 .succes { background: #dcfce7; color: #166534; padding: 16px; border-radius: 10px; }
-@media (max-width: 760px) { .tipuri-cont { grid-template-columns: 1fr; } .header nav a:not(.buton) { display: none; } }
+@media (max-width: 760px) { .tipuri-cont { grid-template-columns: repeat(2, minmax(0, 1fr)); } .header nav a:not(.buton) { display: none; } }
 .card-img span.badge-agentie { background: #dbeafe; color: #1e40af; }
 .card-img span.badge-firma { background: #fef3c7; color: #92400e; }
 .card-img span.badge-persoana-fizica { background: #dcfce7; color: #166534; }
