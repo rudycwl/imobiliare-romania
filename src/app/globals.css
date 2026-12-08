@@ -806,18 +806,22 @@ a:hover .sageata { transform: translateX(4px); }
 .ascuns-vizual { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
 /* Pagina de start nouă (08.12.2026): poză mare de locuință, căutarea peste ea, apoi anunțurile. */
-.a2-erou { position: relative; color: #fff; min-height: 560px; display: flex; align-items: center; overflow: hidden; background: #1e293b; }
+.a2-erou { position: relative; color: #fff; min-height: clamp(560px, 40vw, 760px); display: flex; align-items: center; overflow: hidden; background: #1e293b; }
 .a2-erou-foto, .a2-erou-foto img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.a2-erou-foto img { object-fit: cover; object-position: center; }
+.a2-erou-foto img { object-fit: cover; object-position: center 55%; }
 .a2-erou::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8, 20, 40, .62) 0%, rgba(8, 20, 40, .35) 55%, rgba(8, 20, 40, .15) 100%); }
-.a2-erou-interior { position: relative; z-index: 1; padding-top: 64px; padding-bottom: 64px; }
+.a2-erou-interior { position: relative; z-index: 1; }
+/* „.acasa .container” pune padding vertical 0; de aceea regula are aceeași rădăcină (.acasa). */
+.acasa .a2-erou-interior { padding-top: 64px; padding-bottom: 64px; }
 .a2-erou h1 { font-size: clamp(2.1rem, 4.6vw, 3.5rem); line-height: 1.05; letter-spacing: -.02em; margin: 0 0 12px; max-width: 760px; text-shadow: 0 2px 16px rgba(0, 0, 0, .25); }
 .a2-erou-desc { font-size: 1.15rem; margin: 0 0 24px; max-width: 640px; opacity: .95; }
 .a2-cautare { max-width: 920px; }
 .a2-populare { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .a2-populare a { color: #fff; background: rgba(255, 255, 255, .18); border: 1px solid rgba(255, 255, 255, .25); padding: 6px 14px; border-radius: 999px; font-size: .9rem; font-weight: 600; text-decoration: none; backdrop-filter: blur(4px); }
 .a2-populare a:hover { background: rgba(255, 255, 255, .3); }
-.a2-orase { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
+.a2-orase { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+/* Între telefon și laptop (tabletă), 6 plăci nu încap: 3 pe rând, ca pe telefon. */
+@media (max-width: 1000px) { .a2-orase { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .a2-oras { aspect-ratio: 1; border-radius: 16px; background-color: var(--c); background-size: cover; background-position: center; display: flex; align-items: flex-end; padding: 14px; color: #fff; font-weight: 800; font-size: 1.1rem; text-decoration: none; transition: transform .15s; text-shadow: 0 1px 6px rgba(0, 0, 0, .5); }
 .a2-oras:hover { transform: translateY(-3px); }
 .a2-toate-judetele { margin: 14px 0 0; }
@@ -826,11 +830,14 @@ a:hover .sageata { transform: translateX(4px); }
 .a2-vinde h2 { margin: 0 0 6px; font-size: 1.6rem; color: #0f172a; }
 .a2-vinde p { margin: 0; color: #475569; }
 @media (max-width: 760px) {
-  .a2-erou { min-height: 0; }
-  .a2-erou::after { background: linear-gradient(180deg, rgba(8, 20, 40, .45), rgba(8, 20, 40, .6)); }
-  .a2-erou-interior { padding-top: 40px; padding-bottom: 32px; }
+  .a2-erou { min-height: 0; align-items: flex-end; }
+  /* Pe telefon poza se vede sus (fereastra, fotoliile), iar textul și căutarea stau dedesubt, pe fundal mai închis. */
+  .a2-erou-foto img { object-position: center 40%; }
+  .a2-erou::after { background: linear-gradient(180deg, rgba(8, 20, 40, .05) 0, rgba(8, 20, 40, .25) 190px, rgba(8, 20, 40, .78) 320px, rgba(8, 20, 40, .85) 100%); }
+  .acasa .a2-erou-interior { padding-top: 120px; padding-bottom: 28px; }
+  .a2-erou h1 { font-size: 1.9rem; }
   .a2-erou-desc { font-size: 1rem; }
-  .a2-orase { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .a2-orase { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
   .a2-oras { font-size: .95rem; padding: 10px; }
   .a2-vinde { flex-direction: column; align-items: flex-start; padding: 24px; }
 }
