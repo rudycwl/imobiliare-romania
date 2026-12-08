@@ -33,3 +33,9 @@ test("coeficienți, rang și cotă din text", () => {
   assert.equal(cotaDinText("10% pentru plata integrală"), 10);
   assert.equal(cotaDinText("fără"), undefined);
 });
+
+test("bonificația nu se aplică impozitului de 0,9% pe clădirile de valoare mare (art. 500²)", () => {
+  const r = calculeazaImpozit({ ...baza, suprafata: 1200, bonificatie: 10 });
+  assert.ok(r.lux > 0);
+  assert.ok(Math.abs(r.cuBonificatie - (r.valoare * 0.001 * 0.9 + r.lux)) < 1e-6);
+});

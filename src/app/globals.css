@@ -802,3 +802,5 @@ a:hover .sageata { transform: translateX(4px); }
 /* Meniul de sus cu „Pentru dezvoltatori”: pe ecranele medii, textele nu se mai rup pe două rânduri. */
 @media (min-width: 981px) { .header nav a { white-space: nowrap; } }
 @media (min-width: 761px) and (max-width: 1180px) { .header nav { gap: 11px; font-size: .86rem; } .header nav .buton { padding: 8px 12px; } }
+/* Text pentru cititoare de ecran și motoare de căutare, invizibil pe pagină (ex. titlul H1 al profilului de agenție). */
+.ascuns-vizual { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }

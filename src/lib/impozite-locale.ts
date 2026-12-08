@@ -81,7 +81,7 @@ export const ORASE_IMPOZITE: ImpoziteOras[] = [
     bonificatie: "10% pentru plata integrală până la 31 martie (clădiri, teren, mașini)",
     note: ["La clădirile nerezidențiale ale persoanelor fizice fără raport de evaluare depus la timp, cota este 2%."],
     surse: [
-      { nume: "HCL nr. 1142/2025 republicată (Direcția Fiscală Brașov, dfbv.ro)", url: "https://dfbv.ro/wp-content/uploads/2026/03/hcl-1142-republicat_pt-site.pdf" },
+      { nume: "HCL nr. 1142/2025 republicată (Direcția Fiscală Brașov, dfbv.ro)", url: "https://dfbv.ro/storage/dfbv-migration/documents/191858c060508c78-hcl-1142-republicat_pt-site.pdf" },
       { nume: "Lista hotărârilor privind impozitele (dfbv.ro)", url: "https://dfbv.ro/hcl-privind-impozitele-si-taxele/" },
     ],
     verificat: "25.10.2026",
@@ -117,7 +117,7 @@ export const ORASE_IMPOZITE: ImpoziteOras[] = [
       { ce: "Locuințe (clădiri rezidențiale și anexe) ale persoanelor fizice", valoare: "0,1%" },
       { ce: "Clădiri nerezidențiale ale persoanelor fizice", valoare: "1,3%" },
       { ce: "Clădiri rezidențiale ale firmelor", valoare: "0,2% (+50% cotă adițională)" },
-      { ce: "Clădiri nerezidențiale ale firmelor", valoare: "1,3%" },
+      { ce: "Clădiri nerezidențiale ale firmelor", valoare: "1,3% (+10% cotă adițională)" },
     ],
     bonificatie: "10% pentru plata integrală până la 31 martie (clădiri, teren, mașini)",
     note: ["Cotele pentru locuințe au rămas la fel ca în 2025."],
@@ -162,7 +162,7 @@ export const ORASE_IMPOZITE: ImpoziteOras[] = [
     bonificatie: "Neconfirmată încă din documentele oficiale; întreabă la Direcția Venituri Locale Bacău",
     note: [
       "Cota de 0,1% a rămas la fel ca în 2025. Impozitul crește totuși, pentru că valoarea impozabilă pe m² a crescut prin lege.",
-      "Exemplul oficial al primăriei: un apartament cu 50 m² utili în zona A plătește 468 lei în 2026 (70 m² × 2.677 lei × 2,5 × 0,1%).",
+      "Exemplul oficial al primăriei: un apartament cu 50 m² utili (70 m² construiți = 50 × 1,4) în zona A plătește 468 lei în 2026 (70 × 2.677 lei × 2,5 × 0,1%).",
     ],
     surse: [{ nume: "Calcul taxe locale 2026, Direcția Venituri Locale Bacău", url: "https://taxe.municipiulbacau.ro/calcul-taxe-locale-2026/" }],
     verificat: "25.10.2026",
@@ -456,7 +456,7 @@ export const ORASE_IMPOZITE: ImpoziteOras[] = [
       { ce: "Clădiri rezidențiale ale firmelor", valoare: "0,08%" },
       { ce: "Clădiri nerezidențiale ale firmelor", valoare: "1,3%" },
     ],
-    bonificatie: "Firme: 5% pentru plata integrală până la 31 martie 2026. Persoane fizice: procentul la clădiri nu se citește clar în documentul scanat (la teren și mașini este 10%); întreabă la Primăria Slobozia",
+    bonificatie: "Persoane fizice: neclar la clădiri – procentul nu se citește în documentul scanat (la teren și mașini este 10%); întreabă la Primăria Slobozia. Firme: 5% pentru plata integrală până la 31 martie 2026",
     note: [
       "Cota pentru locuințe este cea minimă permisă de Codul fiscal (0,08%).",
     ],
@@ -532,9 +532,9 @@ export const ORASE_IMPOZITE: ImpoziteOras[] = [
       { ce: "Locuințe (clădiri rezidențiale) ale persoanelor fizice", valoare: "0,08%" },
       { ce: "Clădiri nerezidențiale ale persoanelor fizice", valoare: "0,5%" },
       { ce: "Clădiri rezidențiale ale firmelor", valoare: "0,2% (+25% cotă adițională)" },
-      { ce: "Clădiri nerezidențiale ale firmelor", valoare: "1,3%" },
+      { ce: "Clădiri nerezidențiale ale firmelor", valoare: "1,3% (+16,154% cotă adițională)" },
     ],
-    bonificatie: "10% pentru plata integrală până la 31 martie (clădiri, teren, mașini)",
+    bonificatie: "10% pentru persoanele fizice, la plata integrală până la 31 martie (clădiri, teren, mașini)",
     note: ["O firmă a contestat cota de 1,3% pentru clădirile nerezidențiale ale firmelor; Consiliul Local a respins plângerea și a menținut hotărârea (HCL nr. 114/2026)."],
     surse: [
       { nume: "HCL nr. 462/2025 (sibiu.ro)", url: "https://www.sibiu.ro/ro2/pdf2025/HCL_462_2025.pdf" },
