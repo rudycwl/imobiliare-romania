@@ -199,9 +199,21 @@ export const starePaza = () => paza;
 
 let ultima = { verificat: null };
 
+// ---------- ANAF (verificarea CUI la înscrierea agențiilor) ----------
+
+/** Răspunde serviciul public ANAF de pe acest server? Dacă nu, agențiile noi rămân „în verificare” (le confirmă adminul). */
+async function anaf() {
+  const r = await cerere("https://webservicesp.anaf.ro/api/PlatitorTvaRest/v9/tva", { metoda: "POST", corp: [{ cui: 14399840, data: new Date().toISOString().slice(0, 10) }] });
+  return r.date?.found?.length ? { stare: "raspunde" } : { stare: "nu-raspunde", mesaj: mesaj(r) };
+}
+
 export async function verificaServiciile(env) {
-  const [e, r] = await Promise.all([email(env).catch((x) => ({ stare: "eroare", mesaj: String(x) })), r2(env).catch((x) => ({ stare: "eroare", mesaj: String(x) }))]);
-  ultima = { verificat: new Date().toISOString(), email: e, r2: r, netlifyToken: !!env.NETLIFY_TOKEN, adminiAnuntati: !!env.ADMIN_EMAILS };
+  const [e, r, a] = await Promise.all([
+    email(env).catch((x) => ({ stare: "eroare", mesaj: String(x) })),
+    r2(env).catch((x) => ({ stare: "eroare", mesaj: String(x) })),
+    anaf().catch((x) => ({ stare: "eroare", mesaj: String(x) })),
+  ]);
+  ultima = { verificat: new Date().toISOString(), email: e, r2: r, anaf: a, netlifyToken: !!env.NETLIFY_TOKEN, adminiAnuntati: !!env.ADMIN_EMAILS };
   return ultima;
 }
 
