@@ -5,4 +5,4 @@
 - timis.webp – Catedrala Mitropolitană – Luis Gherasim – https://unsplash.com/photos/an-aerial-view-of-a-large-building-in-a-city-jIo_a9qw3Q4
 - constanta.webp – Cazinoul – Odette Ion – https://unsplash.com/photos/gray-concrete-building-at-daytime-mOFvka1-iDA
 - brasov.webp – Biserica Neagră – Sebastian S – https://unsplash.com/photos/dVUJWokVkRA
-Poza de sus (public/erou/acasa-*.webp): images.unsplash.com/photo-1493809842364-78817add7ffb – pagina și autorul NEGĂSITE încă; de confirmat licența înainte de publicare.
+Poza de sus (public/erou/acasa-*.webp): images.unsplash.com/photo-1560448204-e02f11c3d0e2 (aleasă de Rudy 08.12: „asta”) – pagina și autorul de confirmat.
