@@ -113,15 +113,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </nav>
             </div>
             {/* Rudy, 08.12.2026: siglele în dreapta, NETOPIA ultima (prima de la dreapta). Linkul SAL nu mergea (anpc.ro nu răspunde):
-                acum duce la platforma ANPC de reclamații SAL, care răspunde. Sigla SAL o cere Ordinul ANPC 449/2022; scoaterea așteaptă decizia lui Rudy. */}
+                acum duce la platforma ANPC de reclamații SAL, care răspunde. Sigla SAL o cere Ordinul ANPC 449/2022. Sigla „Soluționarea online a litigiilor” (platforma ODR a UE, închisă) scoasă: „scoate”. */}
             <div className="subsol-plati">
               <a href="https://reclamatiisal.anpc.ro/" target="_blank" rel="nofollow noopener noreferrer" className="anpc">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/anpc-sal.svg" alt="ANPC - Soluționarea alternativă a litigiilor" width={250} height={50} />
-              </a>
-              <a href="https://ec.europa.eu/consumers/odr" target="_blank" rel="nofollow noopener noreferrer" className="anpc">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/anpc-sol.svg" alt="Soluționarea online a litigiilor" width={250} height={50} />
               </a>
               <a href="https://netopia-payments.com" target="_blank" rel="noopener noreferrer" className="netopia">
                 {/* Sigla oficială din contul NETOPIA → Identitate vizuală (id-ul e al punctului de vânzare CheiaMea). */}
