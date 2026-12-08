@@ -1,6 +1,7 @@
 import { JUDETE } from "@/modules/judete";
 import { slugify } from "./etichete";
 import { numarFeed, potrivire, TIP, TRANZ, type RandFeed } from "./feed-xml";
+import { anuntDinPaginaCrm, CDN_POZE, estePaginaCrm, LINK_IMMOFLUX, LINK_REBS } from "./import-site-crm";
 import { caracteristiciDinDescriere, caracteristiciDinRand, stareDedusa, valoriCaracteristici } from "./caracteristici";
 import { areCamp } from "./caracteristici-liste";
 
@@ -42,7 +43,7 @@ export function decodeaza(s: string): string {
 }
 
 /** HTML → text simplu: paragrafele și <br> devin rânduri noi. */
-function textDinHtml(html: string): string {
+export function textDinHtml(html: string): string {
   return decodeaza(
     decodeaza(html)
       .replace(/<(br|\/p|\/div|\/li|\/h\d)\b[^>]*>/gi, "\n")
@@ -168,6 +169,13 @@ export function dezlipesteTitlu(titlu: string): string {
 }
 
 export function anuntDinPagina(html: string, url: string, opt: OptiuniPagina = {}): RandFeed | Eroare {
+  // Site-urile făcute cu REBS sau ImmoFlux au alt șablon: le citim din datele structurate (src/lib/import-site-crm.ts).
+  try {
+    const cale = new URL(url).pathname;
+    if ((LINK_REBS.test(cale) || LINK_IMMOFLUX.test(cale)) && estePaginaCrm(html)) return anuntDinPaginaCrm(html, url, opt);
+  } catch {
+    /* url invalid: continuă ca înainte */
+  }
   const idUrl = url.match(/-(\d+)\.html(?:$|[?#])/)?.[1] ?? "";
   // Codul afișat („ID: 35592”) e cel din programul agenției (același ca în exportul XML); cel din link poate diferi.
   const externId = (eticheta(html, "ID") || html.match(/data-pid="(\d+)"/)?.[1] || idUrl).replace(/\D/g, "").slice(0, 100);
@@ -299,6 +307,7 @@ export function esteLinkAnuntAgentie(raw: string): boolean {
   try {
     const u = new URL(raw.trim());
     if (u.protocol !== "https:" && u.protocol !== "http:") return false;
+    if (LINK_REBS.test(u.pathname) || LINK_IMMOFLUX.test(u.pathname)) return true;
     return /^\/[a-z0-9-]+-\d+\.html$/i.test(u.pathname) && !/^\/(oferte-)?agent/i.test(u.pathname);
   } catch {
     return false;
@@ -345,7 +354,7 @@ export function valoriFormular(rand: Record<string, string>, acum = new Date()):
 const faraWww = (h: string) => h.toLowerCase().replace(/^www\./, "");
 
 /**
- * Pozele unui anunț importat din link: doar https, de pe același site ca anunțul, JPG/JPEG/WebP, fără dubluri, cel mult `max`.
+ * Pozele unui anunț importat din link: doar https, de pe același site ca anunțul (sau CDN-ul REBS/ImmoFlux), JPG/JPEG/WebP, fără dubluri, cel mult `max`.
  * Se aplică și la publicare, pe lista trimisă din formular (agenția a putut scoate sau reordona poze, nu adăuga altele).
  */
 export function pozeDinSite(urls: string[], sursa: string, max: number): string[] {
@@ -359,7 +368,9 @@ export function pozeDinSite(urls: string[], sursa: string, max: number): string[
   for (const raw of urls) {
     try {
       const u = new URL(raw.trim());
-      if (u.protocol !== "https:" || u.username || u.password || faraWww(u.hostname) !== host) continue;
+      // Același site ca anunțul sau CDN-ul de poze al programului agenției (REBS, ImmoFlux).
+      const cdn = CDN_POZE.includes(u.hostname.toLowerCase());
+      if (u.protocol !== "https:" || u.username || u.password || (faraWww(u.hostname) !== host && !cdn)) continue;
       if (!/\.(jpe?g|webp)$/i.test(u.pathname)) continue;
       const s = u.toString();
       if (!out.includes(s)) out.push(s);
