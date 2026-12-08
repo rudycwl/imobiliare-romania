@@ -844,3 +844,22 @@ a:hover .sageata { transform: translateX(4px); }
   .a2-vinde { flex-direction: column; align-items: flex-start; padding: 24px; }
 }
 @media (prefers-color-scheme: dark) { .a2-vinde { background: #2a1a0e; } .a2-vinde h2 { color: #fff; } .a2-vinde p { color: #cbd5e1; } }
+
+/* Subsolul pe coloane (08.12.2026). */
+.subsol { gap: 24px; }
+.subsol-coloane { display: grid; grid-template-columns: 1.4fr repeat(4, minmax(0, 1fr)); gap: 28px; padding-bottom: 24px; border-bottom: 1px solid rgba(203, 213, 225, .18); }
+.subsol-coloane nav { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; font-size: .92rem; }
+.subsol-coloane h2 { font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: #fff; margin: 0 0 4px; }
+.subsol-coloane nav h2 + a { margin-top: 0; }
+.subsol-coloane nav a + h2 { margin-top: 14px; }
+.subsol-coloane .link-buton { padding: 0; font-size: .92rem; }
+.subsol-marca strong { color: #fff; font-size: 1.25rem; }
+.subsol-marca p { margin: 8px 0 0; font-size: .9rem; max-width: 300px; line-height: 1.5; }
+.subsol-retele { display: flex; gap: 14px; flex-wrap: wrap; }
+.subsol-retele a { font-weight: 600; }
+@media (max-width: 1000px) { .subsol-coloane { grid-template-columns: repeat(3, minmax(0, 1fr)); } .subsol-marca { grid-column: 1 / -1; } }
+@media (max-width: 600px) { .subsol-coloane { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 16px; } }
+.a2-toate-orasele { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.a2-toate-orasele a { padding: 6px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--card); font-size: .9rem; color: var(--fg); text-decoration: none; }
+.a2-toate-orasele a:hover { border-color: var(--accent, #ea580c); color: var(--accent, #ea580c); }
+.subsol-coloane .link-buton { text-decoration: none; }
