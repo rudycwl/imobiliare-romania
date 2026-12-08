@@ -76,6 +76,7 @@ export async function inregistrare(_: Stare, f: FormData): Promise<Stare> {
   // „în verificare” până îl corelăm cu agenția (Rudy, 08.12.2026: „ca sa nu poata o persoana fizica sa se inregistreze ca agentie”;
   // „trebuie corelat CUI-ul agentiei”). Fără confirmare: fără profil public, fără anunțuri, fără ofertă.
   let anaf: { denumire: string; caen: string; regCom: string } | null = null;
+  let anafEroare: string | null = null;
   let confirmata = false;
   if (tip === "agentie") {
     if (!cuiValid(cui!)) return esec("CUI-ul nu e valid (cifra de control nu se potrivește). Verifică cifrele.", f, "cui");
@@ -90,7 +91,8 @@ export async function inregistrare(_: Stare, f: FormData): Promise<Stare> {
       anaf = { denumire: r.denumire, caen: r.caen, regCom: r.regCom };
       confirmata = confirmareAutomata(coreleaza(r.denumire, { denumire, email, site }));
     }
-    // ANAF indisponibil: contul se face, dar rămâne în verificare (îl verificăm noi).
+    // ANAF indisponibil: contul se face, dar rămâne în verificare (îl verificăm noi); motivul apare în /admin/conturi.
+    if (r.stare === "indisponibil") anafEroare = (r.motiv ?? "fără motiv").slice(0, 200);
     if (await getInvitatieValabila(text(f, "cod"))) confirmata = true;
   }
 
@@ -106,7 +108,7 @@ export async function inregistrare(_: Stare, f: FormData): Promise<Stare> {
         judet,
         oras,
         ...(tip === "agentie"
-          ? { site: site || null, anafDenumire: anaf?.denumire ?? null, anafCaen: anaf?.caen ?? null, regCom: anaf?.regCom || null, agentieConfirmataLa: confirmata ? new Date() : null }
+          ? { site: site || null, anafDenumire: anaf?.denumire ?? null, anafCaen: anaf?.caen ?? null, anafEroare, regCom: anaf?.regCom || null, agentieConfirmataLa: confirmata ? new Date() : null }
           : {}),
         parolaHash: await bcrypt.hash(parola, 10),
         slug: `${slugify(denumire)}-${randomBytes(3).toString("hex")}`,

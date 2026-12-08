@@ -8,7 +8,7 @@ const URL_ANAF = "https://webservicesp.anaf.ro/api/PlatitorTvaRest/v9/tva";
 
 export type RezultatAnaf =
   | { stare: "ok"; denumire: string; caen: string; regCom: string; adresa: string; forma: string }
-  | { stare: "inexistent" | "radiat" | "inactiv" | "indisponibil"; denumire?: string };
+  | { stare: "inexistent" | "radiat" | "inactiv" | "indisponibil"; denumire?: string; motiv?: string };
 
 /** Doar cifrele CUI-ului (fără „RO”, spații). */
 export const cifreCui = (cui: string) => cui.toUpperCase().replace(/^RO/, "").replace(/\D/g, "");
@@ -46,25 +46,37 @@ export function citesteRaspunsAnaf(json: unknown): RezultatAnaf {
   };
 }
 
-export async function verificaCuiAnaf(cui: string): Promise<RezultatAnaf> {
-  const c = Number(cifreCui(cui));
-  if (!c) return { stare: "inexistent" };
-  const azi = new Date().toISOString().slice(0, 10);
+async function intreabaAnaf(c: number): Promise<RezultatAnaf> {
+  const azi = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Bucharest" });
   try {
     const r = await fetch(URL_ANAF, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify([{ cui: c, data: azi }]),
-      signal: AbortSignal.timeout(10_000),
+      signal: AbortSignal.timeout(20_000),
       cache: "no-store",
     });
     // ANAF răspunde cu 404 și {found: [], notFound: [cui]} când CUI-ul nu există: citim corpul și atunci.
-    if (!r.ok && r.status !== 404) return { stare: "indisponibil" };
-    return citesteRaspunsAnaf(await r.json().catch(() => null));
+    if (!r.ok && r.status !== 404) return { stare: "indisponibil", motiv: `HTTP ${r.status}` };
+    const text = await r.text();
+    let json: unknown = null;
+    try { json = JSON.parse(text); } catch { return { stare: "indisponibil", motiv: `răspuns ne-JSON (HTTP ${r.status}): ${text.slice(0, 80)}` }; }
+    const rez = citesteRaspunsAnaf(json);
+    return rez.stare === "indisponibil" ? { ...rez, motiv: `răspuns neașteptat (HTTP ${r.status}): ${text.slice(0, 80)}` } : rez;
   } catch (e) {
     console.error("ANAF", e);
-    return { stare: "indisponibil" };
+    return { stare: "indisponibil", motiv: String((e as Error)?.name === "TimeoutError" ? "fără răspuns în 20 s" : (e as Error)?.message ?? e).slice(0, 120) };
   }
+}
+
+/** Întreabă ANAF; dacă nu răspunde, mai încearcă o dată după o secundă (ANAF limitează cererile dese). */
+export async function verificaCuiAnaf(cui: string): Promise<RezultatAnaf> {
+  const c = Number(cifreCui(cui));
+  if (!c) return { stare: "inexistent" };
+  const r = await intreabaAnaf(c);
+  if (r.stare !== "indisponibil") return r;
+  await new Promise((ok) => setTimeout(ok, 1200));
+  return intreabaAnaf(c);
 }
 
 /** Cuvintele care nu deosebesc o firmă de alta (forma juridică, „imobiliare” etc.). */

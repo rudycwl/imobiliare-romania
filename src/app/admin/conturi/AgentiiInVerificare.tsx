@@ -9,7 +9,7 @@ export async function AgentiiInVerificare() {
   const lista = await db.utilizator.findMany({
     where: { tip: "agentie", stersLa: null, agentieConfirmataLa: null },
     orderBy: { creatLa: "desc" },
-    select: { id: true, nume: true, contact: true, email: true, telefon: true, cui: true, site: true, anafDenumire: true, anafCaen: true, oras: true, judet: true },
+    select: { id: true, nume: true, contact: true, email: true, telefon: true, cui: true, site: true, anafDenumire: true, anafCaen: true, anafEroare: true, oras: true, judet: true },
   });
   if (!lista.length) return <p className="muted">Nicio agenție în verificare.</p>;
   return (
@@ -29,7 +29,7 @@ export async function AgentiiInVerificare() {
                   <div className="muted small">{a.oras}, jud. {a.judet}</div>
                 </td>
                 <td>
-                  {a.anafDenumire ?? <span className="muted">ANAF indisponibil la înscriere</span>}
+                  {a.anafDenumire ?? <span className="muted">ANAF n-a răspuns la înscriere{a.anafEroare ? ` (${a.anafEroare})` : ""}</span>}
                   <div className="muted small">CUI {a.cui}{a.anafCaen ? ` · CAEN ${a.anafCaen}${a.anafCaen === "6831" ? " (agenții imobiliare)" : ""}` : ""}</div>
                 </td>
                 <td className="small">{c ? <>denumire {da(c.denumire)} · email {da(c.email)} · site {da(c.site)}</> : "—"}</td>
