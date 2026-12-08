@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { cerePanou } from "@/lib/panou";
 import { FormularStergere, FormularStergereAnunt } from "./Formular";
 import { ListaConturi } from "./ListaConturi";
+import { AgentiiInVerificare } from "./AgentiiInVerificare";
 
 export const metadata: Metadata = { title: "Conturi", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -14,6 +15,12 @@ export default async function ConturiPage({ searchParams }: { searchParams: Prom
   return (
     <>
       <h1>Conturi înscrise</h1>
+      <h2 id="agentii-in-verificare">Agenții în verificare</h2>
+      <p className="muted small">
+        Nu apar public și nu pot publica până la confirmare. Confirmă după ce vezi că CUI-ul e al agenției: denumirea de la ANAF, emailul sau site-ul
+        agenției, CAEN 6831, sau un telefon la numărul firmei. Agențiile cu denumirea ANAF și emailul pe domeniul agenției se confirmă singure.
+      </p>
+      <AgentiiInVerificare />
       <form method="get" style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
         <input type="search" name="q" defaultValue={q ?? ""} placeholder="Nume, email, localitate sau telefon" aria-label="Caută" style={{ flex: "1 1 240px" }} />
         <select name="tip" defaultValue={tip ?? ""} aria-label="Tip cont">

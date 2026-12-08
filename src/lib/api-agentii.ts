@@ -29,6 +29,6 @@ export async function agentieDinCerere(req: Request) {
   const cheie = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
   if (!cheie.startsWith(PREFIX) || cheie.length > 100) return null;
   const u = await db.utilizator.findUnique({ where: { apiCheieHash: hash(cheie) } });
-  if (!u || u.tip !== "agentie" || u.stersLa || !u.emailConfirmatLa) return null;
+  if (!u || u.tip !== "agentie" || u.stersLa || !u.emailConfirmatLa || !u.agentieConfirmataLa) return null;
   return u;
 }

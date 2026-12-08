@@ -21,7 +21,7 @@ export function utilizatoriDemo() {
     const pf = `${PRENUME[i % PRENUME.length]} ${NUME[(i * 3) % NUME.length]}`;
     const loc = { judet: j.slug, oras: o.slug };
     return [
-      { id: `demo-a${i}`, slug: slugify(ag), nume: ag, tip: "agentie", telefon: telefon(20000000, i, 7919), cui: `RO${30000000 + i * 1237}`, culoare: CULORI_CONT[i % 6], ...loc },
+      { id: `demo-a${i}`, slug: slugify(ag), nume: ag, tip: "agentie", telefon: telefon(20000000, i, 7919), cui: `RO${30000000 + i * 1237}`, agentieConfirmataLa: new Date(), culoare: CULORI_CONT[i % 6], ...loc },
       { id: `demo-f${i}`, slug: slugify(fi), nume: fi, tip: "firma", telefon: telefon(40000000, i, 6007), cui: `RO${40000000 + i * 911}`, culoare: CULORI_CONT[(i + 2) % 6], ...loc },
       { id: `demo-p${i}`, slug: slugify(`${pf}-${i}`), nume: pf, tip: "persoana-fizica", telefon: telefon(50000000, i, 4111), culoare: CULORI_CONT[(i + 4) % 6], ...loc },
     ];

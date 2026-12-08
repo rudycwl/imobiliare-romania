@@ -17,17 +17,18 @@ export function laUtilizator(u: UtilizatorDb): Utilizator {
     cui: u.cui,
     culoare: u.culoare,
     fondator: u.fondator,
+    agentieConfirmata: u.tip !== "agentie" || !!u.agentieConfirmataLa,
   };
 }
 
 export async function getAgentie(slug: string) {
-  const u = await db.utilizator.findFirst({ where: { slug, tip: "agentie", stersLa: null } });
+  const u = await db.utilizator.findFirst({ where: { slug, tip: "agentie", stersLa: null, agentieConfirmataLa: { not: null } } });
   return u && laUtilizator(u);
 }
 
 export async function getAgentii(judet?: string) {
   const lista = await db.utilizator.findMany({
-    where: { tip: "agentie", judet, stersLa: null },
+    where: { tip: "agentie", judet, stersLa: null, agentieConfirmataLa: { not: null } },
     orderBy: { nume: "asc" },
     include: { _count: { select: { anunturi: { where: { expiraLa: { gt: new Date() } } } } } },
   });
