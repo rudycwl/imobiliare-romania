@@ -21,7 +21,8 @@ const numeZona = (j: { slug: string; nume: string }) => (j.slug === "bucuresti" 
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const j = getJudet((await params).judet);
-  if (!j) return { title: "Județ inexistent" };
+  // Orice adresă necunoscută de un singur nivel ajunge aici: titlul paginii 404, nu „Județ inexistent”.
+  if (!j) return { title: "Pagina nu a fost găsită", robots: { index: false } };
   const s = await statisticiZona(j.slug);
   const pret = s.pretMp ? ` Preț mediu apartamente: ${new Intl.NumberFormat("ro-RO").format(s.pretMp)} €/m².` : "";
   const title = `Imobiliare ${numeZona(j)}: anunțuri de vânzare și închiriere`;
