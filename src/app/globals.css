@@ -37,6 +37,7 @@ button:disabled { opacity: 0.6; cursor: not-allowed; }
 .pret-lei { color: var(--muted); font-size: .85rem; }
 .pret.mare + .pret-lei { margin: -8px 0 12px; font-size: .95rem; }
 .eticheta-pret.scazut { display: inline-block; margin: 0 0 12px; padding: 3px 10px; border-radius: 999px; background: #dcfce7; color: #166534; font-size: .85rem; font-weight: 700; }
+.pret-sub-medie { color: #166534; font-weight: 700; }
 .aceeasi-proprietate { margin: 14px 0; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); font-size: .9rem; }
 .aceeasi-proprietate p { margin: 0 0 6px; }
 .aceeasi-proprietate ul { margin: 0; padding-left: 18px; }
@@ -681,6 +682,7 @@ a:hover .sageata { transform: translateX(4px); }
 .caracteristici dd { margin: 2px 0 0; font-weight: 600; overflow-wrap: anywhere; }
 @media (max-width: 1100px) { .caracteristici dl { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (prefers-color-scheme: dark) { .eticheta-pret.scazut { background: #14532d; color: #bbf7d0; } }
+@media (prefers-color-scheme: dark) { .pret-sub-medie { color: #86efac; } }
 
 /* Formularul anunțului: pasul 1 (tranzacție + tip), pasul 2 (detalii, „Caracteristici”, localizare). */
 .anunt-nou { max-width: 980px; }
