@@ -123,7 +123,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/anpc-sol.svg" alt="Soluționarea online a litigiilor" width={250} height={50} />
               </a>
-              <span>Plăți securizate cu cardul prin</span>
               <a href="https://netopia-payments.com" target="_blank" rel="noopener noreferrer" className="netopia">
                 {/* Sigla oficială din contul NETOPIA → Identitate vizuală (id-ul e al punctului de vânzare CheiaMea). */}
                 <picture>
