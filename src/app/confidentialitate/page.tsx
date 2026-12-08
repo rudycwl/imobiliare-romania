@@ -1,3 +1,4 @@
+import { ID_GA4, ID_PIXEL, MASURARE_CONFIGURATA } from "@/lib/masurare";
 import type { Metadata } from "next";
 import { Legal } from "@/components/Legal";
 import { FIRMA } from "@/lib/firma";
@@ -66,7 +67,14 @@ export default function ConfidentialitatePage() {
       </ul>
 
       <h2 id="cookie-uri">Cookie-uri</h2>
-      <p>Folosim doar cookie-uri proprii. Nu folosim cookie-uri de publicitate sau de la terți. Fontul site-ului e servit de pe serverul nostru, nu de la Google.</p>
+      {MASURARE_CONFIGURATA ? (
+        <p>
+          Cookie-urile necesare sunt proprii. Pe cele de statistică și marketing (inclusiv cele de la Google și Meta) le punem doar dacă le accepți în banner.
+          Fontul site-ului e servit de pe serverul nostru, nu de la Google.
+        </p>
+      ) : (
+        <p>Folosim doar cookie-uri proprii. Nu folosim cookie-uri de publicitate sau de la terți. Fontul site-ului e servit de pe serverul nostru, nu de la Google.</p>
+      )}
       <ul>
         <li>
           <code>sesiune</code> (necesar, 30 de zile): te ține autentificat în cont.
@@ -78,6 +86,20 @@ export default function ConfidentialitatePage() {
           <code>cm_sursa</code> și <code>cm_ref</code> (doar cu acordul tău, 30 de zile): de unde ai venit pe site și linkul de recomandare, pentru statistici și
           programul de recomandări. Le punem numai după ce apeși „Accept” și le ștergem dacă alegi „Doar necesare”.
         </li>
+        {/^G-/.test(ID_GA4) && (
+          <li>
+            <code>_ga</code> și <code>_ga_*</code> (doar cu acordul tău pentru „Statistici”, 2 ani): Google Analytics 4, de la Google Ireland Limited.
+            Măsoară ce pagini se citesc și de unde vin vizitatorii, fără nume sau e-mail. Google poate transfera datele în SUA, în baza EU-US Data
+            Privacy Framework. Detalii: <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">policies.google.com</a>.
+          </li>
+        )}
+        {/^\d+$/.test(ID_PIXEL) && (
+          <li>
+            <code>_fbp</code> (doar cu acordul tău pentru „Marketing”, 90 de zile): pixelul Meta, de la Meta Platforms Ireland Limited. Ne arată dacă
+            reclamele noastre de pe Facebook și Instagram aduc conturi noi și anunțuri; Meta poate folosi datele și pentru propriile servicii și le
+            poate transfera în SUA (EU-US Data Privacy Framework). Detalii: <a href="https://www.facebook.com/privacy/policy" target="_blank" rel="noopener noreferrer">facebook.com/privacy</a>.
+          </li>
+        )}
       </ul>
       <p>Îți poți schimba oricând alegerea din linkul „Setări cookie-uri” din subsolul paginii. Fără acord numărăm doar vizita, fără niciun cookie și fără date personale.</p>
 

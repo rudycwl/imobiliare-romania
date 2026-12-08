@@ -844,3 +844,8 @@ a:hover .sageata { transform: translateX(4px); }
   .a2-vinde { flex-direction: column; align-items: flex-start; padding: 24px; }
 }
 @media (prefers-color-scheme: dark) { .a2-vinde { background: #2a1a0e; } .a2-vinde h2 { color: #fff; } .a2-vinde p { color: #cbd5e1; } }
+
+/* Bannerul de cookie-uri cu alegeri (când sunt configurate Google Analytics / pixelul Meta). */
+.bifa-cookie { display: flex; gap: 8px; align-items: flex-start; margin: 6px 0; font-size: .9rem; cursor: pointer; }
+.bifa-cookie input { width: auto; margin-top: 3px; flex: none; }
+.banner-cookie > div:first-child { flex: 1 1 320px; }

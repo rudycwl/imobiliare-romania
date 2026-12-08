@@ -44,6 +44,9 @@ const CAMPURI = [
   { k: "NETLIFY_TOKEN", secret: true, ajutor: "Opțional: app.netlify.com/user/applications → Personal access tokens → New access token. Cu el, site-ul își pune singur rândurile DNS (Brevo, cheiamea.com)." },
   { grup: "Hartă satelit (ArcGIS)" },
   { k: "NEXT_PUBLIC_ARCGIS_KEY", secret: true, ajutor: "Opțional. location.arcgis.com → Developer credentials → API key nou, cu dreptul „Basemaps” (Static basemap tiles) și cu referrer doar https://cheiamea.ro. Fără ea, butonul „Satelit” nu apare." },
+  { grup: "Măsurare (Google Analytics 4, pixel Meta)" },
+  { k: "NEXT_PUBLIC_GA4_ID", ajutor: "Opțional. analytics.google.com → Admin → Data streams → fluxul web cheiamea.ro → Measurement ID (începe cu G-). Se încarcă doar la vizitatorii care acceptă „Statistici”." },
+  { k: "NEXT_PUBLIC_META_PIXEL_ID", ajutor: "Opțional. business.facebook.com → Events Manager → Data sources → pixelul CheiaMea → Pixel ID (doar cifre). Se încarcă doar la cine acceptă „Marketing”." },
   { grup: "ERP Hugetech" },
   { k: "ERP_KEY", secret: true, ajutor: "Render → hugetech-erp → Environment → valoarea CHEIAMEA_ERP_KEY." },
 ];
@@ -51,6 +54,8 @@ const VALID = {
   DATABASE_URL: (v) => /^postgres(ql)?:\/\/\S+$/.test(v),
   NETOPIA_LIVE: (v) => v === "da",
   NEXT_PUBLIC_SITE_URL: (v) => /^https:\/\//.test(v),
+  NEXT_PUBLIC_GA4_ID: (v) => /^G-[A-Z0-9]{4,}$/.test(v),
+  NEXT_PUBLIC_META_PIXEL_ID: (v) => /^\d{6,20}$/.test(v),
 };
 const CHEI = new Set(CAMPURI.filter((c) => c.k).map((c) => c.k));
 
