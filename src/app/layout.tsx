@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Inter } from "next/font/google";
 import { FIRMA } from "@/lib/firma";
+import { Suspense } from "react";
 import { Atribuire, SetariCookie } from "@/components/Atribuire";
+import { Masurare } from "@/components/Masurare";
 import { BaraAnunt } from "@/components/BaraAnunt";
 import "./globals.css";
 
@@ -32,6 +34,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="ro" className={inter.variable}>
       <body>
         <Atribuire />
+        <Suspense fallback={null}>
+          <Masurare />
+        </Suspense>
         <BaraAnunt />
         <header className="header">
           <div className="container header-inner">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { masoara } from "@/lib/masurare";
 
 function trimite(id: number, tip: "vizualizare") {
   // O singură numărare pe anunț și eveniment, cât timp e deschis browserul.
@@ -37,7 +38,10 @@ export function ButonTelefon({ id }: { id: number }) {
     try {
       const r = await fetch(`/api/anunt/${id}/telefon`, { method: "POST" });
       const d = (await r.json()) as { telefon?: string; eroare?: string };
-      if (d.telefon) setTelefon(d.telefon);
+      if (d.telefon) {
+        setTelefon(d.telefon);
+        masoara("telefon", { anunt: id });
+      }
       else setEroare(d.eroare ?? "Nu am putut afișa telefonul.");
     } catch {
       setEroare("Nu am putut afișa telefonul. Verifică internetul.");
