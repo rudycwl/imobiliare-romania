@@ -34,8 +34,8 @@ export default async function PentruAgentiiPage({ searchParams }: { searchParams
           <dt>Din linkul anunțului de pe site-ul agenției</dt>
           <dd>
             În „Adaugă anunț” lipești linkul paginii anunțului de pe site-ul agenției. Completăm formularul cu datele și pozele, tu verifici și publici.
-            După publicare, anunțul se actualizează singur, la 3 ore, după pagina de pe site-ul agenției. Deocamdată merge cu site-urile făcute cu
-            Soft Imobiliar; pentru alte site-uri scrie-ne la <a href="mailto:agentii@cheiamea.ro">agentii@cheiamea.ro</a>.
+            După publicare, anunțul se actualizează singur, la 3 ore, după pagina de pe site-ul agenției. Merge cu site-urile făcute cu
+            Soft Imobiliar, REBS sau ImmoFlux; pentru alte site-uri scrie-ne la <a href="mailto:agentii@cheiamea.ro">agentii@cheiamea.ro</a>.
           </dd>
           <dt>Dintr-un fișier Excel (CSV)</dt>
           <dd>Mai multe anunțuri odată, din „Contul meu” → „Import anunțuri”, după modelul de fișier de acolo.</dd>

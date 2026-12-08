@@ -48,9 +48,10 @@ function ImportAnunt({ laImport, agentie, linkInitial }: { laImport: (v: AnuntIm
     <div className="import-box">
       {agentie ? (
         <>
-          <strong>Ai anunțul pe site-ul agenției?</strong>
+          <strong>Ai anunțul pe site-ul agenției sau pe un portal?</strong>
           <span className="muted small">
-            Lipește linkul paginii anunțului de pe site-ul agenției și completăm noi formularul. Tu verifici și publici. Merge deocamdată cu site-urile făcute cu Soft Imobiliar.
+            Lipește linkul anunțului și completăm noi formularul. Tu verifici și publici. De pe site-ul agenției (făcut cu Soft Imobiliar, REBS sau
+            ImmoFlux) anunțul se actualizează apoi singur, la 3 ore. Merg și linkurile de pe OLX, Storia, imobiliare.ro, Publi24 și LaJumate.
           </span>
         </>
       ) : (

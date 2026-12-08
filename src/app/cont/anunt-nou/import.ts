@@ -16,7 +16,9 @@ export type RezultatImport = { eroare?: string; valori?: AnuntImportat };
 export async function importaAnunt(link: string): Promise<RezultatImport> {
   const u = await utilizatorCurent();
   if (!u) return { eroare: "Autentifică-te mai întâi." };
-  if (u.tip === "agentie") return importaDeLaAgentie(link, u);
+  // Agențiile: linkul de pe site-ul agenției (Soft Imobiliar, REBS, ImmoFlux; se actualizează singur la 3 ore) sau, ca toată lumea,
+  // linkul propriului anunț de pe OLX, Storia, imobiliare.ro, Publi24, Lajumate (Rudy, 08.12.2026: „da”).
+  if (u.tip === "agentie" && !urlPermis(link)) return importaDeLaAgentie(link, u);
   const url = urlPermis(link);
   if (!url) return { eroare: `Lipește linkul complet al anunțului tău de pe: ${SITE_IMPORT.join(", ")}.` };
 
@@ -50,7 +52,7 @@ export async function importaAnunt(link: string): Promise<RezultatImport> {
  */
 async function importaDeLaAgentie(link: string, u: { judet: string; oras: string }): Promise<RezultatImport> {
   if (!esteLinkAnuntAgentie(link))
-    return { eroare: "Lipește linkul unei pagini de anunț de pe site-ul agenției (de forma https://www.agentia-ta.ro/apartament-3-camere-de-vanzare-…-12345.html)." };
+    return { eroare: `Lipește linkul unei pagini de anunț de pe site-ul agenției (ex. https://www.agentia-ta.ro/apartament-3-camere-de-vanzare-…-12345.html) sau de pe: ${SITE_IMPORT.join(", ")}.` };
   try {
     const p = await descarcaPaginaAgentie(link);
     if (p.stare === "interzis") return { eroare: "Site-ul agenției nu permite citirea automată a acestei pagini (robots.txt). Completează manual." };
@@ -62,7 +64,7 @@ async function importaDeLaAgentie(link: string, u: { judet: string; oras: string
     });
     if ("eroare" in r) {
       if (/nu e un anunț|nu are cod/.test(r.eroare))
-        return { eroare: "Nu am recunoscut pagina ca anunț. Deocamdată importăm de pe site-urile agențiilor făcute cu Soft Imobiliar; completează manual sau scrie-ne la agentii@cheiamea.ro." };
+        return { eroare: "Nu am recunoscut pagina ca anunț. Importăm de pe site-urile agențiilor făcute cu Soft Imobiliar, REBS sau ImmoFlux; completează manual sau scrie-ne la agentii@cheiamea.ro și îl adăugăm." };
       return { eroare: `Nu am putut importa anunțul: ${r.eroare}. Completează manual.` };
     }
     const valori = valoriFormular(r.rand);
