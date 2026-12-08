@@ -23,10 +23,16 @@ export type Email = {
   raspunsLa?: string;
   /** Copie ascunsă (Bcc). */
   copie?: string;
+  /** Adresa expeditorului, dacă nu e cea implicită (noreply@); trebuie să fie pe domeniul verificat în Brevo. */
+  de?: string;
+  /** Antete suplimentare (ex. List-Unsubscribe la mesajele către agenții). */
+  antete?: Record<string, string>;
+  /** Fără semnătura automată „Echipa CheiaMea” (mesajul are semnătura lui). */
+  faraSemnatura?: boolean;
 };
 
 function html(e: Email) {
-  const p = e.paragrafe.map((t) => `<p style="margin:0 0 14px">${esc(t)}</p>`).join("");
+  const p = e.paragrafe.map((t) => `<p style="margin:0 0 14px">${esc(t).replace(/\n/g, "<br>")}</p>`).join("");
   const b = e.buton
     ? `<p style="margin:22px 0"><a href="${esc(e.buton.link)}" style="background:#F97316;color:#0B2545;font-weight:700;padding:12px 20px;border-radius:8px;text-decoration:none;display:inline-block">${esc(e.buton.text)}</a></p>`
     : "";
@@ -34,11 +40,11 @@ function html(e: Email) {
   return `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#0F172A;max-width:560px">
 <p style="margin:0 0 18px;font-size:20px;font-weight:800;color:#0B2545">Cheia<span style="color:#F97316">Mea</span></p>
 ${p}${b}
-<p style="margin:22px 0 0;color:#6b7280;font-size:13px">Echipa CheiaMea · ${esc(FIRMA.site)}<br>${esc(FIRMA.nume)}, CUI ${esc(FIRMA.cui)}</p>${s}</div>`;
+${e.faraSemnatura ? "" : `<p style="margin:22px 0 0;color:#6b7280;font-size:13px">Echipa CheiaMea · ${esc(FIRMA.site)}<br>${esc(FIRMA.nume)}, CUI ${esc(FIRMA.cui)}</p>`}${s}</div>`;
 }
 
 function text(e: Email) {
-  return [...e.paragrafe, e.buton ? `${e.buton.text}: ${e.buton.link}` : "", "Echipa CheiaMea · " + FIRMA.site, e.subsol ?? ""]
+  return [...e.paragrafe, e.buton ? `${e.buton.text}: ${e.buton.link}` : "", e.faraSemnatura ? "" : "Echipa CheiaMea · " + FIRMA.site, e.subsol ?? ""]
     .filter(Boolean)
     .join("\n\n");
 }
@@ -67,30 +73,42 @@ export async function brevo(metoda: "GET" | "POST" | "PUT", cale: string, corp?:
 }
 
 export async function trimiteEmail(e: Email): Promise<boolean> {
+  return (await trimiteEmailDetaliat(e)).ok;
+}
+
+/** Ca trimiteEmail, dar întoarce și motivul refuzului (pentru rapoartele de trimitere). */
+export async function trimiteEmailDetaliat(e: Email): Promise<{ ok: boolean; motiv?: string }> {
   const cheie = process.env.BREVO_API_KEY?.trim();
   if (!cheie) {
     console.warn(`Email netrimis (lipsește BREVO_API_KEY): „${e.subiect}”`);
-    return false;
+    return { ok: false, motiv: "lipsește BREVO_API_KEY" };
   }
   const r = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST",
     headers: { "api-key": cheie, "content-type": "application/json", accept: "application/json" },
     body: JSON.stringify({
-      sender: { name: "CheiaMea", email: expeditor() },
+      sender: { name: "CheiaMea", email: e.de || expeditor() },
       replyTo: { email: e.raspunsLa || FIRMA.email },
       to: [{ email: e.catre }],
       ...(e.copie && e.copie.toLowerCase() !== e.catre.toLowerCase() ? { bcc: [{ email: e.copie }] } : {}),
       subject: e.subiect,
       htmlContent: html(e),
       textContent: text(e),
+      ...(e.antete ? { headers: e.antete } : {}),
     }),
   }).catch((err) => {
     console.error("Email: Brevo nu răspunde", err);
     return null;
   });
-  if (!r?.ok) {
-    if (r) console.error(`Email: Brevo a refuzat (${r.status})`, await r.text().catch(() => ""));
-    return false;
+  if (!r) return { ok: false, motiv: "Brevo nu răspunde" };
+  if (!r.ok) {
+    const corp = await r.text().catch(() => "");
+    console.error(`Email: Brevo a refuzat (${r.status})`, corp);
+    let motiv = corp;
+    try {
+      motiv = JSON.parse(corp)?.message ?? corp;
+    } catch {}
+    return { ok: false, motiv: `Brevo ${r.status}: ${String(motiv).slice(0, 200)}` };
   }
-  return true;
+  return { ok: true };
 }
