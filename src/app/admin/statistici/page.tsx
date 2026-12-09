@@ -16,9 +16,9 @@ export default async function StatisticiPage({ searchParams }: { searchParams: P
   const zile = Math.min(365, Math.max(1, Number((await searchParams).zile) || 30));
   const din = new Date(Date.now() - zile * 86_400_000);
 
-  const [vizite, campanii, conturi, recomandatori, platforme, browsere, localitati, ultimele, peZi] = await Promise.all([
-    db.vizita.groupBy({ by: ["sursa"], where: { creatLa: { gte: din } }, _count: true, orderBy: { _count: { sursa: "desc" } }, take: 30 }),
-    db.vizita.groupBy({ by: ["sursa", "mediu", "campanie"], where: { creatLa: { gte: din }, campanie: { not: null } }, _count: true, orderBy: { _count: { sursa: "desc" } }, take: 30 }),
+  const [vizite, campanii, conturi, recomandatori, platforme, browsere, localitati, ultimele, peZi, roboti] = await Promise.all([
+    db.vizita.groupBy({ by: ["sursa"], where: { creatLa: { gte: din }, robot: false }, _count: true, orderBy: { _count: { sursa: "desc" } }, take: 30 }),
+    db.vizita.groupBy({ by: ["sursa", "mediu", "campanie"], where: { creatLa: { gte: din }, campanie: { not: null }, robot: false }, _count: true, orderBy: { _count: { sursa: "desc" } }, take: 30 }),
     db.utilizator.groupBy({ by: ["sursa", "tip"], where: { creatLa: { gte: din } }, _count: true, orderBy: { _count: { sursa: "desc" } } }),
     db.utilizator.findMany({
       where: { recomandari: { some: { creatLa: { gte: din } } } },
@@ -26,13 +26,14 @@ export default async function StatisticiPage({ searchParams }: { searchParams: P
       orderBy: { recomandari: { _count: "desc" } },
       take: 20,
     }),
-    db.vizita.groupBy({ by: ["dispozitiv", "sistem"], where: { creatLa: { gte: din } }, _count: true, orderBy: { _count: { sistem: "desc" } }, take: 20 }),
-    db.vizita.groupBy({ by: ["browser"], where: { creatLa: { gte: din } }, _count: true, orderBy: { _count: { browser: "desc" } }, take: 15 }),
-    db.vizita.groupBy({ by: ["oras", "regiune", "tara"], where: { creatLa: { gte: din } }, _count: true, orderBy: { _count: { oras: "desc" } }, take: 40 }),
-    db.vizita.findMany({ orderBy: { creatLa: "desc" }, take: 50 }),
+    db.vizita.groupBy({ by: ["dispozitiv", "sistem"], where: { creatLa: { gte: din }, robot: false }, _count: true, orderBy: { _count: { sistem: "desc" } }, take: 20 }),
+    db.vizita.groupBy({ by: ["browser"], where: { creatLa: { gte: din }, robot: false }, _count: true, orderBy: { _count: { browser: "desc" } }, take: 15 }),
+    db.vizita.groupBy({ by: ["oras", "regiune", "tara"], where: { creatLa: { gte: din }, robot: false }, _count: true, orderBy: { _count: { oras: "desc" } }, take: 40 }),
+    db.vizita.findMany({ where: { robot: false }, orderBy: { creatLa: "desc" }, take: 50 }),
     db.$queryRaw<{ zi: string; vizite: number }[]>`
       SELECT to_char(("creatLa" AT TIME ZONE 'UTC') AT TIME ZONE 'Europe/Bucharest', 'DD.MM.YYYY') AS zi, count(*)::int AS vizite
-      FROM "Vizita" WHERE "creatLa" >= ${din} GROUP BY 1`,
+      FROM "Vizita" WHERE "creatLa" >= ${din} AND "robot" = false GROUP BY 1`,
+    db.vizita.count({ where: { creatLa: { gte: din }, robot: true } }),
   ]);
   const totalVizite = vizite.reduce((s, v) => s + v._count, 0);
 
@@ -53,7 +54,6 @@ export default async function StatisticiPage({ searchParams }: { searchParams: P
   const faraDirect = vizite.filter((v) => v.sursa !== "direct");
   const totalPlat = platforme.reduce((s, p) => s + p._count, 0);
   const peDispozitiv = (d: string) => platforme.filter((p) => p.dispozitiv === d).reduce((s, p) => s + p._count, 0);
-  const linuxCalc = platforme.filter((p) => p.dispozitiv === "Calculator" && p.sistem === "Linux").reduce((s, p) => s + p._count, 0);
   const totalBrowser = browsere.reduce((s, b) => s + b._count, 0);
   const totalLoc = localitati.reduce((s, l) => s + l._count, 0);
   const dinRo = localitati.filter((l) => l.tara === "RO").reduce((s, l) => s + l._count, 0);
@@ -76,13 +76,14 @@ export default async function StatisticiPage({ searchParams }: { searchParams: P
       </p>
 
       <h2>Vizite noi: {nr(totalVizite)}</h2>
+      <p className="muted small">Doar oameni: roboții și verificările automate ({nr(roboti)} în perioada aleasă) nu sunt numărați nicăieri pe pagină.</p>
       <Zile zile={zileLista} />
       <Concluzie>
         Ultimele 7 zile: <strong>{nr(ult7)}</strong> vizite{zile >= 14 && <>, cu {ant7 ? `${ult7 >= ant7 ? "+" : "−"}${Math.abs(proc(ult7 - ant7, ant7))}%` : "—"} față de cele 7 de dinainte ({nr(ant7)})</>}. Ziua de vârf: {varf?.zi} ({nr(varf?.vizite ?? 0)} vizite).
       </Concluzie>
       <Bare randuri={vizite.map((v) => ({ eticheta: v.sursa, valoare: v._count }))} total={totalVizite} max={8} />
       <Concluzie>
-        {proc(direct, totalVizite)}% din vizite sunt „direct”: fără site de proveniență (adresa tastată, aplicații de mesaje, linkuri fără etichetă UTM, dar și roboți).
+        {proc(direct, totalVizite)}% din vizite sunt „direct”: fără site de proveniență (adresa tastată, aplicații de mesaje, linkuri fără etichetă UTM).
         {faraDirect[0] && <> Dintre sursele cunoscute, cea mai mare e <strong>{faraDirect[0].sursa}</strong> ({proc(faraDirect[0]._count, totalVizite)}%).</>} Ca să știm ce aduce fiecare postare, linkurile distribuite trebuie să aibă eticheta de mai sus.
       </Concluzie>
       <table className="tabel">
@@ -116,7 +117,6 @@ export default async function StatisticiPage({ searchParams }: { searchParams: P
       <Bare randuri={platforme.map((p) => ({ eticheta: p.dispozitiv ?? "necunoscut", detaliu: p.sistem ?? undefined, valoare: p._count }))} total={totalPlat} max={8} />
       <Concluzie>
         Telefon {proc(peDispozitiv("Telefon"), totalPlat)}%, calculator {proc(peDispozitiv("Calculator"), totalPlat)}%, tabletă {proc(peDispozitiv("Tabletă"), totalPlat)}%.
-        {proc(linuxCalc, totalPlat) >= 10 && <> Calculatoarele cu Linux ({proc(linuxCalc, totalPlat)}%) sunt neobișnuit de multe pentru oameni: cel mai probabil roboți și verificări automate, deci vizitele reale sunt mai puține.</>}
         {proc(peDispozitiv("Telefon"), totalPlat) < 50 && <> La un site imobiliar, de obicei majoritatea vin de pe telefon; aici telefonul e sub jumătate.</>}
       </Concluzie>
       <table className="tabel">
