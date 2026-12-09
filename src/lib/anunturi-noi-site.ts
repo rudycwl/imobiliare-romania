@@ -53,6 +53,15 @@ export async function preiaAnunturiNoiDinSite(): Promise<RaportNoi> {
       let locuri = limita === null ? Infinity : limita - (await anunturiActive(ag.id));
       for (const link of noi.slice(0, MAX_NOI_PE_RULARE)) {
         if (locuri <= 0) break;
+        // Același anunț adus deja altfel (API, fișier) cu codul din link ca „cod” (ImmoFlux: …-8487): îl legăm de pagină,
+        // nu-l dublăm. 09.12.2026: 37 de dubluri la Grand Imob Expert, anunțurile din API nu aveau încă linkul salvat.
+        const idLink = link.match(/-(?:cp)?(\d+)\/?$/i)?.[1];
+        const dejaCuCod = idLink ? await db.anunt.findUnique({ where: { proprietarId_externId: { proprietarId: ag.id, externId: idLink } }, select: { id: true, sursaLink: true } }) : null;
+        if (dejaCuCod) {
+          if (!dejaCuCod.sursaLink) await db.anunt.update({ where: { id: dejaCuCod.id }, data: { sursaLink: link.slice(0, 1000), sursaActiva: true, sursaVerificatLa: new Date(), sursaStare: "ok" } });
+          rap.sarite++;
+          continue;
+        }
         const p = await descarcaPaginaAgentie(link).catch(() => null);
         if (!p || p.stare !== "ok") { rap.sarite++; continue; }
         if (curs === undefined && /RON|LEI/i.test(p.html)) curs = await cursEuro().catch(() => null);
