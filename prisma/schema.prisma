@@ -30,6 +30,8 @@ model Utilizator {
   cui                  String?
   /// Agenții: când am confirmat că firma e agenție reală (CUI verificat la ANAF + corelat cu denumirea, emailul sau site-ul). Null = în verificare: fără profil public, fără anunțuri, fără ofertă.
   agentieConfirmataLa  DateTime?
+  /// Site-ul agenției din care preluăm la 3 ore și anunțurile noi (sitemap); null = doar cele legate de mână/API.
+  siteSincronizat      String?
   /// Ce a răspuns ANAF la înscriere (denumire, CAEN, stare), pentru verificare în /admin/conturi.
   anafDenumire         String?
   anafCaen             String?
