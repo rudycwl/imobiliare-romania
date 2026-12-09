@@ -27,6 +27,8 @@ export const metadata: Metadata = {
   openGraph: { siteName: "CheiaMea", locale: "ro_RO", type: "website" },
   // Pinterest: revendicarea cheiamea.ro pe profilul pinterest.com/cheiamearo (30.10.2026)
   other: { "p:domain_verify": "88d35b4b5b12ad0449ad3e8d41e88e7f" },
+  // Google Search Console: verificarea cheiamea.ro pe contul cheiamearo@gmail.com (09.12.2026)
+  verification: { google: "3BCYBWgQndo7afExqj595tU15XADK84dHNsfS2TVEgU" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
