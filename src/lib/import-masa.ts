@@ -4,6 +4,7 @@ import { ipPrivat } from "./ip";
 import { db } from "./db";
 import { slugify, TIPURI, TRANZACTII } from "./etichete";
 import { getJudet, getOras } from "./geo";
+import { uatPentruSat } from "./sate";
 import { JUDETE } from "@/modules/judete";
 import { anunturiActive, creeazaAnunt, limitaAnunturi, type AnuntNou } from "./anunturi";
 import { aplicaFiltru } from "./moderare";
@@ -75,7 +76,10 @@ function gasesteLoc(judetText: string, orasText: string) {
   if (!judet) return null;
   const so = slugify(orasText).replace(/^(municipiul|orasul|oras)-/, "");
   const oras = getOras(judet.slug, so) ?? judet.orase.find((o) => slugify(o.nume) === so);
-  return oras ? { judet: judet.slug, oras: oras.slug } : null;
+  if (oras) return { judet: judet.slug, oras: oras.slug, sat: "" };
+  // Un sat (ex. „Dezmir”): anunțul stă la comuna lui, satul devine zona.
+  const sat = uatPentruSat(judet.slug, orasText);
+  return sat ? { judet: judet.slug, oras: sat.oras, sat: sat.sat } : null;
 }
 
 const numar = (v: string) => Number(v.replace(/[\s.€]/g, "").replace(",", "."));
@@ -111,7 +115,7 @@ export function citesteRand(
       camere: Math.round(numar(r.camere ?? "")) || null,
       judet: loc.judet,
       oras: loc.oras,
-      zona: (r.zona ?? "").trim().slice(0, LUNGIME.zona) || "Centru",
+      zona: ((r.zona ?? "").trim() || loc.sat).slice(0, LUNGIME.zona) || "Centru",
     },
     poze: (r.poze ?? "").split(/[\s|]+/).filter((u) => /^https:\/\//i.test(u)).slice(0, MAX_POZE),
     caracteristici: caracteristiciDinRand(r, tip),

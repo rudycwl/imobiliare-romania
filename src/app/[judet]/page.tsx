@@ -50,8 +50,9 @@ export default async function JudetPage({ params, searchParams }: Props) {
         <h1>Imobiliare {j.slug === "bucuresti" ? "București" : `județul ${j.nume}`}</h1>
         <LinkHarta filtre={{ ...sp, judet: j.slug, oras: undefined }} />
       </div>
+      {/* Rudy 09.12.2026: toate localitățile din județ. Sus, cele principale și cele cu anunțuri; restul, la cerere. */}
       <ul className="judete">
-        {j.orase.map((o) => (
+        {j.orase.filter((o) => o.principal || numar[o.slug]).map((o) => (
           <li key={o.slug}>
             <Link href={`/${j.slug}/${o.slug}`}>
               <strong>{o.nume}</strong> <span className="muted">({numar[o.slug] ?? 0})</span>
@@ -59,6 +60,21 @@ export default async function JudetPage({ params, searchParams }: Props) {
           </li>
         ))}
       </ul>
+      {j.orase.some((o) => !o.principal && !numar[o.slug]) && (
+        <details className="toate-localitatile">
+          <summary>Toate localitățile din {j.slug === "bucuresti" ? "București" : `județul ${j.nume}`} ({j.orase.length})</summary>
+          <ul className="judete">
+            {j.orase.filter((o) => !o.principal && !numar[o.slug]).map((o) => (
+              <li key={o.slug}>
+                <Link href={`/${j.slug}/${o.slug}`}>{o.nume}</Link>
+              </li>
+            ))}
+          </ul>
+          <p className="small muted">
+            Lista localităților: registrul SIRUTA al INS, prin <a href="https://github.com/NSpot-Games/geo-engine">NSpot geo-engine</a> (CC BY 4.0, ODbL).
+          </p>
+        </details>
+      )}
       {proiecte.length > 0 && (
         <section className="proiecte-judet">
           <div className="titlu-cu-actiune">

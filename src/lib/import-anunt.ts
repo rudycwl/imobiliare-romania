@@ -76,7 +76,10 @@ const str = (v: unknown) => (typeof v === "string" || typeof v === "number" ? St
 function gasesteOras(text: string): { judet: string; oras?: string } | undefined {
   const t = ` ${slugify(text)} `.replace(/-/g, " ");
   // Orașele cu nume mai lung întâi, ca „Baia Mare” să nu fie confundat cu altceva mai scurt.
-  const toate = JUDETE.flatMap((j) => j.orase.map((o) => ({ judet: j.slug, oras: o.slug, cheie: ` ${slugify(o.nume).replace(/-/g, " ")} ` })));
+  // Doar orașele și comunele alese de mână: în textul liber, numele de comune (Victoria, Unirea, Pădureni…) apar des cu alt sens.
+  const toate = JUDETE.flatMap((j) =>
+    j.orase.filter((o) => o.principal || o.tip === "municipiu" || o.tip === "oras").map((o) => ({ judet: j.slug, oras: o.slug, cheie: ` ${slugify(o.nume).replace(/-/g, " ")} ` })),
+  );
   toate.sort((a, b) => b.cheie.length - a.cheie.length);
   const g = toate.find((o) => t.includes(o.cheie));
   if (g) return { judet: g.judet, oras: g.oras };
