@@ -14,6 +14,7 @@ import { citesteRand, importaRanduri, ipPrivat } from "./import-masa";
 import { actualizareCaracteristici, SELECT_CARACTERISTICI } from "./caracteristici";
 import { aplicaFiltru } from "./moderare";
 import { actualizeazaDinSite } from "./actualizare-site";
+import { preiaAnunturiNoiDinSite } from "./anunturi-noi-site";
 import { ZILE_VALABILITATE } from "./tarife";
 
 // Feed-urile XML ale agențiilor: serverul le citește la câteva ore (cheiamea-feeduri.timer → /api/feeduri).
@@ -238,9 +239,12 @@ export async function ruleazaFeeduri() {
   // Anunțurile importate din link de pe site-ul agenției (Adaugă anunț → import din link).
   const site = await actualizeazaDinSite().catch((e) => ({ eroare: String(e) }));
   if (!("eroare" in site) && (site.actualizate || site.retrase)) reimprospateaza("/", "/cont");
+  // Anunțurile noi de pe site-ul agențiilor care au cerut preluarea întregului site.
+  const noi = await preiaAnunturiNoiDinSite().catch((e) => ({ eroare: String(e) }));
+  if (!("eroare" in noi) && noi.publicate) reimprospateaza("/", "/cont");
   // Tot la 3 ore: fotografia lunii pentru evoluția prețurilor pe cartiere.
   const indice = await salveazaIndiceLunar().catch((e) => ({ eroare: String(e) }));
-  return { feeduri: rezultate.length, rezultate, site, indice };
+  return { feeduri: rezultate.length, rezultate, site, noi, indice };
 }
 
 /** Anunțurile vechi (de dinainte de cheia de proprietate) primesc cheia, câte 2000 la o rulare. */
