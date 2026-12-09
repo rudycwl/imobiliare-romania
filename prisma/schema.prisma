@@ -70,6 +70,7 @@ model Utilizator {
   creditTop            Int               @default(0)
   crediteReincarcareLa DateTime?
   anunturi             Anunt[]
+  linkuriIgnorate      LinkIgnorat[]
   sesiuni              Sesiune[]
   invitatie            InvitatieAgentie?
   facturi              Factura[]
@@ -508,4 +509,16 @@ model PostareSociala {
 
   @@unique([anuntId, url])
   @@index([anuntId, creatLa])
+}
+
+/// Pagini de pe site-ul agenției pe care agenția a șters anunțul de pe CheiaMea: preluarea automată nu le mai aduce.
+/// Rudy 09.12.2026 (Grand Imob Expert: „optiune de sters pt cele expirate sau retrase”).
+model LinkIgnorat {
+  id           Int        @id @default(autoincrement())
+  proprietarId String
+  proprietar   Utilizator @relation(fields: [proprietarId], references: [id], onDelete: Cascade)
+  link         String
+  creatLa      DateTime   @default(now())
+
+  @@unique([proprietarId, link])
 }
