@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { utilizatorCurent } from "@/lib/auth";
 import { esteAdmin } from "@/lib/fondatori";
-import { localitate, platforma } from "@/lib/vizitator";
+import { esteRobot, localitate, platforma } from "@/lib/vizitator";
 import { ipClient, noteaza, permis } from "@/lib/limita";
 import { COOKIE_REF, COOKIE_SURSA, determinaSursa, DURATA_COOKIE } from "@/lib/atribuire";
 
@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
   const ip = await ipClient();
   if (!permis(`vizita:${ip}`, 60, 60 * 60_000)) return new NextResponse(null, { status: 429 });
   noteaza(`vizita:${ip}`);
-  let corp: { search?: string; referrer?: string; pagina?: string; doarCookie?: boolean; stergeCookie?: boolean } = {};
+  let corp: { search?: string; referrer?: string; pagina?: string; doarCookie?: boolean; stergeCookie?: boolean; webdriver?: boolean } = {};
   try {
     corp = await req.json();
   } catch {
@@ -38,6 +38,7 @@ export async function POST(req: NextRequest) {
         campanie: s.campanie,
         pagina: String(corp.pagina ?? "").slice(0, 200) || null,
         ...platforma(req.headers.get("user-agent") ?? ""),
+        robot: esteRobot(req.headers.get("user-agent") ?? "", corp.webdriver === true),
         ...(await localitate(ip)),
       },
     });

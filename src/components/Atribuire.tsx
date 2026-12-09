@@ -24,7 +24,7 @@ export function Atribuire() {
   const [stat, setStat] = useState(false);
   const [mkt, setMkt] = useState(false);
   useEffect(() => {
-    const prima = { search: location.search, referrer: document.referrer, pagina: location.pathname };
+    const prima = { search: location.search, referrer: document.referrer, pagina: location.pathname, webdriver: navigator.webdriver === true };
     try {
       if (!sessionStorage.getItem("cm_prima")) sessionStorage.setItem("cm_prima", JSON.stringify(prima));
       if (!sessionStorage.getItem("cm_v")) {

@@ -6,6 +6,17 @@ import path from "path";
 export type Platforma = { dispozitiv: string; sistem: string; browser: string };
 
 /** Din User-Agent: telefon/tabletă/calculator, sistemul de operare și browserul. */
+/**
+ * Robot sau vizită automată: User-Agent de robot/unealtă, browser fără om (headless, webdriver) sau calculator cu Linux
+ * (servere și verificări automate; oameni reali pe Linux desktop sunt foarte puțini). Nu intră în statistici.
+ */
+export function esteRobot(ua: string, webdriver = false): boolean {
+  if (webdriver || !ua.trim()) return true;
+  if (/bot|crawl|spider|slurp|headless|lighthouse|pagespeed|playwright|puppeteer|selenium|phantom|curl|wget|python|axios|node-fetch|go-http|java\/|okhttp|preview|monitor|uptime|scan/i.test(ua)) return true;
+  const p = platforma(ua);
+  return (p.dispozitiv === "Calculator" && p.sistem === "Linux") || p.browser === "altul";
+}
+
 export function platforma(ua: string): Platforma {
   const tableta = /iPad|Tablet|Android(?!.*Mobile)/i.test(ua);
   const telefon = !tableta && /Mobi|iPhone|iPod|Android/i.test(ua);
