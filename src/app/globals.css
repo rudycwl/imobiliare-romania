@@ -160,7 +160,8 @@ button.secundar, .buton.secundar { background: transparent; color: var(--accent)
 .banner-cta { background: #f97316; color: #fff; padding: 8px 14px; border-radius: 8px; font-weight: 700; white-space: nowrap; }
 @media (max-width: 560px) { .banner-cta { display: none; } }
 .distribuie { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 16px 0; }
-.share { padding: 7px 14px; border-radius: 999px; color: #fff; font-weight: 600; font-size: .9rem; transition: transform .15s; }
+/* Rudy 09.12.2026: butoanele din pagina anunțului arată la fel (formă, înălțime, text) ca „Arată telefonul”. */
+.share { display: inline-block; padding: 10px 16px; border-radius: 10px; color: #fff; font-weight: 700; font-size: 1rem; line-height: 1.2; transition: transform .15s; }
 .share:hover { transform: translateY(-2px); }
 .share-wa { background: #25d366; }
 .share-fb { background: #1877f2; }
@@ -332,7 +333,7 @@ button.pericol { background: #b91c1c; color: #fff; border-color: #b91c1c; }
 .card-img .favorit { position: absolute; top: 8px; right: 8px; }
 .favorit:hover { transform: scale(1.08); }
 .favorit.pus { background: #ffe4e6; border-color: #fda4af; }
-.favorit.mare { width: auto; height: auto; padding: 10px 16px; font-size: 1rem; background: var(--card); }
+.favorit.mare { width: auto; height: auto; padding: 10px 16px; font-size: 1rem; font-weight: 700; line-height: 1.2; border-radius: 10px; background: var(--card); }
 .favorit.mare span:first-child { font-size: 1.2rem; }
 .actiuni-anunt { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 12px 0; }
 .grid.inactive { opacity: .6; }
@@ -875,3 +876,24 @@ a:hover .sageata { transform: translateX(4px); }
 .banner-cookie > div:first-child { flex: 1 1 320px; }
 .subsol-plati { justify-content: flex-end; }
 @media (max-width: 600px) { .subsol-plati { justify-content: flex-start; } }
+
+/* Statistici: grafice (admin) */
+.grafic-bare { display: grid; gap: 6px; margin: 12px 0 8px; }
+.gb-rand { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: .9rem; }
+.gb-eticheta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gb-pista { height: 14px; background: color-mix(in srgb, var(--border) 60%, transparent); border-radius: 4px; overflow: hidden; }
+.gb-bara { display: block; height: 100%; background: var(--portocaliu); border-radius: 4px; min-width: 2px; }
+.gb-valoare { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.grafic-zile { margin: 12px 0 4px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
+.grafic-zile svg { width: 100%; height: auto; display: block; }
+.gz-coloana { fill: var(--portocaliu); }
+.gz-medie { stroke: var(--fg); stroke-dasharray: 4 4; stroke-width: 1; opacity: .6; }
+.gz-text { font-size: 11px; fill: var(--muted); }
+.concluzie { margin: 6px 0 16px; padding: 10px 12px; border-left: 3px solid var(--portocaliu); background: var(--card); border-radius: 0 8px 8px 0; font-size: .95rem; }
+@media (max-width: 600px) { .gb-rand { grid-template-columns: minmax(0, 110px) minmax(0, 1fr) auto; font-size: .85rem; } }
+
+/* Pagina anunțului: aceeași înălțime și formă pentru „Arată telefonul”, „Salvează la favorite”, WhatsApp, Facebook. */
+.actiuni-anunt .buton, .actiuni-anunt .favorit.mare, .distribuie .share { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; line-height: 1.2; border-radius: 10px; font-size: 1rem; font-weight: 700; padding: 0 16px; box-sizing: border-box; }
+.actiuni-anunt .favorit.mare span:first-child { font-size: 1.1rem; }
+.pagina-statistici code { overflow-wrap: anywhere; }
+.pagina-statistici table.tabel { display: block; overflow-x: auto; }
