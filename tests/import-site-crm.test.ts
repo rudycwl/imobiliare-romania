@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { anuntDinPagina, esteLinkAnuntAgentie, pozeDinSite } from "@/lib/import-site-softimobiliar";
+import { pozeCuSiglaImmoflux } from "@/lib/import-site-crm";
 
 const rebs = `<html><head><script type="application/ld+json">${JSON.stringify({
   "@context": "https://schema.org",
@@ -57,4 +58,13 @@ test("ImmoFlux vechi: prețul din antet (nu de la anunțurile similare), caracte
   assert.equal(r.rand.camere, "4");
   assert.equal(r.rand.etaj, "2");
   assert.equal(r.rand.poze.split(" ").length, 2);
+});
+
+test("ImmoFlux: pozele cu sigla agenției (wp_), o mărime pe poză, cea mai apropiată de 1024 px", () => {
+  const p = (h: string, m: string, f: string) => `https://fluxcdn.immoflux.ro/a/${h}/resize/${m}/sites/228/proprietati/7826/${f}`;
+  const html = `<img src="${p("aa", "1900x4224", "wp_unu.jpg")}"><img src="${p("bb", "1024x2276", "wp_unu.jpg")}">
+<img src="${p("cc", "540x720", "fara-sigla.jpg")}"><img src="${p("dd", "480x1065", "wp_doi.jpg")}">
+<img src="https://fluxcdn.immoflux.ro/a/ee/resize/1024x576/sites/228/proprietati/9999/wp_alt-anunt.jpg">`;
+  assert.deepEqual(pozeCuSiglaImmoflux(html, "7826"), [p("bb", "1024x2276", "wp_unu.jpg"), p("dd", "480x1065", "wp_doi.jpg")]);
+  assert.deepEqual(pozeCuSiglaImmoflux(`<img src="${p("cc", "540x720", "fara-sigla.jpg")}">`, "7826"), []);
 });

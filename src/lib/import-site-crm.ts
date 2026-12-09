@@ -67,6 +67,18 @@ function locDinLink(cale: string): { oras: string; zona: string } {
   return { oras: "", zona: cuv.join(" ") };
 }
 
+/** Pozele cu sigla agenției din galeria ImmoFlux (fișierele „wp_…”), în ordinea galeriei, câte o mărime pe poză. */
+export function pozeCuSiglaImmoflux(html: string, idCrm: string): string[] {
+  const re = new RegExp(`https://fluxcdn\\.immoflux\\.ro/a/[0-9a-f]+/resize/(\\d+)x\\d+/sites/\\d+/proprietati/${idCrm}/(wp_[^"' )/]+?\\.(?:jpe?g|webp))`, "gi");
+  const alese = new Map<string, { url: string; latime: number }>();
+  for (const m of html.matchAll(re)) {
+    const latime = Number(m[1]);
+    const cur = alese.get(m[2]);
+    if (!cur || Math.abs(latime - 1024) < Math.abs(cur.latime - 1024)) alese.set(m[2], { url: m[0], latime });
+  }
+  return [...alese.values()].map((p) => p.url);
+}
+
 /** O pagină de anunț REBS sau ImmoFlux → rând de import (aceleași câmpuri ca la Soft Imobiliar). */
 export function anuntDinPaginaCrm(html: string, url: string, opt: { cursEuro?: number | null; judet?: string; oras?: string } = {}): RandFeed | Eroare {
   const cale = new URL(url).pathname;
@@ -139,6 +151,10 @@ export function anuntDinPaginaCrm(html: string, url: string, opt: { cursEuro?: n
   const galerieRebs = [...new Set(html.match(/https:\/\/thumb\.rebs-site-builder\.com\/[^"' )]+\/fill\/1880\/1000\/[^"' )]+\.webp/gi) ?? [])];
   let poze = galerieRebs.length ? galerieRebs : ([] as unknown[]).concat(bun.image ?? []).map((x) => (x && typeof x === "object" ? s((x as Obiect).url) : s(x))).filter((u) => /^https:\/\//i.test(u) && !/\.png$/i.test(u));
   if (!poze.length && idCrm) poze = [...new Set(html.match(new RegExp(`https://fluxcdn\\.immoflux\\.ro/[^"' )]+/proprietati/${idCrm}/[^"' )]+\\.(?:jpe?g|webp)`, "gi")) ?? [])];
+  // ImmoFlux: galeria are și varianta cu sigla agenției (fișier „wp_…”). Rudy 09.12.2026 (Grand Imob Expert): pozele
+  // se preiau „ca pe site-ul lor”, cu sigla, neschimbate; o luăm pe aceea, mărimea cea mai apropiată de 1024 px.
+  const cuSigla = idCrm ? pozeCuSiglaImmoflux(html, idCrm) : [];
+  if (cuSigla.length) poze = cuSigla;
   // Șablonul ImmoFlux mai vechi: pozele stau pe site, în /oferte/<id>/big__….jpg.
   if (poze.length <= 1 && idCrm) {
     const vechi = [...new Set(html.match(new RegExp(`https://[^"' )]+/oferte/${idCrm}/big__[^"' )]+\\.(?:jpe?g|webp)`, "gi")) ?? [])];

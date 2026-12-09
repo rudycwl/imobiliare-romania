@@ -18,7 +18,8 @@ import { actualizareCaracteristici, SELECT_CARACTERISTICI } from "./caracteristi
 // Pagina dispărută de 2 ori la rând → anunțul se retrage (nu se șterge). Site căzut → nu atingem nimic.
 
 /** Cele mai vechi verificări întâi; restul intră la rularea următoare (rotație). */
-export const MAX_PE_RULARE = 200;
+// 600 × 1,5 s ≈ 15 min: încap toate anunțurile unei agenții mari (Grand Imob Expert: 460) la fiecare 3 ore.
+export const MAX_PE_RULARE = 600;
 
 export type RaportSite = { verificate: number; actualizate: number; retrase: number; lipsa: number; erori: number; poze: number };
 
