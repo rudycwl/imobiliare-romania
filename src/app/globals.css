@@ -312,6 +312,9 @@ button.secundar, .buton.secundar { background: transparent; color: var(--accent)
 .file-cont a { padding: 8px 14px; border-radius: 8px 8px 0 0; color: var(--fg); text-decoration: none; border: 1px solid transparent; border-bottom: 0; margin-bottom: -1px; }
 .file-cont a[aria-current="page"] { background: var(--card); border-color: var(--border); font-weight: 600; }
 .file-cont .numar { display: inline-block; min-width: 1.6em; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: var(--border); font-size: .8rem; text-align: center; }
+.paginare { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 14px 0; }
+.paginare a { min-width: 2.2em; padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; text-align: center; text-decoration: none; color: var(--fg); }
+.paginare a[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
 .anunturile-mele .mini { width: 72px; height: 54px; border-radius: 8px; flex: 0 0 auto; }
 .anunturile-mele .info-anunt { display: flex; gap: 12px; align-items: center; min-width: 0; flex: 1 1 320px; }
 .statistici-anunt { color: var(--muted, inherit); }

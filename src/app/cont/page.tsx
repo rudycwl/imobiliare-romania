@@ -32,6 +32,9 @@ function cate(n: number, unu: string, multe: string) {
   return `${n}${n && (r === 0 || r >= 20) ? " de" : ""} ${multe}`;
 }
 
+const MAX_ANUNTURI_CONT = 5000;
+const PE_PAGINA = 60;
+
 function filaAnunt(a: { moderare: string; expiraLa: Date }, acum: Date): Fila {
   if (a.moderare === "respins") return "respinse";
   if (a.expiraLa <= acum) return "expirate";
@@ -58,12 +61,13 @@ const MESAJ_CONFIRMARE: Record<string, [string, string]> = {
   limita: ["eroare", "Ți-am trimis deja 3 emailuri în ultima oră. Încearcă din nou mai târziu."],
 };
 
-export default async function ContPage({ searchParams }: { searchParams: Promise<{ eroare?: string; fila?: string; confirmare?: string }> }) {
-  const { eroare, fila: filaCeruta, confirmare } = await searchParams;
+export default async function ContPage({ searchParams }: { searchParams: Promise<{ eroare?: string; fila?: string; confirmare?: string; pagina?: string }> }) {
+  const { eroare, fila: filaCeruta, confirmare, pagina: paginaCeruta } = await searchParams;
   const u = await utilizatorCurent();
   if (!u) redirect("/cont/autentificare");
   const [{ anunturi }, rec, cr] = await Promise.all([
-    cautaAnunturi({ proprietar: u.id, toate: true }, 200),
+    // Toate anunțurile contului (09.12.2026: limita de 200 ascundea anunțurile unei agenții cu 472; clientul a văzut 161 active).
+    cautaAnunturi({ proprietar: u.id, toate: true }, MAX_ANUNTURI_CONT),
     db.utilizator.findUnique({ where: { id: u.id }, select: { abonamentPanaLa: true } }),
     credite(u.id),
   ]);
@@ -74,7 +78,11 @@ export default async function ContPage({ searchParams }: { searchParams: Promise
   for (const a of anunturi) numar[filaAnunt(a, acum)]++;
   // Fără fila cerută în link: prima filă care are anunțuri (de obicei „Active”).
   const fila: Fila = FILE.some((f) => f.cod === filaCeruta) ? (filaCeruta as Fila) : (FILE.find((f) => numar[f.cod])?.cod ?? "active");
-  const lista = anunturi.filter((a) => filaAnunt(a, acum) === fila);
+  const toateDinFila = anunturi.filter((a) => filaAnunt(a, acum) === fila);
+  // Câte 60 pe pagină, ca pagina să rămână rapidă la agențiile mari.
+  const pagini = Math.max(1, Math.ceil(toateDinFila.length / PE_PAGINA));
+  const pagina = Math.min(pagini, Math.max(1, Number(paginaCeruta) || 1));
+  const lista = toateDinFila.slice((pagina - 1) * PE_PAGINA, pagina * PE_PAGINA);
   // Postările CheiaMea pe rețele (Instagram, Facebook …): fiecare client vede unde i-am promovat anunțul.
   const postari = await postariPentru(lista.map((a) => a.id));
   const active = numar.active + numar.verificare;
@@ -217,6 +225,16 @@ export default async function ContPage({ searchParams }: { searchParams: Promise
             </ul>
           ) : (
             <p className="muted">Nu ai anunțuri aici.</p>
+          )}
+          {pagini > 1 && (
+            <nav className="paginare" aria-label="Pagini">
+              {Array.from({ length: pagini }, (_, k) => k + 1).map((n) => (
+                <Link key={n} href={`/cont?fila=${fila}&pagina=${n}`} aria-current={n === pagina ? "page" : undefined}>
+                  {n}
+                </Link>
+              ))}
+              <span className="muted small"> {toateDinFila.length} anunțuri</span>
+            </nav>
           )}
         </>
       ) : (
