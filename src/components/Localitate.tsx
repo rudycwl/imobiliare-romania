@@ -52,11 +52,21 @@ function Selectoare({ judetInitial = "", orasInitial = "", marcheazaObligatorii 
         <span>Localitate{stea}</span>
         <select name="oras" required defaultValue={judet === judetInitial ? orasInitial : ""} key={judet} disabled={!judet}>
           <option value="">Alege localitatea</option>
-          {orase.map((o) => (
-            <option key={o.slug} value={o.slug}>
-              {o.nume}
-            </option>
-          ))}
+          {/* Rudy 09.12.2026: toate localitățile. Întâi orașele (cele alese de mână, municipiile, orașele), apoi comunele. */}
+          <optgroup label="Orașe">
+            {orase.filter((o) => o.tip !== "comuna").map((o) => (
+              <option key={o.slug} value={o.slug}>
+                {o.nume}
+              </option>
+            ))}
+          </optgroup>
+          <optgroup label="Comune">
+            {orase.filter((o) => o.tip === "comuna").map((o) => (
+              <option key={o.slug} value={o.slug}>
+                {o.nume}
+              </option>
+            ))}
+          </optgroup>
         </select>
       </label>
     </div>

@@ -122,6 +122,9 @@ button.secundar, .buton.secundar { background: transparent; color: var(--accent)
 .card:hover .card-img { transform: scale(1.04); }
 
 .judete a { display: block; padding: 6px 10px; border-radius: 8px; transition: background .2s, transform .2s; }
+.toate-localitatile { margin: 4px 0 18px; }
+.toate-localitatile summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+.toate-localitatile .judete { margin-top: 8px; }
 .judete a:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); transform: translateX(4px); }
 
 /* La derulare, titlurile și listele apar treptat (în browserele care știu asta; celelalte le arată direct). */

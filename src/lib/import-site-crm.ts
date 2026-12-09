@@ -7,6 +7,9 @@
 import type { RandFeed } from "./feed-xml";
 import { numarFeed, potrivire, TIP, TRANZ } from "./feed-xml";
 import { decodeaza, judetPentruOras, textDinHtml } from "./import-site-softimobiliar";
+import { satDinCoada, uatPentruSat } from "./sate";
+import { slugify } from "./etichete";
+import { JUDETE } from "./geo";
 
 type Eroare = { eroare: string; externId: string };
 
@@ -127,7 +130,29 @@ export function anuntDinPaginaCrm(html: string, url: string, opt: { cursEuro?: n
   let oras = s(adresa?.addressLocality) || dinLink.oras;
   // „Zona:” doar cu două puncte (fără ele, „Zona” e des titlul unei secțiuni, nu valoarea).
   let zona = text.match(/(?:^|\n)\s*(?:Zona|Cartier)\s*:\s*([^\n]{2,60})/i)?.[1]?.trim() || dinLink.zona;
-  let judet = judetPentruOras(oras);
+  // Un sat (ImmoFlux scrie des doar satul: „…-de-vanzare-sannicoara-7826”): anunțul merge la comuna lui, satul e zona.
+  const judetStiut = regiune || opt.judet || "";
+  // Și când numele e al unei comune din alt județ (Rășca e sat în Cluj și comună în Suceava): satul din județul știut are întâietate.
+  const judetGasit = judetPentruOras(oras, judetStiut);
+  if (judetStiut && (!judetGasit || slugify(judetGasit) !== slugify(judetStiut))) {
+    const sat = (oras ? uatPentruSat(judetStiut, oras) : null) ?? satDinCoada(judetStiut, [dinLink.zona, oras].filter(Boolean).join(" "));
+    if (sat) {
+      if (!zona || zona === dinLink.zona || slugify(zona) === slugify(sat.sat)) zona = sat.sat;
+      oras = sat.numeOras;
+    }
+  }
+  // Fără județ în pagină, orașul vine doar din link: o comună mică din alt județ decât al agenției e mai des
+  // un sat/loc cu același nume de lângă agenție (Rășca, Cluj ≠ comuna Rașca, Suceava). Nu ghicim: rămâne de completat.
+  if (!regiune && opt.judet && oras) {
+    const jg = judetPentruOras(oras, judetStiut);
+    const jo = JUDETE.find((x) => x.nume === jg);
+    const o = jo?.orase.find((x) => slugify(x.nume) === slugify(oras) || x.slug === slugify(oras));
+    if (jo && slugify(jg) !== slugify(opt.judet) && o && !o.principal && o.tip === "comuna") {
+      zona = [zona, oras].filter(Boolean).join(", ");
+      oras = "";
+    }
+  }
+  let judet = judetPentruOras(oras, judetStiut);
   // București: site-urile scriu „Bucuresti”, la noi orașele sunt sectoarele; sectorul îl alege agenția în formular.
   if (!judet && /^bucure[sș]ti$/i.test(oras) || /^bucure[sș]ti$/i.test(regiune)) {
     judet = "București";
