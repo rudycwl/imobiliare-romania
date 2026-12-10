@@ -899,3 +899,13 @@ a:hover .sageata { transform: translateX(4px); }
 .actiuni-anunt .favorit.mare span:first-child { font-size: 1.1rem; }
 .pagina-statistici code { overflow-wrap: anywhere; }
 .pagina-statistici table.tabel { display: block; overflow-x: auto; }
+
+/* /admin/noutati */
+.pagina-noutati .noutate { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin: 12px 0; background: var(--card); }
+.pagina-noutati .noutate-subiect { font-weight: 700; margin: 0 0 8px; }
+.pagina-noutati .noutate-text p { margin: 0 0 10px; }
+.pagina-noutati .noutate-text .buton { pointer-events: none; }
+.formular-noutate { display: grid; gap: 10px; max-width: 640px; }
+.formular-noutate label { display: grid; gap: 4px; font-weight: 600; }
+.formular-noutate input, .formular-noutate textarea { padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); color: var(--fg); font: inherit; width: 100%; box-sizing: border-box; }
+.formular-noutate button { justify-self: start; }
