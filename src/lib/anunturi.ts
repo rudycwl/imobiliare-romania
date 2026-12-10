@@ -2,6 +2,7 @@ import "server-only";
 import type { Prisma } from "@prisma/client";
 import type { Anunt, TipProprietate, Tranzactie } from "@/modules/types";
 import { db } from "./db";
+import { numeZona } from "./cartiere";
 import { TIPURI, TRANZACTII } from "./etichete";
 import { laUtilizator } from "./utilizatori";
 import { ZILE_VALABILITATE } from "./tarife";
@@ -88,12 +89,13 @@ function unde(f: Filtre): Prisma.AnuntWhereInput {
     poze: f.poze === "1" ? { some: {} } : undefined,
     proprietarId: f.proprietar || undefined,
     proprietar: f.oferit ? { tip: f.oferit } : undefined,
+    // „Mănăștur” găsește și anunțurile scrise „Manastur”.
     OR: q
-      ? [
-          { titlu: { contains: q, mode: "insensitive" } },
-          { descriere: { contains: q, mode: "insensitive" } },
-          { zona: { contains: q, mode: "insensitive" } },
-        ]
+      ? [...new Set([q, q.normalize("NFD").replace(/[\u0300-\u036f]/g, "")])].flatMap((t) => [
+          { titlu: { contains: t, mode: "insensitive" as const } },
+          { descriere: { contains: t, mode: "insensitive" as const } },
+          { zona: { contains: t, mode: "insensitive" as const } },
+        ])
       : undefined,
   };
 }
@@ -313,7 +315,7 @@ export async function puncteHarta(f: Filtre, limita = 3000) {
   return {
     puncte: puncte.map(({ punctProprietar: _p, locatieExacta: _e, ...p }) => {
       const pp = punctPublic({ ...p, punctProprietar: _p, locatieExacta: _e })!;
-      return { ...p, lat: pp.lat, lng: pp.lng };
+      return { ...p, zona: numeZona(p.zona, p.judet, p.oras), lat: pp.lat, lng: pp.lng };
     }),
     total,
   };

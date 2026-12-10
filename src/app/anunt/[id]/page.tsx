@@ -11,6 +11,7 @@ import { pozeAnunt } from "@/lib/poze";
 import { urlPublic } from "@/lib/stocare";
 import { formatLei, formatPret, TIPURI, TRANZACTII } from "@/lib/etichete";
 import { cursEuro } from "@/lib/curs";
+import { numeZona } from "@/lib/cartiere";
 import { getJudet, getOras } from "@/lib/geo";
 import { Raporteaza } from "./Raporteaza";
 import { ActiuniProprietar } from "./ActiuniProprietar";
@@ -93,7 +94,8 @@ export default async function AnuntPage({ params }: Props) {
         ? { ...centru, raza: RAZA_LOCALITATE_M, localitate: true }
         : null;
   const ev = evolutiePret(istoric, a.pret, a.publicatLa);
-  const loc = localizare(a.zona, o.nume, j.nume, j.slug);
+  const zona = numeZona(a.zona, a.judet, a.oras);
+  const loc = localizare(zona, o.nume, j.nume, j.slug);
   // Întâi câmpurile completate în formular; din descriere doar ce lipsește (anunțuri vechi).
   const caracteristici = randuriCaracteristici(a, caracteristiciAfisate(a), {
     tranzactie: TRANZACTII[a.tranzactie],
@@ -215,12 +217,12 @@ export default async function AnuntPage({ params }: Props) {
           <HartaLoc lat={hartaPagina.lat} lng={hartaPagina.lng} razaAproximativa={hartaPagina.raza} />
           <p className="muted small">
             {hartaPagina.localitate
-              ? `Anunțul e în ${a.zona && a.zona !== o.nume ? `zona ${a.zona}, ` : ""}${o.nume}. Pe hartă e centrul localității, nu locul proprietății; adresa exactă o afli de la vânzător.`
+              ? `Anunțul e în ${zona && zona !== o.nume ? `zona ${zona}, ` : ""}${o.nume}. Pe hartă e centrul localității, nu locul proprietății; adresa exactă o afli de la vânzător.`
               : !a.locatieAproximativa
               ? `Locul marcat de vânzător${a.strada ? `: ${a.strada}${a.numar ? ` ${a.numar}` : ""}` : ""}.`
               : a.punctProprietar
                 ? `Zonă aproximativă (cerc de ~${RAZA_APROXIMATIVA_M} m): adresa exactă o afli de la vânzător.`
-                : `Locație aproximativă: zona ${a.zona}, ${o.nume}.`}
+                : `Locație aproximativă: zona ${zona}, ${o.nume}.`}
           </p>
         </section>
       )}
