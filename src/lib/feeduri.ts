@@ -1,3 +1,4 @@
+import { anuntaPaginiNoi } from "./indexnow";
 import { esteLinkAnuntAgentie } from "./import-site-softimobiliar";
 import "server-only";
 import { lookup } from "dns/promises";
@@ -244,7 +245,9 @@ export async function ruleazaFeeduri() {
   if (!("eroare" in noi) && noi.publicate) reimprospateaza("/", "/cont");
   // Tot la 3 ore: fotografia lunii pentru evoluția prețurilor pe cartiere.
   const indice = await salveazaIndiceLunar().catch((e) => ({ eroare: String(e) }));
-  return { feeduri: rezultate.length, rezultate, site, noi, indice };
+  // Paginile noi, anunțate imediat la Bing/ChatGPT Search prin IndexNow (rulăm la 3 ore, deci ultimele 3,5 ore).
+  const indexnow = await anuntaPaginiNoi().catch(() => 0);
+  return { feeduri: rezultate.length, rezultate, site, noi, indice, indexnow };
 }
 
 /** Anunțurile vechi (de dinainte de cheia de proprietate) primesc cheia, câte 2000 la o rulare. */
