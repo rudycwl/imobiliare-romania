@@ -33,7 +33,8 @@ export async function ListaConturi({ cauta, tip, limita, complet }: { cauta?: st
           {conturi.map((c) => (
             <tr key={c.id}>
               <td>
-                {c.tip === "agentie" ? <Link href={`/agentii/${c.slug}`}>{c.nume}</Link> : c.nume}
+                <Link href={`/admin/conturi/${c.id}`}>{c.nume}</Link>
+                {c.tip === "agentie" && <> · <Link href={`/agentii/${c.slug}`} className="small">profil public</Link></>}
                 {c.contact && <span className="muted small"> · {c.contact}</span>}
                 {c.fondator && <span className="muted small"> · Fondatoare</span>}
               </td>
@@ -44,7 +45,7 @@ export async function ListaConturi({ cauta, tip, limita, complet }: { cauta?: st
                 <>
                   <td>{c.email ?? "—"}{c.email && !c.emailConfirmatLa && <span className="muted small"> (neconfirmat)</span>}</td>
                   <td>{c.telefon}</td>
-                  <td>{c._count.anunturi}</td>
+                  <td>{c._count.anunturi > 0 ? <Link href={`/admin/conturi/${c.id}`}>{c._count.anunturi}</Link> : 0}</td>
                 </>
               )}
             </tr>
