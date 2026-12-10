@@ -27,3 +27,4 @@ test("același nume în mai multe județe: județul știut, apoi orașul ales de
   assert.equal(judetPentruOras("Florești", "Prahova"), "Prahova");
   assert.equal(judetPentruOras("Iași"), "Iași");
 });
+

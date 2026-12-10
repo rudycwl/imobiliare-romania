@@ -23,10 +23,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const j = getJudet((await params).judet);
   // Orice adresă necunoscută de un singur nivel ajunge aici: titlul paginii 404, nu „Județ inexistent”.
   if (!j) return { title: "Pagina nu a fost găsită", robots: { index: false } };
-  const s = await statisticiZona(j.slug);
+  const [s, numar] = await Promise.all([statisticiZona(j.slug), numarAnunturi(j.slug)]);
+  // Doar localitățile cu anunțuri, nu toate comunele din județ.
+  const localitati = j.orase.filter((o) => numar[o.slug]).length;
+  const unde = localitati > 1 && j.slug !== "bucuresti" ? `, în ${localitati} ${localitati >= 20 ? "de " : ""}localități` : "";
   const pret = s.pretMp ? ` Preț mediu apartamente: ${new Intl.NumberFormat("ro-RO").format(s.pretMp)} €/m².` : "";
   const title = `Imobiliare ${numeZona(j)}: anunțuri de vânzare și închiriere`;
-  const description = `${textAnunturi(s.vanzare + s.inchiriere, "imobiliare")} în ${numeZona(j)}, în ${j.orase.length} localități: ${s.vanzare} la vânzare și ${s.inchiriere} la închiriere.${pret}`;
+  const description = `${textAnunturi(s.vanzare + s.inchiriere, "imobiliare")} în ${numeZona(j)}${unde}: ${s.vanzare} la vânzare și ${s.inchiriere} la închiriere.${pret}`;
   const url = `${SITE}/${j.slug}`;
   // Fără anunțuri pagina e goală: Google n-o indexează până apare primul anunț (vezi și sitemap.ts).
   const gol = s.vanzare + s.inchiriere === 0;

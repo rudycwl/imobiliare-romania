@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { formatPret } from "@/lib/etichete";
 import { getJudet, getOras } from "@/lib/geo";
 import { caleImpozite, impoziteOras } from "@/lib/impozite-locale";
-import { evolutieIndice, indiceCartier, MIN_ANUNTURI } from "@/lib/indice";
+import { evolutieIndice, indiceCartier, MIN_ANUNTURI, slugActual } from "@/lib/indice";
 import type { Tranzactie } from "@/modules/types";
 import { CumCalculam, nr } from "../../../comun";
 
@@ -50,6 +50,9 @@ const lunaText = (l: string) => new Date(`${l}-15T12:00:00Z`).toLocaleDateString
 
 export default async function IndiceCartierPage({ params }: Props) {
   const p = await params;
+  // Linkurile vechi, cu zona scrisă de agenție („iris-auchan”), duc la pagina cartierului („iris”).
+  const actual = slugActual(p.cartier, p.judet, p.oras);
+  if (actual && actual !== p.cartier && getOras(p.judet, p.oras)) permanentRedirect(`/indice-preturi/${p.judet}/${p.oras}/${actual}`);
   const d = await date(p);
   if (!d) notFound();
   const { j, o, c } = d;

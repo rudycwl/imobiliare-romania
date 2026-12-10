@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { getJudet, getOras } from "@/lib/geo";
-import { indiceOras, slugCartier } from "@/lib/indice";
+import { indiceOras } from "@/lib/indice";
 import { CumCalculam, nr } from "../../comun";
 
 type Props = { params: Promise<{ judet: string; oras: string }> };
@@ -92,10 +92,10 @@ export default async function IndiceOrasPage({ params }: Props) {
             </thead>
             <tbody>
               {cartiere.map((c) => (
-                <tr key={c.nume}>
+                <tr key={c.slug}>
                   <td>
-                    {slugCartier(c.nume) ? (
-                      <Link href={`/indice-preturi/${j.slug}/${o.slug}/${slugCartier(c.nume)}`}>{c.nume}</Link>
+                    {c.slug ? (
+                      <Link href={`/indice-preturi/${j.slug}/${o.slug}/${c.slug}`}>{c.nume}</Link>
                     ) : (
                       c.nume
                     )}

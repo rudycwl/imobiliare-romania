@@ -1,6 +1,7 @@
 import "server-only";
 import { db } from "./db";
 import { activ } from "./anunturi";
+import { cartier, cheieZona } from "./cartiere";
 
 /** Sub atâtea anunțuri nu afișăm o medie: ar fi prețul unui singur vânzător, nu al zonei. */
 export const MIN_ANUNTURI = 3;
@@ -18,16 +19,7 @@ function mediana(v: number[]) {
   return Math.round(s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2);
 }
 
-/** „Cartierul Tătărași”, „tatarasi ”, „Zona Tătărași” → aceeași cheie. */
-export function cheieZona(zona: string) {
-  return zona
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/^\s*(cartier(ul)?|zona|zone|bulevardul|bd\.?|strada|str\.?)\s+/, "")
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
-}
+export { cheieZona };
 
 function statistici(rows: Rand[]) {
   const apV = rows.filter((r) => r.tip === "apartament" && r.tranzactie === "vanzare" && pretMpValid(r));
@@ -59,21 +51,15 @@ export async function indiceOras(judet: string, oras: string) {
     select: { zona: true, tip: true, tranzactie: true, pret: true, suprafata: true, camere: true },
   });
 
-  const grupuri = new Map<string, { nume: Map<string, number>; rows: Rand[] }>();
+  const grupuri = new Map<string, { nume: string; slug: string; rows: Rand[] }>();
   for (const r of rows) {
-    const k = cheieZona(r.zona) || "fara zona";
-    const g = grupuri.get(k) ?? { nume: new Map<string, number>(), rows: [] as Rand[] };
-    const n = r.zona.trim();
-    g.nume.set(n, (g.nume.get(n) ?? 0) + 1);
+    const c = cartier(r.zona, judet, oras);
+    const g = grupuri.get(c.slug) ?? { nume: c.nume || "Fără zonă", slug: c.slug, rows: [] as Rand[] };
     g.rows.push(r);
-    grupuri.set(k, g);
+    grupuri.set(c.slug, g);
   }
   const cartiere = [...grupuri.values()]
-    .map((g) => ({
-      // Numele scris cel mai des (cu diacritice, de obicei).
-      nume: [...g.nume.entries()].sort((a, b) => b[1] - a[1] || b[0].localeCompare(a[0]))[0][0] || "Fără zonă",
-      ...statistici(g.rows),
-    }))
+    .map((g) => ({ nume: g.nume, slug: g.slug, ...statistici(g.rows) }))
     .sort((a, b) => (b.pretMp ?? -1) - (a.pretMp ?? -1) || b.total - a.total);
 
   const peCamere = CAMERE.map((c) => {
@@ -112,8 +98,8 @@ export async function indiceOrase() {
     .sort((a, b) => b.total - a.total);
 }
 
-/** Cheia cartierului în linkuri: „Cartierul Tătărași” → „tatarasi”. */
-export const slugCartier = (zona: string) => cheieZona(zona).replace(/ /g, "-");
+/** Cheia cartierului dintr-un link vechi („iris-auchan” → „iris”), pentru redirecționare și sitemap. */
+export const slugActual = (slug: string, judet: string, oras: string) => cartier(slug.replace(/-/g, " "), judet, oras).slug;
 
 /** Un cartier din oraș: statisticile de acum și anunțurile lui. null dacă nu are anunțuri active. */
 export async function indiceCartier(judet: string, oras: string, slug: string) {
@@ -122,16 +108,14 @@ export async function indiceCartier(judet: string, oras: string, slug: string) {
       where: { judet, oras, ...activ() },
       select: { id: true, titlu: true, zona: true, tip: true, tranzactie: true, pret: true, suprafata: true, camere: true, ordine: true },
     })
-  ).filter((r) => slugCartier(r.zona) === slug);
+  ).filter((r) => cartier(r.zona, judet, oras).slug === slug);
   if (!rows.length) return null;
-  const nume = new Map<string, number>();
-  for (const r of rows) nume.set(r.zona.trim(), (nume.get(r.zona.trim()) ?? 0) + 1);
   const peCamere = CAMERE.map((c) => {
     const v = rows.filter((r) => r.tip === "apartament" && r.tranzactie === "vanzare" && pretMpValid(r) && (c === 4 ? (r.camere ?? 0) >= 4 : r.camere === c));
     return { camere: c, pretVanzare: mediana(v.map((r) => r.pret)), vanzare: v.length };
   });
   return {
-    nume: [...nume.entries()].sort((a, b) => b[1] - a[1] || b[0].localeCompare(a[0]))[0][0],
+    nume: cartier(rows[0].zona, judet, oras).nume,
     ...statistici(rows),
     peCamere,
     recente: [...rows].sort((a, b) => b.ordine.getTime() - a.ordine.getTime()).slice(0, 12),
@@ -160,8 +144,8 @@ export async function salveazaIndiceLunar(acum = new Date()) {
   };
   for (const r of rows) {
     adauga(`${r.judet}|${r.oras}|`, { judet: r.judet, oras: r.oras, zona: "", nume: "" }, r);
-    const z = slugCartier(r.zona);
-    if (z) adauga(`${r.judet}|${r.oras}|${z}`, { judet: r.judet, oras: r.oras, zona: z, nume: r.zona.trim().slice(0, 80) }, r);
+    const c = cartier(r.zona, r.judet, r.oras);
+    if (c.slug) adauga(`${r.judet}|${r.oras}|${c.slug}`, { judet: r.judet, oras: r.oras, zona: c.slug, nume: c.nume.slice(0, 80) }, r);
   }
   let scrise = 0;
   for (const g of grupuri.values()) {

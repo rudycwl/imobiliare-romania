@@ -43,7 +43,7 @@ export async function GET(req: NextRequest) {
     db.utilizator.groupBy({ by: ["tip"], where: { stersLa: null }, _count: { _all: true } }),
     db.anunt.count({ where: { moderare: "ok", expiraLa: { gt: acum } } }),
     db.anunt.count({ where: { moderare: "verificare" } }),
-    db.vizita.count({ where: { creatLa: { gte: new Date(acum.getTime() - 30 * ZI) } } }),
+    db.vizita.count({ where: { creatLa: { gte: new Date(acum.getTime() - 30 * ZI) }, robot: false } }),
   ]);
 
   return NextResponse.json({

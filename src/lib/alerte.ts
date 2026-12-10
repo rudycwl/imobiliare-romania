@@ -2,6 +2,7 @@ import "server-only";
 import { createHmac, timingSafeEqual } from "crypto";
 import { readFileSync } from "fs";
 import { db } from "./db";
+import { numeZona } from "./cartiere";
 import { anunturiIeftinite, anunturiNoi } from "./anunturi";
 import { curataFiltre, linkCautare } from "./cautari";
 import { getOras } from "./geo";
@@ -55,7 +56,7 @@ export async function trimiteAlerte() {
     const [noi, ieftinite] = await Promise.all([anunturiNoi(f, dupa), anunturiIeftinite(f, dupa)]);
     if (noi.length || ieftinite.length) {
       const site = adresaSite();
-      const loc = (a: { zona: string; judet: string; oras: string }) => `${a.zona}, ${getOras(a.judet, a.oras)?.nume ?? a.oras}`;
+      const loc = (a: { zona: string; judet: string; oras: string }) => [numeZona(a.zona, a.judet, a.oras), getOras(a.judet, a.oras)?.nume ?? a.oras].filter(Boolean).join(", ");
       const luna = (a: { tranzactie: string }) => (a.tranzactie === "inchiriere" ? "/lună" : "");
       const subiect = noi.length
         ? noi.length === 1 ? `1 anunț nou: ${c.nume}` : `${noi.length >= 10 ? "10+" : noi.length} anunțuri noi: ${c.nume}`

@@ -271,8 +271,11 @@ model Vizita {
   oras       String?
   regiune    String?
   tara       String?
+  /// Robot sau vizită automată (indexare, verificări, browser fără om): rămâne în bază, dar nu intră în statistici.
+  robot      Boolean  @default(false)
 
   @@index([creatLa, sursa])
+  @@index([robot, creatLa])
 }
 
 /// Factură (sau storno) emisă de Hugetech SRL pentru o plată de pe site.
