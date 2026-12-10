@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cerePanou } from "@/lib/panou";
 import { db } from "@/lib/db";
-import { Bare, Concluzie, Zile } from "./Grafice";
+import { Bare, Concluzie, Inel, ZileSurse } from "./Grafice";
 
 export const metadata: Metadata = { title: "Statistici surse", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -16,7 +16,7 @@ export default async function StatisticiPage({ searchParams }: { searchParams: P
   const zile = Math.min(365, Math.max(1, Number((await searchParams).zile) || 30));
   const din = new Date(Date.now() - zile * 86_400_000);
 
-  const [vizite, campanii, conturi, recomandatori, platforme, browsere, localitati, ultimele, peZi, roboti] = await Promise.all([
+  const [vizite, campanii, conturi, recomandatori, platforme, browsere, localitati, ultimele, peZi, roboti, peZiSursa] = await Promise.all([
     db.vizita.groupBy({ by: ["sursa"], where: { creatLa: { gte: din }, robot: false }, _count: true, orderBy: { _count: { sursa: "desc" } }, take: 30 }),
     db.vizita.groupBy({ by: ["sursa", "mediu", "campanie"], where: { creatLa: { gte: din }, campanie: { not: null }, robot: false }, _count: true, orderBy: { _count: { sursa: "desc" } }, take: 30 }),
     db.utilizator.groupBy({ by: ["sursa", "tip"], where: { creatLa: { gte: din } }, _count: true, orderBy: { _count: { sursa: "desc" } } }),
@@ -34,6 +34,9 @@ export default async function StatisticiPage({ searchParams }: { searchParams: P
       SELECT to_char(("creatLa" AT TIME ZONE 'UTC') AT TIME ZONE 'Europe/Bucharest', 'DD.MM.YYYY') AS zi, count(*)::int AS vizite
       FROM "Vizita" WHERE "creatLa" >= ${din} AND "robot" = false GROUP BY 1`,
     db.vizita.count({ where: { creatLa: { gte: din }, robot: true } }),
+    db.$queryRaw<{ zi: string; sursa: string; vizite: number }[]>`
+      SELECT to_char(("creatLa" AT TIME ZONE 'UTC') AT TIME ZONE 'Europe/Bucharest', 'DD.MM.YYYY') AS zi, "sursa", count(*)::int AS vizite
+      FROM "Vizita" WHERE "creatLa" >= ${din} AND "robot" = false GROUP BY 1, 2`,
   ]);
   const totalVizite = vizite.reduce((s, v) => s + v._count, 0);
 
@@ -44,6 +47,18 @@ export default async function StatisticiPage({ searchParams }: { searchParams: P
     const zi = fmtZi.format(new Date(Date.now() - (zile - 1 - i) * 86_400_000));
     return { zi, vizite: dupaZi.get(zi) ?? 0 };
   });
+  // Același număr de vizite, pe zile și pe grupe de surse (graficul cu arii colorate).
+  const GRUPE = ["Direct", "Google", "Facebook / Instagram", "Alte site-uri"];
+  const grupa = (sursa: string) =>
+    sursa === "direct" ? "Direct" : /google/i.test(sursa) ? "Google" : /facebook|instagram|fb\b|\big\b/i.test(sursa) ? "Facebook / Instagram" : "Alte site-uri";
+  const CULORI_GRUPE: Record<string, string> = { Direct: "#2563EB", Google: "#16A34A", "Facebook / Instagram": "#F97316", "Alte site-uri": "#9333EA" };
+  const pe = new Map<string, Record<string, number>>();
+  for (const r of peZiSursa) {
+    const v = pe.get(r.zi) ?? {};
+    v[grupa(r.sursa)] = (v[grupa(r.sursa)] ?? 0) + r.vizite;
+    pe.set(r.zi, v);
+  }
+  const zileSurse = zileLista.map((z) => ({ zi: z.zi, valori: pe.get(z.zi) ?? {} }));
   const suma = (l: { vizite: number }[]) => l.reduce((s, z) => s + z.vizite, 0);
   const ult7 = suma(zileLista.slice(-7));
   const ant7 = suma(zileLista.slice(-14, -7));
@@ -77,11 +92,11 @@ export default async function StatisticiPage({ searchParams }: { searchParams: P
 
       <h2>Vizite noi: {nr(totalVizite)}</h2>
       <p className="muted small">Doar oameni: roboții și verificările automate ({nr(roboti)} în perioada aleasă) nu sunt numărați nicăieri pe pagină.</p>
-      <Zile zile={zileLista} />
+      <ZileSurse zile={zileSurse} surse={GRUPE} culori={CULORI_GRUPE} />
       <Concluzie>
         Ultimele 7 zile: <strong>{nr(ult7)}</strong> vizite{zile >= 14 && <>, cu {ant7 ? `${ult7 >= ant7 ? "+" : "−"}${Math.abs(proc(ult7 - ant7, ant7))}%` : "—"} față de cele 7 de dinainte ({nr(ant7)})</>}. Ziua de vârf: {varf?.zi} ({nr(varf?.vizite ?? 0)} vizite).
       </Concluzie>
-      <Bare randuri={vizite.map((v) => ({ eticheta: v.sursa, valoare: v._count }))} total={totalVizite} max={8} />
+      <Inel titlu="vizite" randuri={GRUPE.map((g) => ({ eticheta: g, valoare: vizite.filter((v) => grupa(v.sursa) === g).reduce((t, v) => t + v._count, 0) })).filter((r) => r.valoare > 0)} culoareFixa={(e) => CULORI_GRUPE[e]} />
       <Concluzie>
         {proc(direct, totalVizite)}% din vizite sunt „direct”: fără site de proveniență (adresa tastată, aplicații de mesaje, linkuri fără etichetă UTM).
         {faraDirect[0] && <> Dintre sursele cunoscute, cea mai mare e <strong>{faraDirect[0].sursa}</strong> ({proc(faraDirect[0]._count, totalVizite)}%).</>} Ca să știm ce aduce fiecare postare, linkurile distribuite trebuie să aibă eticheta de mai sus.
@@ -114,7 +129,7 @@ export default async function StatisticiPage({ searchParams }: { searchParams: P
       <p className="muted small">Platforma și localitatea se înregistrează din 26.10.2026; vizitele mai vechi apar ca „necunoscut”. Localitatea e aproximativă (după adresa de internet; pe date mobile apare des alt oraș). Vizitele din contul de administrator nu se numără. Localitățile: <a href="https://db-ip.com" target="_blank" rel="noopener noreferrer">IP Geolocation by DB-IP</a> (CC BY 4.0).</p>
 
       <h2>Pe platformă</h2>
-      <Bare randuri={platforme.map((p) => ({ eticheta: p.dispozitiv ?? "necunoscut", detaliu: p.sistem ?? undefined, valoare: p._count }))} total={totalPlat} max={8} />
+      <Inel titlu="vizite" randuri={platforme.map((p) => ({ eticheta: `${p.dispozitiv ?? "necunoscut"}${p.sistem ? ` · ${p.sistem}` : ""}`, valoare: p._count }))} max={6} />
       <Concluzie>
         Telefon {proc(peDispozitiv("Telefon"), totalPlat)}%, calculator {proc(peDispozitiv("Calculator"), totalPlat)}%, tabletă {proc(peDispozitiv("Tabletă"), totalPlat)}%.
         {proc(peDispozitiv("Telefon"), totalPlat) < 50 && <> La un site imobiliar, de obicei majoritatea vin de pe telefon; aici telefonul e sub jumătate.</>}
@@ -129,7 +144,7 @@ export default async function StatisticiPage({ searchParams }: { searchParams: P
       </table>
 
       <h2>Pe browser</h2>
-      <Bare randuri={browsere.map((b) => ({ eticheta: b.browser ?? "necunoscut", valoare: b._count }))} total={totalBrowser} max={8} />
+      <Inel titlu="vizite" randuri={browsere.map((b) => ({ eticheta: b.browser ?? "necunoscut", valoare: b._count }))} max={6} />
       {browsere[0] && <Concluzie>Cel mai folosit browser: <strong>{browsere[0].browser ?? "necunoscut"}</strong> ({proc(browsere[0]._count, totalBrowser)}%).</Concluzie>}
       <table className="tabel">
         <thead><tr><th>Browser</th><th>Vizite</th></tr></thead>
@@ -141,7 +156,7 @@ export default async function StatisticiPage({ searchParams }: { searchParams: P
       </table>
 
       <h2>Pe localitate</h2>
-      <Bare randuri={localitati.map((l) => ({ eticheta: l.oras ?? "necunoscut", detaliu: l.tara && l.tara !== "RO" ? l.tara : l.regiune ?? undefined, valoare: l._count }))} total={totalLoc} max={10} />
+      <Inel titlu="vizite" randuri={localitati.map((l) => ({ eticheta: `${l.oras ?? "necunoscut"}${l.tara && l.tara !== "RO" ? ` (${l.tara})` : ""}`, valoare: l._count }))} max={8} />
       {localitati[0] && (
         <Concluzie>
           {proc(dinRo, totalLoc)}% din vizitele cu localitate cunoscută sunt din România. Cele mai multe: <strong>{localitati[0].oras ?? "necunoscut"}</strong> ({proc(localitati[0]._count, totalLoc)}%).
@@ -176,7 +191,7 @@ export default async function StatisticiPage({ searchParams }: { searchParams: P
       </div>
 
       <h2>Conturi noi pe surse</h2>
-      <Bare randuri={conturiPeSursa.map(([eticheta, valoare]) => ({ eticheta, valoare }))} total={totalConturi} max={8} />
+      <Inel titlu="conturi" randuri={conturiPeSursa.map(([eticheta, valoare]) => ({ eticheta, valoare }))} max={6} />
       <Concluzie>
         {nr(totalConturi)} conturi noi în {zile} zile ({conturiPeTip.map(([t, n]) => `${n} ${t}`).join(", ") || "niciunul"}).
         {totalVizite > 0 && <> Adică {(totalConturi / totalVizite * 100).toLocaleString("ro-RO", { maximumFractionDigits: 1 })} conturi la 100 de vizite.</>}
