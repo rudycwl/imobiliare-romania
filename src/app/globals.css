@@ -888,7 +888,6 @@ a:hover .sageata { transform: translateX(4px); }
 .gb-valoare { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .grafic-zile { margin: 12px 0 4px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
 .grafic-zile svg { width: 100%; height: auto; display: block; }
-.gz-coloana { fill: var(--portocaliu); }
 .gz-medie { stroke: var(--fg); stroke-dasharray: 4 4; stroke-width: 1; opacity: .6; }
 .gz-text { font-size: 11px; fill: var(--muted); }
 .concluzie { margin: 6px 0 16px; padding: 10px 12px; border-left: 3px solid var(--portocaliu); background: var(--card); border-radius: 0 8px 8px 0; font-size: .95rem; }
@@ -909,3 +908,19 @@ a:hover .sageata { transform: translateX(4px); }
 .formular-noutate label { display: grid; gap: 4px; font-weight: 600; }
 .formular-noutate input, .formular-noutate textarea { padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); color: var(--fg); font: inherit; width: 100%; box-sizing: border-box; }
 .formular-noutate button { justify-self: start; }
+
+/* Statistici: inel (doughnut) și arii pe surse (Rudy 10.12.2026) */
+.grafic-inel { display: grid; grid-template-columns: 180px minmax(0, 460px); gap: 20px; align-items: center; margin: 12px 0 8px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+.grafic-inel svg { width: 180px; height: 180px; display: block; }
+.gi-total { font-size: 20px; font-weight: 800; fill: var(--fg); }
+.gi-sub { font-size: 10px; fill: var(--muted); }
+.gi-legenda { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: .9rem; }
+.gi-legenda li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.gi-eticheta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gi-valoare { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gi-punct { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.gi-orizontal { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 8px; }
+.gi-orizontal li { display: inline-flex; gap: 6px; }
+.gz-medie-semn { width: 16px; border-top: 2px dashed var(--fg); opacity: .6; display: inline-block; }
+.gz-grila { stroke: var(--border); stroke-width: 1; }
+@media (max-width: 600px) { .grafic-inel { grid-template-columns: 1fr; justify-items: center; } .grafic-inel .gi-legenda { width: 100%; } }
