@@ -43,7 +43,11 @@ import j_vaslui from "./vaslui";
 import j_valcea from "./valcea";
 import j_vrancea from "./vrancea";
 
-export const JUDETE = [
+import { LOCALITATI_GENERATE, TIP_ALESE } from "./localitati.generat";
+import type { Judet } from "../types";
+
+/** Județele cu localitățile alese de mână (cu pagini, poze, ordinea de pe site). */
+export const JUDETE_ALESE: Judet[] = [
   j_alba,
   j_arad,
   j_arges,
@@ -87,3 +91,12 @@ export const JUDETE = [
   j_valcea,
   j_vrancea,
 ].sort((a, b) => a.nume.localeCompare(b.nume, "ro"));
+
+/**
+ * Toate localitățile (Rudy 09.12.2026): întâi cele alese de mână (`principal`), apoi celelalte UAT-uri din SIRUTA
+ * (municipii, orașe, comune), generate în localitati.generat.ts. Satele țin de comuna lor (src/lib/sate.ts).
+ */
+export const JUDETE: Judet[] = JUDETE_ALESE.map((j) => ({
+  ...j,
+  orase: [...j.orase.map((o) => ({ ...o, tip: o.tip ?? TIP_ALESE[j.slug]?.[o.slug], principal: true })), ...(LOCALITATI_GENERATE[j.slug] ?? [])],
+}));

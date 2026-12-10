@@ -6,6 +6,7 @@ import { randDinJson } from "./api-format";
 import { actualizareCaracteristici, SELECT_CARACTERISTICI } from "./caracteristici";
 import { cheieProprietate } from "./duplicate";
 import { citesteRand, descarcaPoza, importaRanduri } from "./import-masa";
+import { esteLinkAnuntAgentie } from "./import-site-softimobiliar";
 import { aplicaFiltru } from "./moderare";
 import { adaugaPoza, cheieNoua, CULOARE_FARA_POZA, MAX_POZE, stergePoza } from "./poze";
 import { salveazaLocal, stocareLocala, urlPublic } from "./stocare";
@@ -36,6 +37,21 @@ export function codDin(a: unknown): string | null | { eroare: string } {
   if (cod.length > MAX_COD) return { eroare: `„cod” are peste ${MAX_COD} de caractere` };
   return cod;
 }
+
+/**
+ * „link”: pagina anunțului pe site-ul agenției (opțional). Cu el, anunțul se recitește de pe site la 3 ore,
+ * ca la importul din link (src/lib/actualizare-site.ts): preț, texte, poze; pagina dispărută → anunțul se retrage.
+ * Rudy 09.12.2026: „ACTUALIZARE LA 3 ORE” pentru anunțurile aduse prin API.
+ */
+export function linkDin(a: unknown): string | null {
+  if (!a || typeof a !== "object" || Array.isArray(a)) return null;
+  const v = (a as Record<string, unknown>).link;
+  if (typeof v !== "string") return null;
+  const link = v.trim().slice(0, 1000);
+  return link && esteLinkAnuntAgentie(link) ? link : null;
+}
+
+const legaturaSursa = (link: string) => ({ sursaLink: link, sursaActiva: true, sursaVerificatLa: new Date(), sursaStare: "ok", sursaDisparut: 0 });
 
 export type DecizieCod = "creeaza" | "actualizeaza" | "reactiveaza" | "limita" | "respins";
 
@@ -134,6 +150,7 @@ export async function publicaPrinApi(utilizatorId: string, lista: unknown[]): Pr
     }
     vazute.add(cod);
     const citit = citesteRand(randDinJson(item));
+    const link = linkDin(item);
     if ("eroare" in citit) {
       rez.sarite.push({ rand, motiv: citit.eroare });
       continue;
@@ -177,6 +194,7 @@ export async function publicaPrinApi(utilizatorId: string, lista: unknown[]): Pr
         }
         throw e;
       }
+      if (link) await db.anunt.update({ where: { id }, data: legaturaSursa(link) });
       await aplicaFiltru(id, citit.date.titlu, citit.date.descriere);
       locuri--;
       rez.publicate.push({ rand, id, cod });
@@ -199,6 +217,7 @@ export async function publicaPrinApi(utilizatorId: string, lista: unknown[]): Pr
         expiraLa: peste(ZILE_VALABILITATE),
         // Alt cartier: punctul găsit de noi se recalculează (geocodarea completează coordonatele goale).
         ...(locSchimbat && !ex.punctProprietar ? { lat: null, lng: null } : {}),
+        ...(link ? legaturaSursa(link) : {}),
       },
     });
     if (ex.pret !== citit.date.pret) await notaPret(ex.id, citit.date.pret);

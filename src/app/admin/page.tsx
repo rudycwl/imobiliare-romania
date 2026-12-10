@@ -43,7 +43,7 @@ export default async function PanouPage() {
     db.cerereRetragere.count({ where: { rezolvat: false } }),
     db.comanda.aggregate({ where: { stare: "platita", platitaLa: { gte: luna } }, _count: true, _sum: { sumaBani: true } }),
     db.factura.count({ where: { tip: "factura", stare: { in: ["in-asteptare", "eroare"] } } }),
-    db.vizita.count({ where: { creatLa: { gte: zi } } }),
+    db.vizita.count({ where: { creatLa: { gte: zi }, robot: false } }),
   ]);
 
   const cifre: { eticheta: string; valoare: string; href?: string; atentie?: boolean }[] = [

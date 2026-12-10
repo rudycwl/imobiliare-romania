@@ -7,6 +7,9 @@
 import type { RandFeed } from "./feed-xml";
 import { numarFeed, potrivire, TIP, TRANZ } from "./feed-xml";
 import { decodeaza, judetPentruOras, textDinHtml } from "./import-site-softimobiliar";
+import { satDinCoada, uatPentruSat } from "./sate";
+import { slugify } from "./etichete";
+import { JUDETE } from "./geo";
 
 type Eroare = { eroare: string; externId: string };
 
@@ -67,6 +70,18 @@ function locDinLink(cale: string): { oras: string; zona: string } {
   return { oras: "", zona: cuv.join(" ") };
 }
 
+/** Pozele cu sigla agenției din galeria ImmoFlux (fișierele „wp_…”), în ordinea galeriei, câte o mărime pe poză. */
+export function pozeCuSiglaImmoflux(html: string, idCrm: string): string[] {
+  const re = new RegExp(`https://fluxcdn\\.immoflux\\.ro/a/[0-9a-f]+/resize/(\\d+)x\\d+/sites/\\d+/proprietati/${idCrm}/(wp_[^"' )/]+?\\.(?:jpe?g|webp))`, "gi");
+  const alese = new Map<string, { url: string; latime: number }>();
+  for (const m of html.matchAll(re)) {
+    const latime = Number(m[1]);
+    const cur = alese.get(m[2]);
+    if (!cur || Math.abs(latime - 1024) < Math.abs(cur.latime - 1024)) alese.set(m[2], { url: m[0], latime });
+  }
+  return [...alese.values()].map((p) => p.url);
+}
+
 /** O pagină de anunț REBS sau ImmoFlux → rând de import (aceleași câmpuri ca la Soft Imobiliar). */
 export function anuntDinPaginaCrm(html: string, url: string, opt: { cursEuro?: number | null; judet?: string; oras?: string } = {}): RandFeed | Eroare {
   const cale = new URL(url).pathname;
@@ -115,7 +130,29 @@ export function anuntDinPaginaCrm(html: string, url: string, opt: { cursEuro?: n
   let oras = s(adresa?.addressLocality) || dinLink.oras;
   // „Zona:” doar cu două puncte (fără ele, „Zona” e des titlul unei secțiuni, nu valoarea).
   let zona = text.match(/(?:^|\n)\s*(?:Zona|Cartier)\s*:\s*([^\n]{2,60})/i)?.[1]?.trim() || dinLink.zona;
-  let judet = judetPentruOras(oras);
+  // Un sat (ImmoFlux scrie des doar satul: „…-de-vanzare-sannicoara-7826”): anunțul merge la comuna lui, satul e zona.
+  const judetStiut = regiune || opt.judet || "";
+  // Și când numele e al unei comune din alt județ (Rășca e sat în Cluj și comună în Suceava): satul din județul știut are întâietate.
+  const judetGasit = judetPentruOras(oras, judetStiut);
+  if (judetStiut && (!judetGasit || slugify(judetGasit) !== slugify(judetStiut))) {
+    const sat = (oras ? uatPentruSat(judetStiut, oras) : null) ?? satDinCoada(judetStiut, [dinLink.zona, oras].filter(Boolean).join(" "));
+    if (sat) {
+      if (!zona || zona === dinLink.zona || slugify(zona) === slugify(sat.sat)) zona = sat.sat;
+      oras = sat.numeOras;
+    }
+  }
+  // Fără județ în pagină, orașul vine doar din link: o comună mică din alt județ decât al agenției e mai des
+  // un sat/loc cu același nume de lângă agenție (Rășca, Cluj ≠ comuna Rașca, Suceava). Nu ghicim: rămâne de completat.
+  if (!regiune && opt.judet && oras) {
+    const jg = judetPentruOras(oras, judetStiut);
+    const jo = JUDETE.find((x) => x.nume === jg);
+    const o = jo?.orase.find((x) => slugify(x.nume) === slugify(oras) || x.slug === slugify(oras));
+    if (jo && slugify(jg) !== slugify(opt.judet) && o && !o.principal && o.tip === "comuna") {
+      zona = [zona, oras].filter(Boolean).join(", ");
+      oras = "";
+    }
+  }
+  let judet = judetPentruOras(oras, judetStiut);
   // București: site-urile scriu „Bucuresti”, la noi orașele sunt sectoarele; sectorul îl alege agenția în formular.
   if (!judet && /^bucure[sș]ti$/i.test(oras) || /^bucure[sș]ti$/i.test(regiune)) {
     judet = "București";
@@ -139,6 +176,10 @@ export function anuntDinPaginaCrm(html: string, url: string, opt: { cursEuro?: n
   const galerieRebs = [...new Set(html.match(/https:\/\/thumb\.rebs-site-builder\.com\/[^"' )]+\/fill\/1880\/1000\/[^"' )]+\.webp/gi) ?? [])];
   let poze = galerieRebs.length ? galerieRebs : ([] as unknown[]).concat(bun.image ?? []).map((x) => (x && typeof x === "object" ? s((x as Obiect).url) : s(x))).filter((u) => /^https:\/\//i.test(u) && !/\.png$/i.test(u));
   if (!poze.length && idCrm) poze = [...new Set(html.match(new RegExp(`https://fluxcdn\\.immoflux\\.ro/[^"' )]+/proprietati/${idCrm}/[^"' )]+\\.(?:jpe?g|webp)`, "gi")) ?? [])];
+  // ImmoFlux: galeria are și varianta cu sigla agenției (fișier „wp_…”). Rudy 09.12.2026 (Grand Imob Expert): pozele
+  // se preiau „ca pe site-ul lor”, cu sigla, neschimbate; o luăm pe aceea, mărimea cea mai apropiată de 1024 px.
+  const cuSigla = idCrm ? pozeCuSiglaImmoflux(html, idCrm) : [];
+  if (cuSigla.length) poze = cuSigla;
   // Șablonul ImmoFlux mai vechi: pozele stau pe site, în /oferte/<id>/big__….jpg.
   if (poze.length <= 1 && idCrm) {
     const vechi = [...new Set(html.match(new RegExp(`https://[^"' )]+/oferte/${idCrm}/big__[^"' )]+\\.(?:jpe?g|webp)`, "gi")) ?? [])];

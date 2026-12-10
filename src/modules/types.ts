@@ -1,6 +1,10 @@
 export type Oras = {
   slug: string;
   nume: string;
+  /** Felul localității în SIRUTA (lipsește la cele alese de mână). */
+  tip?: "municipiu" | "oras" | "comuna" | "sector";
+  /** Aleasă de mână: orașele mari și comunele din jurul lor (apar primele, au pagini promovate). */
+  principal?: boolean;
 };
 
 export type Judet = {

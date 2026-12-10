@@ -139,12 +139,20 @@ function jsonLd(html: string): { price?: string; priceCurrency?: string; name?: 
 }
 
 /** Județul pentru un oraș, când site-ul nu-l scrie (Soft Imobiliar afișează doar „Zona, Oraș”). */
-export function judetPentruOras(oras: string): string {
+export function judetPentruOras(oras: string, judetPreferat = ""): string {
   const so = slugify(oras).replace(/^(municipiul|orasul|oras)-/, "");
   if (!so) return "";
-  const gasite = JUDETE.filter((j) => j.orase.some((o) => o.slug === so || slugify(o.nume) === so));
-  // Orașul reședință are același nume cu județul (Iași, Cluj…): îl preferăm când numele apare în mai multe județe.
-  const j = gasite.length === 1 ? gasite[0] : gasite.find((x) => x.slug === so || slugify(x.nume).startsWith(so));
+  const potriveste = (o: { slug: string; nume: string }) => o.slug === so || slugify(o.nume) === so;
+  const gasite = JUDETE.filter((j) => j.orase.some(potriveste));
+  if (gasite.length <= 1) return gasite[0]?.nume ?? "";
+  // Același nume în mai multe județe (de la lista completă din SIRUTA sunt multe: Florești, Victoria…):
+  // 1. județul știut (al agenției sau din pagină); 2. județul unde localitatea e aleasă de mână (orașele mari);
+  // 3. orașul reședință are același nume cu județul (Iași, Cluj…).
+  const sp = slugify(judetPreferat).replace(/^judetul-/, "");
+  const j =
+    gasite.find((x) => sp && (x.slug === sp || slugify(x.nume) === sp)) ??
+    (gasite.filter((x) => x.orase.some((o) => o.principal && potriveste(o))).length === 1 ? gasite.find((x) => x.orase.some((o) => o.principal && potriveste(o))) : undefined) ??
+    gasite.find((x) => x.slug === so || slugify(x.nume).startsWith(so));
   return j?.nume ?? "";
 }
 

@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { JUDETE } from "@/lib/geo";
 import { getAgentii } from "@/lib/utilizatori";
-import { indiceOrase, MIN_ANUNTURI } from "@/lib/indice";
+import { indiceOrase, MIN_ANUNTURI, slugActual } from "@/lib/indice";
 import { activ } from "@/lib/anunturi";
 import { db } from "@/lib/db";
 import { caleImpozite } from "@/lib/impozite-locale";
@@ -44,7 +44,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BAZA}/harta` },
     { url: `${BAZA}/indice-preturi` },
     ...orase.map((o) => ({ url: `${BAZA}/indice-preturi/${o.judet}/${o.oras}` })),
-    ...cartiere.map((c) => ({ url: `${BAZA}/indice-preturi/${c.judet}/${c.oras}/${c.zona}` })),
+    // Fotografiile vechi pot avea încă numele scrise de agenții; acelea redirecționează, deci nu intră în sitemap.
+    ...cartiere.filter((c) => slugActual(c.zona, c.judet, c.oras) === c.zona).map((c) => ({ url: `${BAZA}/indice-preturi/${c.judet}/${c.oras}/${c.zona}` })),
     ...["termeni", "confidentialitate", "anulare-rambursare", "livrare", "retragere", "contact"].map((p) => ({ url: `${BAZA}/${p}` })),
     ...JUDETE.filter((j) => cuAnunturi.has(j.slug)).flatMap((j) => [
       { url: `${BAZA}/${j.slug}` },

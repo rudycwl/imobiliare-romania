@@ -6,7 +6,8 @@
 // Proprietatea GA4 „CheiaMea” (cont cheiamearo@gmail.com, fluxul web cheiamea.ro, 08.12.2026). ID-ul de măsurare e public
 // (apare în pagină); din /configurare se poate înlocui.
 export const ID_GA4 = (process.env.NEXT_PUBLIC_GA4_ID || "G-0WP51LZ65V").trim();
-export const ID_PIXEL = (process.env.NEXT_PUBLIC_META_PIXEL_ID ?? "").trim();
+// Pixelul Meta „CheiaMea” (compania Meta CheiaMea, contul de reclame CheiaMea act_2231172290803214), creat 09.12.2026.
+export const ID_PIXEL = (process.env.NEXT_PUBLIC_META_PIXEL_ID || "2204114353833880").trim();
 export const MASURARE_CONFIGURATA = /^G-[A-Z0-9]{4,}$/.test(ID_GA4) || /^\d{6,20}$/.test(ID_PIXEL);
 
 /**
