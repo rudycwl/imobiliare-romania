@@ -9,9 +9,9 @@ import { aceeasiProprietate, getAnunt, istoricPret } from "@/lib/anunturi";
 import { evolutiePret } from "@/lib/istoric-pret";
 import { pozeAnunt } from "@/lib/poze";
 import { urlPublic } from "@/lib/stocare";
-import { formatLei, formatPret, TIPURI, TRANZACTII } from "@/lib/etichete";
+import { formatLei, formatPret, textAnunturi, TIPURI, TRANZACTII } from "@/lib/etichete";
 import { cursEuro } from "@/lib/curs";
-import { numeZona } from "@/lib/cartiere";
+import { cartier, numeZona } from "@/lib/cartiere";
 import { getJudet, getOras } from "@/lib/geo";
 import { Raporteaza } from "./Raporteaza";
 import { ActiuniProprietar } from "./ActiuniProprietar";
@@ -161,9 +161,9 @@ export default async function AnuntPage({ params }: Props) {
                     {fataDeZona.pretMp.toLocaleString("ro-RO")} €/m² ·{" "}
                     <span className={fataDeZona.procent <= -3 ? "pret-sub-medie" : undefined}>{fataDeZona.text}</span>{" "}
                     apartamentelor de vânzare din{" "}
-                    {fataDeZona.nivel === "cartier" ? (a.zona.trim() || o.nume) : o.nume} (
+                    {fataDeZona.nivel === "cartier" ? cartier(a.zona, a.judet, a.oras).nume : o.nume} (
                     <Link href={`/indice-preturi/${j.slug}/${o.slug}`}>{fataDeZona.medie.toLocaleString("ro-RO")} €/m²</Link>,{" "}
-                    {fataDeZona.comparabile} anunțuri)
+                    {textAnunturi(fataDeZona.comparabile)})
                   </td>
                 </tr>
               )}

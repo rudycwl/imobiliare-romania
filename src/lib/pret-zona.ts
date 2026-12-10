@@ -1,7 +1,7 @@
 import "server-only";
 import { db } from "./db";
 import { activ } from "./anunturi";
-import { cheieZona } from "./indice";
+import { cartier } from "./cartiere";
 import { comparatie, mediana, pretMpPlauzibil } from "./pret-zona-calc";
 
 export type PretFataDeZona = {
@@ -22,8 +22,8 @@ export async function pretFataDeZona(a: { id: number; tip: string; tranzactie: s
     select: { zona: true, pret: true, suprafata: true },
   });
   const valide = altele.filter((r) => pretMpPlauzibil(r.pret, r.suprafata));
-  const cheie = cheieZona(a.zona);
-  const dinCartier = cheie ? valide.filter((r) => cheieZona(r.zona) === cheie) : [];
+  const cheie = cartier(a.zona, a.judet, a.oras).slug;
+  const dinCartier = cheie ? valide.filter((r) => cartier(r.zona, a.judet, a.oras).slug === cheie) : [];
   const pretMp = Math.round(a.pret / a.suprafata);
   for (const [nivel, rows] of [["cartier", dinCartier], ["oras", valide]] as const) {
     const medie = mediana(rows.map((r) => r.pret / r.suprafata));
