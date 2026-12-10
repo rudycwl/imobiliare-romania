@@ -47,7 +47,9 @@ export async function preiaAnunturiNoiDinSite(): Promise<RaportNoi> {
       const site = ag.siteSincronizat!;
       const pagini = await citesteSitemap(site);
       const avem = await db.anunt.findMany({ where: { proprietarId: ag.id, sursaLink: { not: null } }, select: { sursaLink: true } });
-      const noi = linkuriNoi(pagini, site, new Set(avem.map((a) => a.sursaLink!)));
+      // Și linkurile anunțurilor pe care agenția le-a șters definitiv de pe CheiaMea: nu le readucem.
+      const ignorate = await db.linkIgnorat.findMany({ where: { proprietarId: ag.id }, select: { link: true } });
+      const noi = linkuriNoi(pagini, site, new Set([...avem.map((a) => a.sursaLink!), ...ignorate.map((l) => l.link)]));
       rap.gasite += noi.length;
       const limita = await limitaAnunturi(ag.id);
       let locuri = limita === null ? Infinity : limita - (await anunturiActive(ag.id));
