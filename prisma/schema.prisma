@@ -19,6 +19,8 @@ model Utilizator {
   email                String?           @unique
   /// Când a apăsat linkul din emailul de confirmare (null = neconfirmat).
   emailConfirmatLa     DateTime?
+  /// Nu mai primește emailurile cu noutăți despre CheiaMea (a apăsat „Dezabonare” din email).
+  faraNoutati          Boolean           @default(false)
   /// Hash-ul linkului de confirmare trimis ultima dată.
   confirmareHash       String?           @unique
   /// Hash-ul cheii API a agenției (importul automat din programul agenției); cheia se arată o singură dată.
@@ -524,4 +526,18 @@ model LinkIgnorat {
   creatLa      DateTime   @default(now())
 
   @@unique([proprietarId, link])
+}
+
+/// Emailuri cu noutăți despre CheiaMea, trimise agențiilor din /admin/noutati. Se trimit doar la apăsarea lui Rudy.
+model Noutate {
+  id          Int       @id @default(autoincrement())
+  subiect     String
+  /// Textul emailului; paragrafele separate de un rând gol.
+  text        String
+  butonText   String?
+  butonLink   String?
+  creatLa     DateTime  @default(now())
+  trimisLa    DateTime?
+  destinatari Int       @default(0)
+  trimise     Int       @default(0)
 }
