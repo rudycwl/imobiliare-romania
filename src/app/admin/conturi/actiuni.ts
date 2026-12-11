@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { cerePanou } from "@/lib/panou";
 import { aplicaOfertaFondator, esteAdmin } from "@/lib/fondatori";
 import { stergeObiect } from "@/lib/stocare";
+import { trimiteEmailAgentieConfirmata } from "@/lib/email-agentie-confirmata";
 
 export type StareStergere = { eroare?: string; ok?: string } | undefined;
 
@@ -54,7 +55,9 @@ export async function confirmaAgentie(f: FormData) {
   const u = await db.utilizator.findFirst({ where: { id, tip: "agentie", stersLa: null, agentieConfirmataLa: null } });
   if (!u) return;
   await db.utilizator.update({ where: { id }, data: { agentieConfirmataLa: new Date() } });
-  await aplicaOfertaFondator(id, null);
+  const fondator = (await aplicaOfertaFondator(id, null)) || u.fondator;
+  // Agenția află imediat, pe email, că e confirmată (Rudy 11.12.2026).
+  await trimiteEmailAgentieConfirmata({ nume: u.nume, email: u.email, site: u.site }, fondator);
   revalidatePath("/admin/conturi");
   revalidatePath("/agentii");
   revalidatePath(`/agentii/${u.slug}`);
