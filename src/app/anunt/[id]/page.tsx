@@ -9,9 +9,9 @@ import { aceeasiProprietate, getAnunt, istoricPret } from "@/lib/anunturi";
 import { evolutiePret } from "@/lib/istoric-pret";
 import { pozeAnunt } from "@/lib/poze";
 import { urlPublic } from "@/lib/stocare";
-import { formatLei, formatPret, TIPURI, TRANZACTII } from "@/lib/etichete";
+import { formatLei, formatPret, textAnunturi, TIPURI, TRANZACTII } from "@/lib/etichete";
 import { cursEuro } from "@/lib/curs";
-import { numeZona } from "@/lib/cartiere";
+import { cartier, numeZona } from "@/lib/cartiere";
 import { getJudet, getOras } from "@/lib/geo";
 import { Raporteaza } from "./Raporteaza";
 import { ActiuniProprietar } from "./ActiuniProprietar";
@@ -24,6 +24,8 @@ import { caracteristiciAfisate } from "@/lib/caracteristici";
 import { RAZA_APROXIMATIVA_M } from "@/lib/locatie";
 import { centruPentruPagina, completeazaCoordonate } from "@/lib/geocodare";
 import { Caracteristici, Descriere, TextLocalizare } from "./Detalii";
+import { pretFataDeZona } from "@/lib/pret-zona";
+import { actualizareRecenta, textAcum } from "@/lib/pret-zona-calc";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -76,13 +78,15 @@ export default async function AnuntPage({ params }: Props) {
   // Fără loc pe hartă încă (anunț vechi, importat, geocodare nereușită): harta localității, cu un cerc mare,
   // iar în fundal anunțul primește locul aproximativ (stradă → zonă → centrul localității) pentru vizitele următoare.
   const faraLoc = a.lat == null || a.lng == null;
-  const [poze, curs, istoric, altele, centru] = await Promise.all([
+  const [poze, curs, istoric, altele, centru, fataDeZona] = await Promise.all([
     pozeAnunt(a.id),
     cursEuro(),
     istoricPret(a.id),
     aceeasiProprietate(a),
     faraLoc ? centruPentruPagina(j.slug, o.slug) : Promise.resolve(null),
+    pretFataDeZona(a),
   ]);
+  const actualizat = actualizareRecenta(a);
   if (faraLoc) after(() => completeazaCoordonate());
   const hartaPagina =
     a.lat != null && a.lng != null
@@ -144,6 +148,25 @@ export default async function AnuntPage({ params }: Props) {
             <tbody>
               <tr><th>Localizare</th><td><TextLocalizare l={loc} href={`/${j.slug}/${o.slug}`} bucuresti={j.slug === "bucuresti"} /></td></tr>
               <tr><th>Publicat</th><td>{a.publicatLa.toLocaleDateString("ro-RO")} · pe piață de {ev.zile === 1 ? "o zi" : `${ev.zile} zile`}</td></tr>
+              {actualizat && (
+                <tr>
+                  <th>Actualizat</th>
+                  <td title={actualizat.toLocaleString("ro-RO", { timeZone: "Europe/Bucharest" })}>{textAcum(actualizat)}, după site-ul agenției</td>
+                </tr>
+              )}
+              {fataDeZona && (
+                <tr>
+                  <th>Preț pe m²</th>
+                  <td>
+                    {fataDeZona.pretMp.toLocaleString("ro-RO")} €/m² ·{" "}
+                    <span className={fataDeZona.procent <= -3 ? "pret-sub-medie" : undefined}>{fataDeZona.text}</span>{" "}
+                    apartamentelor de vânzare din{" "}
+                    {fataDeZona.nivel === "cartier" ? cartier(a.zona, a.judet, a.oras).nume : o.nume} (
+                    <Link href={`/indice-preturi/${j.slug}/${o.slug}`}>{fataDeZona.medie.toLocaleString("ro-RO")} €/m²</Link>,{" "}
+                    {textAnunturi(fataDeZona.comparabile)})
+                  </td>
+                </tr>
+              )}
               {ev.schimbari.length > 1 && (
                 <tr>
                   <th>Istoric preț</th>
