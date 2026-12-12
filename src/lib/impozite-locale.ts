@@ -900,6 +900,26 @@ export const ORASE_IMPOZITE: ImpoziteOras[] = [
     ],
     verificat: "10.11.2026",
   },
+  {
+    judet: "caras-severin",
+    oras: "resita",
+    nume: "Reșița",
+    an: 2026,
+    hotarare: "HCL nr. 727 din 30.12.2025 privind stabilirea impozitelor și taxelor locale pentru anul 2026",
+    cote: [
+      { ce: "Locuințe (clădiri rezidențiale și anexe) ale persoanelor fizice", valoare: "0,15%" },
+    ],
+    bonificatie: "Nu am putut verifica în hotărârea adoptată; întreabă la Primăria Reșița",
+    note: [
+      "Cota de 0,15% pentru locuințele persoanelor fizice este confirmată de Primăria Reșița (Clarificări privind calculul impozitului 2026, 16.01.2026). Este aceeași cotă din 2019.",
+      "Cotele pentru clădirile nerezidențiale și pentru clădirile firmelor nu sunt trecute aici: textul hotărârii adoptate nu a putut fi consultat online. Pentru ele, întreabă la Direcția de taxe și impozite a Primăriei Reșița.",
+    ],
+    surse: [
+      { nume: "Primăria Reșița – Clarificări privind calculul impozitului aferent anului 2026 (16.01.2026)", url: "https://www.primariaresita.ro/portal/cs/resita/portal.nsf/AllByUNID/5BD7F162D7331916C2258D8100707789?OpenDocument" },
+      { nume: "Primăria Reșița – Hotărârile Consiliului Local din decembrie 2025 (HCL 727)", url: "https://www.primariaresita.ro/portal/cs/resita/portal.nsf/AllByUNID/1DD3660726DB3B3DC2258D7D004AAF21/$FILE/HCL%20DECEMBRIE%202025.pdf" },
+    ],
+    verificat: "12.12.2026",
+  },
 ];
 
 /** Reguli valabile în toată țara pentru 2026, din Codul fiscal. */
