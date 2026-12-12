@@ -297,3 +297,29 @@ export function blocuriDescriere(text: string): BlocDescriere[] {
   }
   return out;
 }
+
+/**
+ * 12.12.2026 (audit SEO, task „Titlu prea lung”): titlul pentru Google al unui anunț, cel mult `max` caractere
+ * (implicit 49, ca împreună cu „ | CheiaMea” să rămână ≤ 60). Se construiește din datele anunțului
+ * („Apartament 2 camere de vânzare, Mărăști, Cluj-Napoca”), nu din titlul scris de vânzător; pe pagină titlul vânzătorului rămâne.
+ */
+export function titluSeoAnunt(
+  a: { tip: string; tranzactie: string; camere?: number | null },
+  tipNume: string,
+  zona: string | null | undefined,
+  oras: string,
+  max = 49,
+): string {
+  const tip = a.tip === "casa" ? "Casă" : tipNume.split(" / ")[0];
+  const cam = a.tip === "apartament" && a.camere ? (a.camere === 1 ? " garsonieră" : ` ${a.camere} camere`) : "";
+  const baza = (a.tip === "apartament" && a.camere === 1 ? "Garsonieră" : `${tip}${cam}`) + (a.tranzactie === "inchiriere" ? " de închiriat" : " de vânzare");
+  const z = zona && zona !== oras ? zona : "";
+  // Variante, de la cea mai completă: cu zonă și oraș, apoi „Ap. 2 camere” prescurtat, apoi doar orașul, apoi doar zona.
+  const scurt = a.tip === "apartament" && a.camere && a.camere > 1 ? baza.replace(/^Apartament /, "Ap. ") : baza;
+  const variante = [[baza, z, oras], [scurt, z, oras], [baza, oras], [scurt, oras], [baza, z], [baza]];
+  for (const v of variante) {
+    const t = v.filter(Boolean).join(", ");
+    if ([...t].length <= max) return t;
+  }
+  return [...baza].slice(0, max).join("");
+}
