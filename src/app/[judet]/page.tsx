@@ -36,6 +36,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title, description, alternates: { canonical: url }, openGraph: { title, description, url }, robots: gol ? { index: false } : undefined };
 }
 
+// Grupează localitățile după prima literă, în ordinea alfabetului românesc (A, Ă, Â, B … S, Ș, T, Ț …).
+function grupePeLitere<T extends { nume: string }>(lista: T[]): [string, T[]][] {
+  const ord = [...lista].sort((a, b) => a.nume.localeCompare(b.nume, "ro"));
+  const m = new Map<string, T[]>();
+  for (const o of ord) {
+    const l = o.nume.charAt(0).toLocaleUpperCase("ro");
+    if (!m.has(l)) m.set(l, []);
+    m.get(l)!.push(o);
+  }
+  return [...m.entries()];
+}
+
 export default async function JudetPage({ params, searchParams }: Props) {
   const j = getJudet((await params).judet);
   if (!j) notFound();
@@ -63,21 +75,35 @@ export default async function JudetPage({ params, searchParams }: Props) {
           </li>
         ))}
       </ul>
-      {j.orase.some((o) => !o.principal && !numar[o.slug]) && (
-        <details className="toate-localitatile">
-          <summary>Toate localitățile din {j.slug === "bucuresti" ? "București" : `județul ${j.nume}`} ({j.orase.length})</summary>
-          <ul className="judete">
-            {j.orase.filter((o) => !o.principal && !numar[o.slug]).map((o) => (
-              <li key={o.slug}>
-                <Link href={`/${j.slug}/${o.slug}`}>{o.nume}</Link>
-              </li>
-            ))}
-          </ul>
-          <p className="small muted">
-            Lista localităților: registrul SIRUTA al INS, prin <a href="https://github.com/NSpot-Games/geo-engine">NSpot geo-engine</a> (CC BY 4.0, ODbL).
-          </p>
-        </details>
-      )}
+      {/* Rudy 12.12.2026: lista pe coloane, de sus în jos, cu litera deasupra fiecărui grup (alfabet românesc). */}
+      {(() => {
+        const rest = j.orase.filter((o) => !o.principal && !numar[o.slug]);
+        if (!rest.length) return null;
+        const grupe = grupePeLitere(rest);
+        const unde = j.slug === "bucuresti" ? "București" : `județul ${j.nume}`;
+        return (
+          <details className="toate-localitatile">
+            <summary>Celelalte localități din {unde} ({rest.length})</summary>
+            <div className="index-localitati">
+              {grupe.map(([litera, lista]) => (
+                <div key={litera} className="index-grupa">
+                  <h3>{litera}</h3>
+                  <ul>
+                    {lista.map((o) => (
+                      <li key={o.slug}>
+                        <Link href={`/${j.slug}/${o.slug}`}>{o.nume}</Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+            <p className="small muted">
+              Satele apar în pagina comunei din care fac parte. Lista localităților: registrul SIRUTA al INS, prin <a href="https://github.com/NSpot-Games/geo-engine">NSpot geo-engine</a> (CC BY 4.0, ODbL).
+            </p>
+          </details>
+        );
+      })()}
       {proiecte.length > 0 && (
         <section className="proiecte-judet">
           <div className="titlu-cu-actiune">
