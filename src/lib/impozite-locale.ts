@@ -28,21 +28,22 @@ export const ORASE_IMPOZITE: ImpoziteOras[] = [
     hotarare: "HCL nr. 507 din 29.12.2025, modificată prin HCL nr. 2/2026 și HCL nr. 111/2026",
     cote: [
       { ce: "Locuințe (clădiri rezidențiale și anexe) ale persoanelor fizice", valoare: "0,08%" },
-      { ce: "Clădiri nerezidențiale ale persoanelor fizice", valoare: "0,5%" },
+      { ce: "Clădiri nerezidențiale ale persoanelor fizice", valoare: "0,3%" },
       { ce: "Clădiri construite fără autorizație (cotă adițională)", valoare: "+50% la impozit" },
     ],
     bonificatie: "10% pentru plata integrală până la 31 martie",
     note: [
       "Proiectul propunea 0,1% pentru locuințe. Consiliul Local a votat în unanimitate păstrarea cotei minime de 0,08% (procesul-verbal al ședinței din 29.12.2025).",
-      "Propunerea de a păstra 0,2% la clădirile nerezidențiale ale persoanelor fizice nu a fost aprobată (12 voturi pentru, 15 abțineri), deci a rămas cota din proiect, 0,5%.",
+      "La clădirile nerezidențiale ale persoanelor fizice, hotărârea adoptată (HCL 507/2025, art. 2 alin. 2 și anexa 1) stabilește cota de 0,3% (în proiect era 0,5%).",
       "Prin HCL nr. 111/2026 s-au preluat reducerile pentru clădirile vechi (15% la 50–100 de ani, 25% peste 100 de ani) și pentru persoanele cu handicap.",
     ],
     surse: [
       { nume: "Proiectul de hotărâre pentru 2026 (primaria-iasi.ro)", url: "https://www.primaria-iasi.ro/dm_iasi/hotarari.nsf/BE74AE6E7A86BB15C2258D5D0034752A/$FILE/PROIECT%20HCL%20TAXE%202026%20-%20reafisare.pdf?Open=" },
       { nume: "Procesul-verbal al ședinței din 29.12.2025, cu voturile pe amendamente", url: "https://www.primaria-iasi.ro/dm_iasi/Hotarari.nsf/02B1712B6FAEBC3EC2258D920032FE15/$FILE/anunt%20PV%20sed%20cl%20din%2029.12.2025%20%20.pdf?Open" },
+      { nume: "Registrul hotărârilor 2025 (primaria-iasi.ro) – HCL nr. 507/2025 adoptată, link „Documentele AICI”", url: "https://www.primaria-iasi.ro/dm_iasi/hotarari.nsf/vwPortalHotarari?OpenView&RestrictToCategory=2025&Count=-1" },
       { nume: "HCL nr. 111 din 18.03.2026 (reduceri clădiri vechi)", url: "https://www.primaria-iasi.ro/dm_iasi/hotarari.nsf/C625FC132414DFB0C2258DC000464D07/$FILE/HCL_111_2026.pdf?Open" },
     ],
-    verificat: "25.10.2026",
+    verificat: "12.12.2026",
   },
   {
     judet: "cluj",
@@ -460,7 +461,10 @@ export const ORASE_IMPOZITE: ImpoziteOras[] = [
     note: [
       "Cota pentru locuințe este cea minimă permisă de Codul fiscal (0,08%).",
     ],
-    surse: [{ nume: "HCL nr. 454/2025 (municipiulslobozia.ro, PDF)", url: "https://municipiulslobozia.ro/wp-content/uploads/documente/2025/sedinte/29.12.2025/HCL454.pdf" }],
+    surse: [
+      { nume: "Proiectul și hotărârea HCL nr. 454/2025 (municipiulslobozia.ro, transparență decizională)", url: "https://municipiulslobozia.ro/presa/transparenta-decizionala/2025/12/17/stabilire-impozite-taxelor-locale-2026/" },
+      { nume: "Minuta ședinței din 29.12.2025 (adoptată: 11 pentru, 5 abțineri, 1 împotrivă)", url: "https://municipiulslobozia.ro/wp-content/uploads/2026/01/27-EXTRA-DE-INDATA-29-DEC-MINUTA-.pdf" },
+    ],
     verificat: "27.10.2026",
   },
   {
