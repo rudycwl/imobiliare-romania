@@ -13,7 +13,6 @@ import { ANUNTURI_GRATUITE } from "@/lib/tarife";
 import { esteTipUtilizator, slugify, TIPURI, TRANZACTII } from "@/lib/etichete";
 import { getOras } from "@/lib/geo";
 import { anuntaAgentieNoua, aplicaOfertaFondator, getInvitatieValabila } from "@/lib/fondatori";
-import { trimiteEmailAgentieConfirmata } from "@/lib/email-agentie-confirmata";
 import { cifreCui, confirmareAutomata, coreleaza, cuiValid, verificaCuiAnaf } from "@/lib/anaf";
 import { aplicaRecomandare } from "@/lib/atribuire";
 import { aplicaFiltru } from "@/lib/moderare";
@@ -123,8 +122,6 @@ export async function inregistrare(_: Stare, f: FormData): Promise<Stare> {
       // Oferta se aplică doar agențiilor confirmate; celelalte o primesc la confirmare (/admin/conturi).
       const fondator = confirmata ? await aplicaOfertaFondator(u.id, text(f, "cod")) : false;
       after(() => anuntaAgentieNoua({ ...u, email, telefon }, fondator, { confirmata, anafDenumire: anaf?.denumire ?? null, anafCaen: anaf?.caen ?? null, cui: u.cui, site: site || null }));
-      // 12.12.2026: și agențiile confirmate automat la înscriere primesc emailul de bun venit (până acum îl primeau doar cele confirmate din panou).
-      if (confirmata) after(() => trimiteEmailAgentieConfirmata({ nume: denumire, email, site: site || null }, fondator));
       revalidatePath("/agentii");
       revalidatePath("/pentru-agentii");
     }
