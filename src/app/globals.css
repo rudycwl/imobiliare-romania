@@ -932,3 +932,9 @@ a:hover .sageata { transform: translateX(4px); }
 .index-grupa ul { list-style: none; margin: 0; padding: 0; }
 .index-grupa li { padding: 2px 0; font-size: .92rem; }
 @media (max-width: 600px) { .index-localitati { columns: 2 140px; } }
+
+/* 13.12.2026: caseta AVBS – pre-calificare credit (anunțuri de vânzare) */
+.credit-avbs { margin: 14px 0; padding: 12px 14px; border: 1px solid var(--border, #e5e7eb); border-radius: 10px; background: var(--card, #fff); }
+.credit-avbs p { margin: 0 0 8px; }
+.credit-avbs .buton { margin: 2px 0 8px; }
+.credit-avbs .muted { font-size: .78rem; margin: 0; }
