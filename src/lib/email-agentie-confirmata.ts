@@ -26,5 +26,7 @@ export async function trimiteEmailAgentieConfirmata(a: { nume: string; email: st
     paragrafe: textConfirmare(a, fondator),
     buton: { text: "Intră în cont", link: `${adresaSite()}/cont` },
     raspunsLa: "agentii@cheiamea.ro",
+    // 12.12.2026, Rudy: „vreau sa primesc acea confirmare de trimitere mail automat de la noi” → copie ascunsă în agentii@.
+    copie: "agentii@cheiamea.ro",
   }).catch(() => false);
 }
