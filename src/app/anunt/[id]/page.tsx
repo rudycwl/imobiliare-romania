@@ -16,6 +16,7 @@ import { getJudet, getOras } from "@/lib/geo";
 import { Raporteaza } from "./Raporteaza";
 import { ActiuniProprietar } from "./ActiuniProprietar";
 import { ButonTelefon, Vizualizare } from "./Statistica";
+import { CreditAvbs } from "@/components/CreditAvbs";
 import { Favorit } from "@/components/Favorit";
 import { HartaLoc } from "@/components/harta/HartaLoc";
 import { Galerie } from "@/components/Galerie";
@@ -167,6 +168,8 @@ export default async function AnuntPage({ params }: Props) {
             <ButonTelefon id={a.id} />
             <Favorit id={a.id} mare />
           </div>
+          {/* 13.12.2026: partener AVBS – pre-calificare credit, doar la anunțurile de vânzare. */}
+          {a.tranzactie === "vanzare" && <CreditAvbs />}
           {altele.length > 0 && (
             <div className="aceeasi-proprietate">
               <p>
