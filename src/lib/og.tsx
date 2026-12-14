@@ -9,7 +9,7 @@ export function imagineOg({ titlu, subtitlu, eticheta }: { titlu: string; subtit
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 64, background: "linear-gradient(120deg, #0b2545 0%, #1d4e89 70%, #f97316 100%)", color: "#fff" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
           <svg width="72" height="72" viewBox="0 0 80 80">
-            <rect width="80" height="80" rx="20" fill="#fff" />
+            <circle cx="40" cy="40" r="40" fill="#fff" />
             <path d="M40 16 L64 36 V64 H16 V36 Z" fill="#F97316" />
             <circle cx="40" cy="42" r="7" fill="#0B2545" />
             <path d="M36.5 45 h7 l2.5 12 h-12 z" fill="#0B2545" />
