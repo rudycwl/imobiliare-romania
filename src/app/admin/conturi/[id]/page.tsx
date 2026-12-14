@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import type { Prisma } from "@prisma/client";
 import { cerePanou } from "@/lib/panou";
 import { db } from "@/lib/db";
+import { CheieImport } from "./CheieImport";
 
 export const metadata: Metadata = { title: "Anunțurile contului", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -45,7 +46,7 @@ export default async function AnunturiCont({
 
   const cont = await db.utilizator.findUnique({
     where: { id },
-    select: { id: true, slug: true, tip: true, nume: true, email: true, telefon: true, oras: true, judet: true },
+    select: { id: true, slug: true, tip: true, nume: true, email: true, telefon: true, oras: true, judet: true, apiCheieHash: true, agentieConfirmataLa: true },
   });
   if (!cont) notFound();
 
@@ -83,6 +84,7 @@ export default async function AnunturiCont({
         {TIPURI[cont.tip] ?? cont.tip} · {cont.oras}, jud. {cont.judet} · {cont.email ?? "fără email"} · {cont.telefon}
         {cont.tip === "agentie" && <> · <Link href={`/agentii/${cont.slug}`}>profil public</Link></>}
       </p>
+      {cont.tip === "agentie" && cont.agentieConfirmataLa && <CheieImport id={cont.id} areCheie={!!cont.apiCheieHash} />}
 
       <nav className="file-cont" aria-label="Stare anunțuri">
         {(Object.keys(FILE) as Fila[]).map((f, i) => (
