@@ -124,6 +124,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/anpc-sal.svg" alt="ANPC - Soluționarea alternativă a litigiilor" width={250} height={50} />
               </a>
+              {/* Rudy 14.12.2026: sigla partenerului AVBS (credite ipotecare), lângă celelalte; NETOPIA rămâne prima din dreapta. */}
+              <a href="https://avbs.ro/" target="_blank" rel="noopener noreferrer" className="avbs" title="Partener credite ipotecare: AVBS Broker de Credite">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/avbs.svg" alt="AVBS Broker de Credite – partener credite ipotecare" width={115} height={40} />
+              </a>
               <a href="https://netopia-payments.com" target="_blank" rel="noopener noreferrer" className="netopia">
                 {/* Sigla oficială din contul NETOPIA → Identitate vizuală (id-ul e al punctului de vânzare CheiaMea). */}
                 <picture>
