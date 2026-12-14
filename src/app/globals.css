@@ -938,3 +938,8 @@ a:hover .sageata { transform: translateX(4px); }
 .credit-avbs p { margin: 0 0 8px; }
 .credit-avbs .buton { margin: 2px 0 8px; }
 .credit-avbs .muted { font-size: .78rem; margin: 0; }
+
+/* 14.12.2026: cheia de import din panou */
+.cheie-import { margin: 10px 0 16px; padding: 10px 12px; border: 1px solid var(--border, #e5e7eb); border-radius: 10px; background: var(--card, #fff); }
+.cheie-import p { margin: 0 0 8px; }
+.cheie-import code { word-break: break-all; }
