@@ -45,9 +45,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/" className="logo">
               <svg className="logo-icon" viewBox="0 0 80 80" aria-hidden="true">
                 <circle cx="40" cy="40" r="40" fill="#0B2545" />
-                <path d="M40 16 L64 36 V64 H16 V36 Z" fill="#F97316" stroke="#F97316" strokeWidth="4" strokeLinejoin="round" />
-                <circle cx="40" cy="42" r="7" fill="#0B2545" />
-                <path d="M36.5 45 h7 l2.5 12 h-12 z" fill="#0B2545" />
+                {/* Rudy 14.12.2026: casa centrată în cerc (mutată puțin în sus, 90%). */}
+                <g transform="translate(40 37) scale(0.9) translate(-40 -40)">
+                  <path d="M40 16 L64 36 V64 H16 V36 Z" fill="#F97316" stroke="#F97316" strokeWidth="4" strokeLinejoin="round" />
+                  <circle cx="40" cy="42" r="7" fill="#0B2545" />
+                  <path d="M36.5 45 h7 l2.5 12 h-12 z" fill="#0B2545" />
+                </g>
               </svg>
               <span>Cheia<span className="logo-accent">Mea</span></span>
             </Link>

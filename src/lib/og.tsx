@@ -10,9 +10,9 @@ export function imagineOg({ titlu, subtitlu, eticheta }: { titlu: string; subtit
         <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
           <svg width="72" height="72" viewBox="0 0 80 80">
             <circle cx="40" cy="40" r="40" fill="#fff" />
-            <path d="M40 16 L64 36 V64 H16 V36 Z" fill="#F97316" />
-            <circle cx="40" cy="42" r="7" fill="#0B2545" />
-            <path d="M36.5 45 h7 l2.5 12 h-12 z" fill="#0B2545" />
+            <path d="M40 15.4 L61.6 33.4 V58.6 H18.4 V33.4 Z" fill="#F97316" />
+            <circle cx="40" cy="38.8" r="6.3" fill="#0B2545" />
+            <path d="M36.85 41.5 h6.3 l2.25 10.8 h-10.8 z" fill="#0B2545" />
           </svg>
           <div style={{ display: "flex", fontSize: 44, fontWeight: 800 }}>
             Cheia<span style={{ color: "#fdba74" }}>Mea</span>
