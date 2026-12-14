@@ -945,3 +945,11 @@ a:hover .sageata { transform: translateX(4px); }
 .cheie-import { margin: 10px 0 16px; padding: 10px 12px; border: 1px solid var(--border, #e5e7eb); border-radius: 10px; background: var(--card, #fff); }
 .cheie-import p { margin: 0 0 8px; }
 .cheie-import code { word-break: break-all; }
+
+/* 14.12.2026: subsol – „© 2026 CheiaMea” + „Urmărește-ne pe:” cu iconițele rețelelor */
+.subsol-urmareste { display: inline-flex; align-items: center; gap: 14px; }
+.subsol-urmareste-titlu { font-weight: 800; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: #fff; }
+.subsol-urmareste a { display: inline-flex; color: #fff; }
+.subsol-urmareste a:hover { color: #f97316; }
+.subsol-urmareste svg { width: 24px; height: 24px; display: block; }
+.subsol-jos { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px 24px; }
