@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Inter } from "next/font/google";
-import { FIRMA } from "@/lib/firma";
 import { Suspense } from "react";
 import { Atribuire, SetariCookie } from "@/components/Atribuire";
 import { Masurare } from "@/components/Masurare";
@@ -139,9 +138,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </a>
             </div>
             <p className="small">
-              © 2026 CheiaMea · anunțuri imobiliare din toată țara · operat de {FIRMA.nume}, CUI {FIRMA.cui}, {FIRMA.regCom}, {FIRMA.sediu} ·{" "}
-              <a href={`mailto:${FIRMA.email}`}>{FIRMA.email}</a>
-              {FIRMA.telefon && <> · <a href={`tel:${FIRMA.telefon.replace(/\s/g, "")}`}>{FIRMA.telefon}</a></>}
+              {/* Rudy 14.12.2026: „rămâne doar: © 2026 CheiaMea by Hugetech SRL”. Datele firmei (CUI, Reg. Com., sediu) rămân în Contact, Termeni și Confidențialitate. */}
+              © 2026 CheiaMea · By Hugetech SRL
             </p>
           </div>
         </footer>
