@@ -947,7 +947,7 @@ a:hover .sageata { transform: translateX(4px); }
 .cheie-import code { word-break: break-all; }
 
 /* 14.12.2026: subsol – „© 2026 CheiaMea” + „Urmărește-ne pe:” cu iconițele rețelelor */
-.subsol-urmareste { display: inline-flex; align-items: center; gap: 14px; }
+.subsol-urmareste { display: flex; align-items: center; gap: 14px; margin-top: 16px !important; }
 .subsol-urmareste-titlu { font-weight: 800; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: #fff; }
 .subsol-urmareste a { display: inline-flex; color: #fff; }
 .subsol-urmareste a:hover { color: #f97316; }
