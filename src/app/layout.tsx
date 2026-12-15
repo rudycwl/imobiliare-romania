@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Inter } from "next/font/google";
-import { FIRMA } from "@/lib/firma";
 import { Suspense } from "react";
 import { Atribuire, SetariCookie } from "@/components/Atribuire";
 import { Masurare } from "@/components/Masurare";
@@ -44,10 +43,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="container header-inner">
             <Link href="/" className="logo">
               <svg className="logo-icon" viewBox="0 0 80 80" aria-hidden="true">
-                <rect width="80" height="80" rx="20" fill="#0B2545" />
-                <path d="M40 16 L64 36 V64 H16 V36 Z" fill="#F97316" stroke="#F97316" strokeWidth="4" strokeLinejoin="round" />
-                <circle cx="40" cy="42" r="7" fill="#0B2545" />
-                <path d="M36.5 45 h7 l2.5 12 h-12 z" fill="#0B2545" />
+                <circle cx="40" cy="40" r="40" fill="#0B2545" />
+                {/* Rudy 14.12.2026: casa centrată în cerc (mutată puțin în sus, 90%). */}
+                <g transform="translate(40 37) scale(0.9) translate(-40 -40)">
+                  <path d="M40 16 L64 36 V64 H16 V36 Z" fill="#F97316" stroke="#F97316" strokeWidth="4" strokeLinejoin="round" />
+                  <circle cx="40" cy="42" r="7" fill="#0B2545" />
+                  <path d="M36.5 45 h7 l2.5 12 h-12 z" fill="#0B2545" />
+                </g>
               </svg>
               <span>Cheia<span className="logo-accent">Mea</span></span>
             </Link>
@@ -73,10 +75,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <div className="subsol-marca">
                 <strong>CheiaMea</strong>
                 <p>Anunțuri imobiliare din toată țara: apartamente, case, terenuri și spații, de vânzare și de închiriat.</p>
-                <p className="subsol-retele">
-                  <a href="https://www.instagram.com/cheiamea.ro/" target="_blank" rel="noopener noreferrer">Instagram</a>
-                  <a href="https://www.facebook.com/profile.php?id=61595984848998" target="_blank" rel="noopener noreferrer">Facebook</a>
-                  <a href="https://www.pinterest.com/cheiamearo/" target="_blank" rel="noopener noreferrer">Pinterest</a>
+                <p className="subsol-urmareste">
+                  <span className="subsol-urmareste-titlu">Urmărește-ne pe:</span>
+                  <a href="https://www.facebook.com/profile.php?id=61595984848998" target="_blank" rel="noopener noreferrer" aria-label="CheiaMea pe Facebook" title="Facebook">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor" /><path d="M13.2 19v-6.1h2l.3-2.4h-2.3V9c0-.7.2-1.2 1.2-1.2h1.2V5.7c-.2 0-1-.1-1.8-.1-1.8 0-3 1.1-3 3.1v1.8H8.8v2.4h2v6.1z" fill="#0B2545" /></svg>
+                  </a>
+                  <a href="https://www.instagram.com/cheiamea.ro/" target="_blank" rel="noopener noreferrer" aria-label="CheiaMea pe Instagram" title="Instagram">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6" fill="none" stroke="currentColor" strokeWidth="2.2" /><circle cx="12" cy="12" r="4.4" fill="none" stroke="currentColor" strokeWidth="2.2" /><circle cx="17.6" cy="6.4" r="1.4" fill="currentColor" /></svg>
+                  </a>
+                  <a href="https://www.pinterest.com/cheiamearo/" target="_blank" rel="noopener noreferrer" aria-label="CheiaMea pe Pinterest" title="Pinterest">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor" /><path d="M12.4 5.5c-3.6 0-5.4 2.6-5.4 4.7 0 1.3.5 2.4 1.5 2.8.2.1.3 0 .4-.2l.1-.6c.1-.2 0-.3-.1-.5-.3-.4-.5-.9-.5-1.6 0-2.1 1.6-3.9 4.1-3.9 2.2 0 3.5 1.4 3.5 3.2 0 2.4-1.1 4.4-2.6 4.4-.9 0-1.5-.7-1.3-1.6.2-1.1.7-2.2.7-2.9 0-.7-.4-1.2-1.1-1.2-.9 0-1.6.9-1.6 2.2 0 .8.3 1.3.3 1.3l-1.1 4.6c-.3 1.4 0 3 0 3.2 0 .1.1.1.2 0 .1-.1 1-1.3 1.3-2.5l.5-2c.3.5 1 .9 1.9.9 2.5 0 4.2-2.3 4.2-5.3 0-2.3-2-4.5-4.9-4.5z" fill="#0B2545" /></svg>
+                  </a>
                 </p>
               </div>
               <nav aria-label="Caută">
@@ -121,6 +130,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/anpc-sal.svg" alt="ANPC - Soluționarea alternativă a litigiilor" width={250} height={50} />
               </a>
+              {/* Rudy 14.12.2026: sigla partenerului AVBS (credite ipotecare), lângă celelalte; NETOPIA rămâne prima din dreapta. */}
+              <a href="https://avbs.ro/" target="_blank" rel="noopener noreferrer" className="avbs" title="Partener credite ipotecare: AVBS Broker de Credite">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/avbs.svg" alt="AVBS Broker de Credite – partener credite ipotecare" width={115} height={40} />
+              </a>
               <a href="https://netopia-payments.com" target="_blank" rel="noopener noreferrer" className="netopia">
                 {/* Sigla oficială din contul NETOPIA → Identitate vizuală (id-ul e al punctului de vânzare CheiaMea). */}
                 <picture>
@@ -131,9 +145,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </a>
             </div>
             <p className="small">
-              © 2026 CheiaMea · anunțuri imobiliare din toată țara · operat de {FIRMA.nume}, CUI {FIRMA.cui}, {FIRMA.regCom}, {FIRMA.sediu} ·{" "}
-              <a href={`mailto:${FIRMA.email}`}>{FIRMA.email}</a>
-              {FIRMA.telefon && <> · <a href={`tel:${FIRMA.telefon.replace(/\s/g, "")}`}>{FIRMA.telefon}</a></>}
+              {/* Rudy 14.12.2026: rămâne doar „© 2026 CheiaMea”; „Urmărește-ne pe:” cu iconițele stă sub textul CheiaMea, în locul linkurilor vechi. Datele firmei rămân în Contact, Termeni și Confidențialitate. */}
+              © 2026 CheiaMea
             </p>
           </div>
         </footer>

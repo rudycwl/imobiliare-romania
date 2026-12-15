@@ -184,6 +184,8 @@ export function anuntDinPagina(html: string, url: string, opt: OptiuniPagina = {
   } catch {
     /* url invalid: continuă ca înainte */
   }
+  // 14.12.2026: al doilea șablon Soft Imobiliar (ex. barbuestate.ro: „be-keyfacts”, „condition-item”).
+  if (/class="be-keyfacts"/i.test(html)) return anuntDinPaginaBe(html, url, opt);
   const idUrl = url.match(/-(\d+)\.html(?:$|[?#])/)?.[1] ?? "";
   // Codul afișat („ID: 35592”) e cel din programul agenției (același ca în exportul XML); cel din link poate diferi.
   const externId = (eticheta(html, "ID") || html.match(/data-pid="(\d+)"/)?.[1] || idUrl).replace(/\D/g, "").slice(0, 100);
@@ -448,4 +450,95 @@ export function diferentaPoze(
   const locuri = Math.max(0, max - (existente.length - deSters.length));
   const deAdaugat = noi.filter((u) => !inainte.has(u) && !avem.has(u)).slice(0, locuri);
   return { deSters, deAdaugat };
+}
+
+/** Valoarea unui rând „<span>Etichetă: </span> <span class="value">…</span>” (șablonul „be”). */
+function conditie(html: string, ...nume: string[]): string {
+  for (const n of nume) {
+    const m = html.match(new RegExp(`<span>\\s*${n}\\s*:\\s*</span>\\s*<span class="value">([\\s\\S]*?)</span>`, "i"));
+    if (m) {
+      const v = textDinHtml(m[1]);
+      if (v) return v;
+    }
+  }
+  return "";
+}
+const faptCheie = (html: string, n: string) => textDinHtml(html.match(new RegExp(`${n}\\s*:\\s*<b>([^<]+)</b>`, "i"))?.[1] ?? "");
+
+/** Șablonul Soft Imobiliar „be” (barbuestate.ro): preț în „price-num”, caracteristici în „condition-item”, poze în images/propertiessite. */
+export function anuntDinPaginaBe(html: string, url: string, opt: OptiuniPagina = {}): RandFeed | Eroare {
+  const externId = url.match(/-(\d+)\.html(?:$|[?#])/)?.[1] ?? "";
+  if (!externId) return { eroare: "pagina nu are cod de anunț", externId: "" };
+  if (!/<h1\b/i.test(html)) return { eroare: "pagina nu e un anunț (șablon necunoscut sau anunț retras)", externId };
+  const status = faptCheie(html, "Status");
+  // Vândut / închiriat / rezervat: pentru noi anunțul nu mai e activ (actualizarea îl retrage ca dispărut).
+  if (status && !/disponibil/i.test(status)) return { eroare: `pagina nu e un anunț activ (${status.toLowerCase()})`, externId };
+
+  const titlu = dezlipesteTitlu(textDinHtml(html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1] ?? ""));
+  const pretText = textDinHtml(html.match(/class="price-num"[^>]*>([\s\S]*?)<\/span>/i)?.[1] ?? "");
+  const moneda = (pretText.match(/EUR|RON|LEI|€/i)?.[0] || "EUR").toUpperCase();
+  let pret = numarFeed(pretText.replace(/[^\d.,]/g, ""));
+  if (pret && /RON|LEI/.test(moneda)) {
+    if (!opt.cursEuro) return { eroare: "prețul e în lei și cursul euro nu e disponibil acum", externId };
+    pret = pret / opt.cursEuro;
+  } else if (!/EUR|€/.test(moneda)) return { eroare: `moneda „${moneda}” nu e acceptată (doar EUR sau RON)`, externId };
+
+  const cale = new URL(url).pathname;
+  const tranzactie = potrivire(cale + " " + titlu, TRANZ);
+  const caleTip = cale.split("-de-")[0].replace(/^\//, "");
+  const tip = /^spatiu-industrial|^hala|^depozit/i.test(caleTip) ? "depozit" : potrivire(caleTip.replace(/-/g, " ") || titlu, TIP);
+
+  let camere = numarFeed(conditie(html, "Camere"));
+  if (!camere && /garsonier|studio/i.test(caleTip + " " + titlu)) camere = 1;
+  const sup = numarFeed(conditie(html, "Suprafata utila", "Suprafață utilă", "Suprafata Teren", "Suprafață teren", "Suprafata").replace(/m\s*p|m2|m²/gi, ""));
+
+  // „Zonă: Central, Timisoara” → zona, oraș.
+  const parti = faptCheie(html, "Zon(?:ă|a)").split(",").map((x) => x.trim()).filter(Boolean);
+  let oras = parti.length > 1 ? parti[parti.length - 1] : parti[0] ?? "";
+  let zona = conditie(html, "Zona") || (parti.length > 1 ? parti.slice(0, -1).join(", ") : "");
+  if (zona === oras) zona = "";
+  let judet = judetPentruOras(oras, opt.judet);
+  if (!judet && oras && opt.oras) {
+    zona = zona || oras;
+    oras = opt.oras;
+    judet = judetPentruOras(oras, opt.judet);
+  }
+  judet = judet || opt.judet || "";
+
+  const baza = bazaPagina(html, url);
+  const poze: string[] = [];
+  for (const m of html.matchAll(/(?:src|href)="([^"]*images\/propertiessite\/[^"]+\.(?:jpe?g|png|webp))"/gi)) {
+    const u = absolut(m[1], baza);
+    if (/^https:\/\//i.test(u) && !poze.includes(u)) poze.push(u);
+    if (poze.length >= 30) break;
+  }
+  const descriere = textDinHtml(html.match(/class="row description"[^>]*>([\s\S]*?)<\/div>\s*<\/div>/i)?.[1] ?? "").replace(/^Descriere\s*/i, "");
+  const supTot = faptCheie(html, "Suprafa(?:ț|t)(?:ă|a) construit(?:ă|a)").replace(/m\s*p|m2|m²/gi, "").trim();
+
+  return {
+    externId,
+    rand: {
+      titlu,
+      descriere,
+      tip,
+      tranzactie,
+      pret: pret ? String(Math.round(pret)) : "",
+      suprafata: sup ? String(Math.round(sup)) : "",
+      camere: camere ? String(Math.round(camere)) : "",
+      judet,
+      oras,
+      zona,
+      poze: poze.join(" "),
+      moneda: pret && /RON|LEI/.test(moneda) ? "RON" : "EUR",
+      ...Object.fromEntries(
+        Object.entries({
+          etaj: conditie(html, "Etaj"),
+          bai: conditie(html, "B(?:ă|a)i"),
+          compartimentare: conditie(html, "Compartimentare"),
+          anConstructie: conditie(html, "An(?:ul)? construc(?:ț|t)ie"),
+          suprafataTotala: supTot,
+        }).filter(([, v]) => v),
+      ),
+    },
+  };
 }

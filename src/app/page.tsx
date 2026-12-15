@@ -1,3 +1,4 @@
+import { FIRMA } from "@/lib/firma";
 import Link from "next/link";
 import { ListaAnunturi } from "@/components/AnuntCard";
 import { cautaAnunturi, numarAnunturi } from "@/lib/anunturi";
@@ -34,8 +35,42 @@ export default async function Home() {
   const cuAnunturi = JUDETE.filter((j) => numar[j.slug]).sort((a, b) => numar[b.slug] - numar[a.slug]);
   const populare = [...cuAnunturi, ...JUDETE.filter((j) => !numar[j.slug] && MARI.includes(j.slug)).sort((a, b) => MARI.indexOf(a.slug) - MARI.indexOf(b.slug))].slice(0, 6);
 
+  // Date structurate pentru Google și pentru motoarele de căutare cu AI (ChatGPT, Perplexity, Gemini): cine suntem și cum se caută.
+  const dateStructurate = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://cheiamea.ro/#organizatie",
+        name: "CheiaMea",
+        url: "https://cheiamea.ro",
+        logo: "https://cheiamea.ro/icon.svg",
+        email: FIRMA.email,
+        description: "Platformă românească de anunțuri imobiliare: apartamente, case și terenuri de vânzare și de închiriat, în toată țara, cu publicare gratuită pentru proprietari.",
+        legalName: FIRMA.nume,
+        taxID: FIRMA.cui,
+        areaServed: { "@type": "Country", name: "România" },
+        sameAs: ["https://www.facebook.com/1412711321906055", "https://www.instagram.com/cheiamea.ro/"],
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://cheiamea.ro/#site",
+        name: "CheiaMea",
+        url: "https://cheiamea.ro",
+        inLanguage: "ro-RO",
+        publisher: { "@id": "https://cheiamea.ro/#organizatie" },
+        potentialAction: {
+          "@type": "SearchAction",
+          target: { "@type": "EntryPoint", urlTemplate: "https://cheiamea.ro/cautare?q={q}" },
+          "query-input": "required name=q",
+        },
+      },
+    ],
+  };
+
   return (
     <div className="acasa acasa2">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(dateStructurate) }} />
       <section className="a2-erou">
         <picture className="a2-erou-foto" aria-hidden="true">
           <source media="(max-width: 760px)" srcSet="/erou/acasa-telefon.webp" />

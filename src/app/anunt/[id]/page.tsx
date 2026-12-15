@@ -16,10 +16,11 @@ import { getJudet, getOras } from "@/lib/geo";
 import { Raporteaza } from "./Raporteaza";
 import { ActiuniProprietar } from "./ActiuniProprietar";
 import { ButonTelefon, Vizualizare } from "./Statistica";
+import { CreditAvbs } from "@/components/CreditAvbs";
 import { Favorit } from "@/components/Favorit";
 import { HartaLoc } from "@/components/harta/HartaLoc";
 import { Galerie } from "@/components/Galerie";
-import { localizare, randuriCaracteristici, textLocalizare } from "@/lib/anunt-format";
+import { localizare, randuriCaracteristici, textLocalizare, titluSeoAnunt } from "@/lib/anunt-format";
 import { caracteristiciAfisate } from "@/lib/caracteristici";
 import { RAZA_APROXIMATIVA_M } from "@/lib/locatie";
 import { centruPentruPagina, completeazaCoordonate } from "@/lib/geocodare";
@@ -48,8 +49,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!a) return { title: "Anunț inexistent" };
   const url = `${SITE}/anunt/${a.id}`;
   const description = a.descriere.replace(/\s+/g, " ").trim().slice(0, 160) || `${a.titlu}, ${formatPret(a)}`;
+  const o = getOras(a.judet, a.oras);
+  // 12.12.2026: titlul pentru Google ≤ 60 caractere cu „ | CheiaMea”; titlul vânzătorului rămâne în pagină (H1).
+  const title = titluSeoAnunt(a, TIPURI[a.tip as keyof typeof TIPURI] ?? a.tip, numeZona(a.zona, a.judet, a.oras), o?.nume ?? a.oras);
   return {
-    title: a.titlu,
+    title,
     description,
     alternates: { canonical: url },
     robots: a.expiraLa <= new Date() || a.moderare !== "ok" ? { index: false } : undefined,
@@ -187,6 +191,8 @@ export default async function AnuntPage({ params }: Props) {
             <ButonTelefon id={a.id} />
             <Favorit id={a.id} mare />
           </div>
+          {/* 13.12.2026: partener AVBS – pre-calificare credit, doar la anunțurile de vânzare. */}
+          {a.tranzactie === "vanzare" && <CreditAvbs />}
           {altele.length > 0 && (
             <div className="aceeasi-proprietate">
               <p>

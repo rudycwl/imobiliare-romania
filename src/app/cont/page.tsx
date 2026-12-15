@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ButonStergeDefinitiv } from "@/components/ButonStergeDefinitiv";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Vanzator } from "@/components/Vanzator";
@@ -7,7 +8,7 @@ import { cautaAnunturi } from "@/lib/anunturi";
 import { getJudet, getOras } from "@/lib/geo";
 import { formatData } from "@/lib/fondatori";
 import { db } from "@/lib/db";
-import { opresteActualizareSite, pornesteActualizareSite, prelungeste, retrage, retrimiteConfirmare } from "./actiuni";
+import { opresteActualizareSite, pornesteActualizareSite, prelungeste, retrage, retrimiteConfirmare, stergeDefinitiv, stergeToateExpirate } from "./actiuni";
 import { CadruCont } from "./CadruCont";
 import { formatPret } from "@/lib/etichete";
 import { credite } from "@/lib/abonamente";
@@ -153,6 +154,15 @@ export default async function ContPage({ searchParams }: { searchParams: Promise
               </Link>
             ))}
           </nav>
+          {fila === "expirate" && toateDinFila.length > 1 && (
+            <form className="sterge-toate">
+              <ButonStergeDefinitiv
+                actiune={stergeToateExpirate}
+                text={`Șterge toate (${toateDinFila.length})`}
+                intrebare={`Ștergi definitiv toate cele ${toateDinFila.length} anunțuri expirate sau retrase, cu pozele lor? Nu se poate anula.`}
+              />
+            </form>
+          )}
           {lista.length ? (
             <ul className="anunturile-mele">
               {lista.map((a) => {
@@ -212,6 +222,7 @@ export default async function ContPage({ searchParams }: { searchParams: Promise
                       <Link href={`/cont/anunt/${a.id}/poze`} className="buton buton-contur-inchis">Poze</Link>
                       {!expirat && <Link href={`/cont/promoveaza/${a.id}`} className="buton">Promovează</Link>}
                       {!expirat && <button type="submit" formAction={retrage} className="secundar">Retrage</button>}
+                      {expirat && <ButonStergeDefinitiv actiune={stergeDefinitiv} />}
                       {a.sursaLink &&
                         (a.sursaActiva ? (
                           <button type="submit" formAction={opresteActualizareSite} className="secundar">Oprește actualizarea</button>

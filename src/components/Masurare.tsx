@@ -53,6 +53,8 @@ export function Masurare() {
 
   useEffect(() => {
     const aplica = () => {
+      // Panoul de administrare nu intră în statistici (vizitele lui Rudy, 15.12.2026).
+      if (window.location.pathname.startsWith("/admin")) return;
       const a = citesteAlegere();
       if (acordTerti(a)) pornesteGa4();
       if (acordMarketing(a)) pornestePixel();

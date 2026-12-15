@@ -17,6 +17,11 @@ export default async function InregistrarePage({ searchParams }: { searchParams:
   return (
     <div className="ingust">
       <h1>Creează cont și publică anunțuri</h1>
+      <ul className="avantaje-inscriere">
+        <li><strong>Gratuit pentru proprietari</strong>: apartamente, case și terenuri, în toată țara.</li>
+        <li><strong>Anunțul tău pe hartă</strong>, cu preț pe m², iar cumpărătorii te sună direct.</li>
+        <li><strong>Ai anunțul pe alt site?</strong> Lipești linkul și completăm noi titlul, prețul și pozele.</li>
+      </ul>
       <FormularInregistrare tipInitial={tipInitial} tipuri={VALIDE} />
       <p className="muted">
         Ești agenție imobiliară? <Link href="/pentru-agentii">Vezi zona pentru agenții</Link>

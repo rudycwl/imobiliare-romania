@@ -228,8 +228,10 @@ button.secundar, .buton.secundar { background: transparent; color: var(--accent)
 .subsol-linkuri { display: flex; flex-wrap: wrap; gap: 8px 16px; }
 .subsol-plati { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: .85rem; }
 .subsol-plati .netopia { display: inline-flex; }
-.subsol-plati .netopia img { height: 32px; width: auto; display: block; }
-.subsol-plati .anpc img { height: 50px; width: auto; display: block; }
+.subsol-plati .netopia img { height: 44px; width: auto; display: block; box-sizing: border-box; }
+.subsol-plati .anpc img { height: 44px; width: auto; display: block; box-sizing: border-box; }
+.subsol-plati .avbs { display: inline-flex; }
+.subsol-plati .avbs img { height: 44px; width: auto; display: block; box-sizing: border-box; background: #fff; border-radius: 6px; padding: 4px 10px; }
 .subsol-plati .carduri { font-weight: 700; letter-spacing: .03em; border: 1px solid var(--border); border-radius: 6px; padding: 2px 8px; }
 .subsol p { margin: 0; }
 
@@ -314,6 +316,8 @@ button.secundar, .buton.secundar { background: transparent; color: var(--accent)
 .file-cont a { padding: 8px 14px; border-radius: 8px 8px 0 0; color: var(--fg); text-decoration: none; border: 1px solid transparent; border-bottom: 0; margin-bottom: -1px; }
 .file-cont a[aria-current="page"] { background: var(--card); border-color: var(--border); font-weight: 600; }
 .file-cont .numar { display: inline-block; min-width: 1.6em; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: var(--border); font-size: .8rem; text-align: center; }
+.sterge-toate { display: flex; justify-content: flex-end; margin: 0 0 10px; }
+.buton-sterge { color: #b42318; }
 .paginare { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 14px 0; }
 .paginare a { min-width: 2.2em; padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; text-align: center; text-decoration: none; color: var(--fg); }
 .paginare a[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
@@ -359,7 +363,7 @@ button.pericol { background: #b91c1c; color: #fff; border-color: #b91c1c; }
 .footer { background: #0b2545; color: #cbd5e1; border-top: 0; padding: 40px 0 32px; }
 .footer .muted, .footer a { color: #cbd5e1; }
 .footer a:hover { color: #fdba74; }
-.footer .subsol-plati .netopia img { background: #fff; border-radius: 6px; padding: 3px 6px; }
+.footer .subsol-plati .netopia img { background: #fff; border-radius: 6px; padding: 6px 8px; }
 h1, .titlu-mare { font-family: var(--font-inter), system-ui, sans-serif; font-weight: 800; letter-spacing: -0.03em; }
 .supratitlu { display: inline-flex; align-items: center; gap: 10px; margin: 0; font-size: .82rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--portocaliu-text); }
 .ascuns { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -888,7 +892,6 @@ a:hover .sageata { transform: translateX(4px); }
 .gb-valoare { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .grafic-zile { margin: 12px 0 4px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
 .grafic-zile svg { width: 100%; height: auto; display: block; }
-.gz-coloana { fill: var(--portocaliu); }
 .gz-medie { stroke: var(--fg); stroke-dasharray: 4 4; stroke-width: 1; opacity: .6; }
 .gz-text { font-size: 11px; fill: var(--muted); }
 .concluzie { margin: 6px 0 16px; padding: 10px 12px; border-left: 3px solid var(--portocaliu); background: var(--card); border-radius: 0 8px 8px 0; font-size: .95rem; }
@@ -899,3 +902,61 @@ a:hover .sageata { transform: translateX(4px); }
 .actiuni-anunt .favorit.mare span:first-child { font-size: 1.1rem; }
 .pagina-statistici code { overflow-wrap: anywhere; }
 .pagina-statistici table.tabel { display: block; overflow-x: auto; }
+
+/* /admin/noutati */
+.pagina-noutati .noutate { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin: 12px 0; background: var(--card); }
+.pagina-noutati .noutate-subiect { font-weight: 700; margin: 0 0 8px; }
+.pagina-noutati .noutate-text p { margin: 0 0 10px; }
+.pagina-noutati .noutate-text .buton { pointer-events: none; }
+.formular-noutate { display: grid; gap: 10px; max-width: 640px; }
+.formular-noutate label { display: grid; gap: 4px; font-weight: 600; }
+.formular-noutate input, .formular-noutate textarea { padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); color: var(--fg); font: inherit; width: 100%; box-sizing: border-box; }
+.formular-noutate button { justify-self: start; }
+
+/* Statistici: inel (doughnut) și arii pe surse (Rudy 10.12.2026) */
+.grafic-inel { display: grid; grid-template-columns: 180px minmax(0, 460px); gap: 20px; align-items: center; margin: 12px 0 8px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+.grafic-inel svg { width: 180px; height: 180px; display: block; }
+.gi-total { font-size: 20px; font-weight: 800; fill: var(--fg); }
+.gi-sub { font-size: 10px; fill: var(--muted); }
+.gi-legenda { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: .9rem; }
+.gi-legenda li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.gi-eticheta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gi-valoare { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gi-punct { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.gi-orizontal { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 8px; }
+.gi-orizontal li { display: inline-flex; gap: 6px; }
+.gz-medie-semn { width: 16px; border-top: 2px dashed var(--fg); opacity: .6; display: inline-block; }
+.gz-grila { stroke: var(--border); stroke-width: 1; }
+@media (max-width: 600px) { .grafic-inel { grid-template-columns: 1fr; justify-items: center; } .grafic-inel .gi-legenda { width: 100%; } }
+
+/* 12.12.2026: index alfabetic al localităților din județ (pe coloane, de sus în jos) */
+.index-localitati { columns: 5 180px; column-gap: 28px; margin: 12px 0 8px; }
+.index-grupa { break-inside: avoid; margin: 0 0 14px; }
+.index-grupa h3 { margin: 0 0 4px; font-size: .95rem; color: var(--accent, #e8590c); border-bottom: 1px solid var(--border, #e5e7eb); padding-bottom: 2px; }
+.index-grupa ul { list-style: none; margin: 0; padding: 0; }
+.index-grupa li { padding: 2px 0; font-size: .92rem; }
+@media (max-width: 600px) { .index-localitati { columns: 2 140px; } }
+
+/* 13.12.2026: caseta AVBS – pre-calificare credit (anunțuri de vânzare) */
+.credit-avbs { margin: 14px 0; padding: 12px 14px; border: 1px solid var(--border, #e5e7eb); border-radius: 10px; background: var(--card, #fff); }
+.credit-avbs p { margin: 0 0 8px; }
+.credit-avbs .buton { margin: 2px 0 8px; }
+.credit-avbs .muted { font-size: .78rem; margin: 0; }
+
+/* 14.12.2026: cheia de import din panou */
+.cheie-import { margin: 10px 0 16px; padding: 10px 12px; border: 1px solid var(--border, #e5e7eb); border-radius: 10px; background: var(--card, #fff); }
+.cheie-import p { margin: 0 0 8px; }
+.cheie-import code { word-break: break-all; }
+
+/* 14.12.2026: subsol – „© 2026 CheiaMea” + „Urmărește-ne pe:” cu iconițele rețelelor */
+.subsol-urmareste { display: flex; align-items: center; gap: 14px; margin-top: 16px !important; }
+.subsol-urmareste-titlu { font-weight: 800; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: #fff; }
+.subsol-urmareste a { display: inline-flex; color: #fff; }
+.subsol-urmareste a:hover { color: #f97316; }
+.subsol-urmareste svg { width: 24px; height: 24px; display: block; }
+.subsol-jos { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px 24px; }
+
+/* Avantaje deasupra formularului de înregistrare (pagina din reclame) */
+.avantaje-inscriere { list-style: none; padding: 0; margin: 0 0 20px; display: grid; gap: 8px; }
+.avantaje-inscriere li { padding: 10px 12px 10px 36px; background: #f1f5f9; border-radius: 8px; position: relative; line-height: 1.4; }
+.avantaje-inscriere li::before { content: "✓"; position: absolute; left: 12px; top: 10px; color: #F97316; font-weight: 700; }

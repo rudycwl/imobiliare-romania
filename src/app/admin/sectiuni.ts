@@ -9,6 +9,7 @@ export const SECTIUNI = [
   { href: "/admin/proiecte", titlu: "Proiecte dezvoltatori", text: "Paginile de proiect: unități, poze, perioada gratuită." },
   { href: "/admin/invitatii", titlu: "Invitații agenții", text: "Coduri pentru agențiile invitate." },
   { href: "/admin/statistici", titlu: "Statistici", text: "De unde vin vizitatorii și conturile noi." },
+  { href: "/admin/noutati", titlu: "Noutăți agenții", text: "Emailuri despre funcțiile noi, trimise agențiilor la apăsarea ta." },
   { href: "/admin/email", titlu: "Email", text: "Verifică trimiterea emailurilor." },
   { href: "/admin/retrageri", titlu: "Retrageri", text: "Cererile de retragere din contract." },
 ];

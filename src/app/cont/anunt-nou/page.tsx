@@ -9,11 +9,22 @@ import { FormularAnunt } from "./Formular";
 
 export const metadata: Metadata = { title: "Adaugă anunț" };
 
-export default async function AnuntNouPage({ searchParams }: { searchParams: Promise<{ link?: string }> }) {
-  const { link } = await searchParams;
+// Marcajele reclamelor (Google Ads, Facebook) trebuie să ajungă și pe pagina de înregistrare, altfel vizita apare „organic” (15.12.2026).
+const MARCAJE = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid", "gbraid", "wbraid", "fbclid"];
+
+export default async function AnuntNouPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const sp = await searchParams;
+  const link = typeof sp.link === "string" ? sp.link : undefined;
   const linkInitial = typeof link === "string" && /^https?:\/\//i.test(link) ? link.slice(0, 500) : undefined;
   const u = await utilizatorCurent();
-  if (!u) redirect("/cont/inregistrare");
+  if (!u) {
+    const q = new URLSearchParams();
+    for (const k of MARCAJE) {
+      const v = sp[k];
+      if (typeof v === "string" && v.length <= 300) q.set(k, v);
+    }
+    redirect("/cont/inregistrare" + (q.size ? "?" + q.toString() : ""));
+  }
   if (!u.emailConfirmat) {
     return (
       <div className="ingust">

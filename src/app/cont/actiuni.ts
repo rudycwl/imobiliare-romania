@@ -17,6 +17,7 @@ import { cifreCui, confirmareAutomata, coreleaza, cuiValid, verificaCuiAnaf } fr
 import { aplicaRecomandare } from "@/lib/atribuire";
 import { aplicaFiltru } from "@/lib/moderare";
 import { stocareConfigurata } from "@/lib/stocare";
+import { stergeAnuntDefinitiv } from "@/lib/stergere-anunt";
 import { atasazaPozeDinSite } from "@/lib/poze-agentie";
 import { esteLinkAnuntAgentie } from "@/lib/import-site-softimobiliar";
 import { completeazaCoordonate } from "@/lib/geocodare";
@@ -291,6 +292,26 @@ export async function retrage(f: FormData) {
   const { u, id } = await proprietarSiId(f);
   await retrageAnunt(id, u.id);
   dupaSchimbare(u, id);
+}
+
+/** „Șterge definitiv” din „Contul meu”: doar anunțurile retrase sau expirate (cele active se retrag întâi). */
+export async function stergeDefinitiv(f: FormData) {
+  const { u, id } = await proprietarSiId(f);
+  await stergeAnuntDefinitiv(id, u.id);
+  revalidatePath("/");
+  if (u.tip === "agentie") revalidatePath(`/agentii/${u.slug}`);
+  redirect("/cont?fila=expirate#anunturile-mele");
+}
+
+/** „Șterge toate” din fila „Expirate sau retrase”. */
+export async function stergeToateExpirate() {
+  const u = await utilizatorCurent();
+  if (!u) redirect("/cont/autentificare");
+  const lista = await db.anunt.findMany({ where: { proprietarId: u.id, expiraLa: { lte: new Date() } }, select: { id: true } });
+  for (const a of lista) await stergeAnuntDefinitiv(a.id, u.id);
+  revalidatePath("/");
+  if (u.tip === "agentie") revalidatePath(`/agentii/${u.slug}`);
+  redirect("/cont#anunturile-mele");
 }
 
 /** „Prelungește” / „Reactivează” din „Contul meu”. Eroarea ajunge în pagină prin ?eroare=. */

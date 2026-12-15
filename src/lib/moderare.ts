@@ -32,7 +32,8 @@ function contine(text: string, radacina: string) {
 
 /** Filtrul automat: întoarce motivul pentru care anunțul trebuie verificat de om, sau null. */
 export function verificaText(...campuri: string[]): string | null {
-  const t = normal(campuri.join(" \n "));
+  // 14.12.2026: „pat matrimonial” / „paturi matrimoniale” e mobilier, nu anunț matrimonial (alarmă falsă la Grand Imob Expert, #589).
+  const t = normal(campuri.join(" \n ")).replace(/\bpat(uri)?\s+matrimonial\w*/g, "pat dublu");
   if (NEPOTRIVITE.some((c) => contine(t, c))) return `Limbaj sau conținut nepotrivit ${FILTRU}`;
   if (INSELATORIE.some((c) => contine(t, c))) return `Posibilă înșelătorie ${FILTRU}`;
   if (/https?:\/\/|www\./.test(t)) return `Conține linkuri externe ${FILTRU}`;

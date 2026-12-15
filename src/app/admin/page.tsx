@@ -83,8 +83,11 @@ export default async function PanouPage() {
           );
         })}
       </div>
-      <h2>Ultimii înscriși</h2>
-      <ListaConturi limita={10} />
+      {/* Rudy 13.12.2026: două liste – agenții/dezvoltatori și persoane fizice/firme. */}
+      <h2>Ultimii înscriși: agenții și dezvoltatori</h2>
+      <ListaConturi limita={10} tipuri={["agentie", "dezvoltator"]} />
+      <h2>Ultimii înscriși: persoane fizice și firme</h2>
+      <ListaConturi limita={10} tipuri={["persoana-fizica", "firma"]} />
       <p><Link href="/admin/conturi">Toate conturile, cu email și telefon</Link></p>
       <h2>Secțiuni</h2>
       <div className="panou-sectiuni">
