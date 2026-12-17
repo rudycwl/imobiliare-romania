@@ -960,3 +960,12 @@ a:hover .sageata { transform: translateX(4px); }
 .avantaje-inscriere { list-style: none; padding: 0; margin: 0 0 20px; display: grid; gap: 8px; }
 .avantaje-inscriere li { padding: 10px 12px 10px 36px; background: #f1f5f9; border-radius: 8px; position: relative; line-height: 1.4; }
 .avantaje-inscriere li::before { content: "✓"; position: absolute; left: 12px; top: 10px; color: #F97316; font-weight: 700; }
+
+/* Contul meu → Statistici: vizualizări pe zile (17.12.2026) */
+.grafic-cont-zile { display: grid; grid-template-columns: repeat(30, 1fr); gap: 3px; align-items: end; height: 120px; margin: 12px 0 4px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
+.grafic-cont-zile .zi { height: 100%; display: flex; align-items: flex-end; }
+.grafic-cont-zile .bara { display: block; width: 100%; min-height: 2px; background: #f97316; border-radius: 3px 3px 0 0; }
+.grafic-cont-axa { display: flex; justify-content: space-between; padding: 0 10px; }
+.cifre-cont .cifra-sus, .cifre-cont .cifra-jos { display: block; }
+.cifre-cont .cifra-sus { color: #15803d; }
+.cifre-cont .cifra-jos { color: #b91c1c; }
