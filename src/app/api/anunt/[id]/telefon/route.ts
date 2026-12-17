@@ -3,6 +3,7 @@ import { utilizatorCurent } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { esteAdmin } from "@/lib/fondatori";
 import { ipClient, noteaza, permis } from "@/lib/limita";
+import { noteazaZi } from "@/lib/statistica-zi";
 
 const ROBOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|headless|lighthouse/i;
 
@@ -24,6 +25,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   noteaza(`telefon:${ip}`);
   // Proprietarul care își verifică anunțul nu se numără.
   const u = await utilizatorCurent();
-  if (u?.id !== a.proprietarId && !esteAdmin(u?.email)) await db.anunt.update({ where: { id }, data: { afisariTelefon: { increment: 1 } } });
+  if (u?.id !== a.proprietarId && !esteAdmin(u?.email)) {
+    await db.anunt.update({ where: { id }, data: { afisariTelefon: { increment: 1 } } });
+    await noteazaZi(id, "telefon");
+  }
   return NextResponse.json({ telefon: a.proprietar.telefon }, { headers: { "Cache-Control": "no-store" } });
 }

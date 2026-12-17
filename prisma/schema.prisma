@@ -163,6 +163,8 @@ model Anunt {
   /// Statistici pentru proprietar, numărate din browserul vizitatorilor (fără roboți și fără proprietar).
   vizualizari         Int              @default(0)
   afisariTelefon      Int              @default(0)
+  /// Aceleași numărători, pe zile (raportul lunar pentru agenții, Rudy 15.12.2026: „ocupa-te”).
+  statisticiZi        StatisticaZi[]
   raportari           Raportare[]
   poze                Poza[]
   favorite            Favorit[]
@@ -540,4 +542,16 @@ model Noutate {
   trimisLa    DateTime?
   destinatari Int       @default(0)
   trimise     Int       @default(0)
+}
+
+/// Vizualizări și apăsări pe „Sună” pentru un anunț, într-o zi (ora României). Din 17.12.2026.
+model StatisticaZi {
+  anuntId     Int
+  anunt       Anunt    @relation(fields: [anuntId], references: [id], onDelete: Cascade)
+  zi          DateTime @db.Date
+  vizualizari Int      @default(0)
+  telefon     Int      @default(0)
+
+  @@id([anuntId, zi])
+  @@index([zi])
 }
