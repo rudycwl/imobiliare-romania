@@ -7,7 +7,12 @@ import { curataFiltre } from "@/lib/cautari";
 import { ListaAnunturi } from "@/components/AnuntCard";
 import { cautaAnunturi, type Filtre as F } from "@/lib/anunturi";
 
-export const metadata: Metadata = { title: "Căutare anunțuri" };
+// Audit 05.12.2026: descriere proprie și canonical. Căutările cu filtre arată spre /cautare, ca Google să nu le ia drept pagini dublate.
+export const metadata: Metadata = {
+  title: "Căutare anunțuri",
+  description: "Caută apartamente, case, terenuri și spații de vânzare sau de închiriat în toată România: filtre după județ, oraș, preț, camere și suprafață, cu anunțuri de la proprietari și agenții.",
+  alternates: { canonical: "/cautare" },
+};
 
 export default async function CautarePage({ searchParams }: { searchParams: Promise<F> }) {
   const sp = await searchParams;
