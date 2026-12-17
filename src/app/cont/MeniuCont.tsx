@@ -9,6 +9,7 @@ export function MeniuCont({ agentie, dezvoltator = false, admin }: { agentie: bo
   const cale = usePathname();
   const legaturi = [
     { href: "/cont", text: "Anunțurile mele" },
+    { href: "/cont/statistici", text: "📊 Statistici" },
     { href: "/cont/favorite", text: "♥ Favorite" },
     { href: "/cont/cautari", text: "🔔 Căutări salvate" },
     { href: "/cont/plati", text: "Plăți și facturi" },
