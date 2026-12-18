@@ -46,6 +46,8 @@ model Utilizator {
   /// Adresa de facturare (stradă, număr), obligatorie pe e-Factura pentru firme.
   adresa               String?
   culoare              String            @default("#0b6bcb")
+  /// Agenții: pe fiecare anunț apar numele și telefonul agentului (dacă le știm), nu telefonul agenției. Implicit oprit.
+  agentPeAnunt         Boolean           @default(false)
   creatLa              DateTime          @default(now())
   /// Ultima modificare (pentru sincronizarea cu ERP-ul Hugetech: /api/erp?de=…).
   actualizatLa         DateTime          @default(now()) @updatedAt
@@ -181,6 +183,9 @@ model Anunt {
   sursaPoze           String?
   /// Codul anunțului în programul agenției (CRM), pentru anunțurile venite prin feed sau API; null la cele scrise pe site.
   externId            String?
+  /// Agentul care se ocupă de anunț (preluat de pe site-ul agenției sau trimis prin API); apare doar dacă agenția a pornit agentPeAnunt.
+  agentNume           String?
+  agentTelefon        String?
   /// Feed-ul din care a venit anunțul; null = publicat pe site, prin fișier sau prin API.
   feedId              Int?
   feed                FeedAgentie?     @relation(fields: [feedId], references: [id], onDelete: SetNull)

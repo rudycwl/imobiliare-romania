@@ -82,6 +82,23 @@ export function pozeCuSiglaImmoflux(html: string, idCrm: string): string[] {
   return [...alese.values()].map((p) => p.url);
 }
 
+/** Descrierea din pagină, când JSON-LD-ul ImmoFlux e stricat (anunțurile fără poze: lipsește o acoladă). */
+function descriereImmoflux(html: string): string {
+  const b = html.match(/class="property-show-description"[\s\S]*?class="text-content[^"]*"[^>]*>([\s\S]*?)<\/div>/i)?.[1];
+  return b ? textDinHtml(b).trim() : "";
+}
+
+/** Agentul din caseta de contact a anunțului ImmoFlux („agent-show-short-side-…”). Fără casetă: gol (telefonul din antet e al agenției). */
+export function agentImmoflux(html: string): { agent: string; telefonAgent: string } {
+  const i = html.search(/class="agent-show-short-side-title"/i);
+  if (i < 0) return { agent: "", telefonAgent: "" };
+  const caseta = html.slice(i, i + 4000);
+  return {
+    agent: textDinHtml(caseta.match(/^class="[^"]*"[^>]*>([\s\S]*?)<\/div>/i)?.[1] ?? "").trim(),
+    telefonAgent: caseta.match(/<a\b[^>]*href="tel:([^"]+)"[^>]*class="agent-show-short-side-phone"/i)?.[1] ?? "",
+  };
+}
+
 /** O pagină de anunț REBS sau ImmoFlux → rând de import (aceleași câmpuri ca la Soft Imobiliar). */
 export function anuntDinPaginaCrm(html: string, url: string, opt: { cursEuro?: number | null; judet?: string; oras?: string } = {}): RandFeed | Eroare {
   const cale = new URL(url).pathname;
@@ -110,8 +127,10 @@ export function anuntDinPaginaCrm(html: string, url: string, opt: { cursEuro?: n
     pret = pret / opt.cursEuro;
   } else if (!/EUR/.test(moneda)) return { eroare: `moneda „${moneda}” nu e acceptată (doar EUR sau RON)`, externId };
 
+  // Linkul spune sigur ce e: titlul „Casă ideală pentru locuit sau închiriat” făcea din vânzare o închiriere (vanzarialba.ro, 18.12.2026).
+  const dinCaleTranz = cale.match(/-de-(vanzare|inchiriat)(?=-|\/|$)/i)?.[1];
   const functie = s(oferta?.businessFunction);
-  const tranzactie = /LeaseOut/i.test(functie) ? "inchiriere" : /Sell/i.test(functie) ? "vanzare" : potrivire(cale + " " + titlu, TRANZ);
+  const tranzactie = /LeaseOut/i.test(functie) ? "inchiriere" : /Sell/i.test(functie) ? "vanzare" : potrivire(dinCaleTranz ?? cale + " " + titlu, TRANZ);
   // Tipul: întâi din link („/casa-vila-…”, „/spatiu-comercial-…”), apoi din titlu.
   const caleTip = cale.split("-de-")[0];
   const dinCale = potrivire(caleTip, TIP);
@@ -190,7 +209,7 @@ export function anuntDinPaginaCrm(html: string, url: string, opt: { cursEuro?: n
     if (og && /^https:\/\//i.test(og)) poze = [decodeaza(og)];
   }
 
-  const descriere = s(bun.description) || s(listare?.description);
+  const descriere = s(bun.description) || s(listare?.description) || descriereImmoflux(html);
   return {
     externId,
     rand: {
@@ -206,6 +225,7 @@ export function anuntDinPaginaCrm(html: string, url: string, opt: { cursEuro?: n
       zona,
       poze: poze.slice(0, 30).join(" "),
       moneda: "EUR",
+      ...agentImmoflux(html),
       ...Object.fromEntries(
         Object.entries({
           etaj: caracteristica(text, "Etaj").replace(/^Etaj\s+/i, ""),

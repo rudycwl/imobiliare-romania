@@ -6,6 +6,8 @@ export const CAMPURI_API = [
   // Caracteristici opționale (aceleași valori ca în feed: „Parter”, „P+4”, „centrala proprie”, true/false …).
   "etaj", "etajeTotal", "anConstructie", "clasaEnergetica", "bai", "balcon", "balconMp", "incalzire", "mobilare",
   "aerConditionat", "suprafataTotala", "compartimentare", "stare",
+  // Agentul anunțului (apare pe site doar dacă agenția a pornit opțiunea din Setări cont).
+  "agent", "telefonAgent",
 ] as const;
 
 /** Un anunț din JSON → rând de import. Câmpurile necunoscute se ignoră; „poze” poate fi listă sau text. */

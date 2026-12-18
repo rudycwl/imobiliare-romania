@@ -186,7 +186,7 @@ export default async function AnuntPage({ params }: Props) {
               )}
             </tbody>
           </table>
-          <Vanzator u={u} />
+          <Vanzator u={u} agent={a.agent} codOferta={u.tip === "agentie" ? a.externId : null} />
           <div className="actiuni-anunt">
             <ButonTelefon id={a.id} />
             <Favorit id={a.id} mare />

@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { Localitate } from "@/components/Localitate";
-import { salveazaDate, schimbaParola, stergeCont, type StareSetari } from "./actiuni";
+import { salveazaAgentPeAnunt, salveazaDate, schimbaParola, stergeCont, type StareSetari } from "./actiuni";
 
 function Mesaj({ s }: { s: StareSetari }) {
   if (s?.eroare) return <p className="eroare" role="alert">{s.eroare}</p>;
@@ -34,6 +34,25 @@ export function FormularDate({ d }: { d: DateCont }) {
       <Localitate judetInitial={d.judet} orasInitial={d.oras} />
       <Mesaj s={s} />
       <button type="submit" disabled={inLucru}>{inLucru ? "Se salvează…" : "Salvează datele"}</button>
+    </form>
+  );
+}
+
+/** Agenții: pe anunțuri apar numele și telefonul agentului, preluate odată cu anunțul. */
+export function FormularAgent({ pornit }: { pornit: boolean }) {
+  const [s, actiune, inLucru] = useActionState(salveazaAgentPeAnunt, undefined);
+  return (
+    <form className="formular" action={actiune}>
+      <label className="bifa">
+        <input name="agentPeAnunt" type="checkbox" defaultChecked={pornit} />
+        <span>Arată pe fiecare anunț numele și telefonul agentului care se ocupă de el</span>
+      </label>
+      <p className="muted small">
+        Le preluăm de pe site-ul agenției, odată cu anunțul. Dacă un anunț nu are agent, apare telefonul agenției. Pornește opțiunea
+        doar dacă agenții știu că numele și telefonul lor apar pe CheiaMea.
+      </p>
+      <Mesaj s={s} />
+      <button type="submit" disabled={inLucru}>{inLucru ? "Se salvează…" : "Salvează"}</button>
     </form>
   );
 }

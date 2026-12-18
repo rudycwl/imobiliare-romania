@@ -44,6 +44,16 @@ export async function salveazaDate(_: StareSetari, f: FormData): Promise<StareSe
   return { ok: "Datele au fost salvate." };
 }
 
+/** Agenții: numele și telefonul agentului pe fiecare anunț, în locul telefonului agenției. */
+export async function salveazaAgentPeAnunt(_: StareSetari, f: FormData): Promise<StareSetari> {
+  const u = await autentificat();
+  if (u.tip !== "agentie") return { eroare: "Opțiunea e doar pentru agenții." };
+  const agentPeAnunt = f.get("agentPeAnunt") === "on";
+  await db.utilizator.update({ where: { id: u.id }, data: { agentPeAnunt } });
+  revalidatePath("/", "layout");
+  return { ok: agentPeAnunt ? "Pornit. Agenții apar pe anunțuri la următoarea actualizare de pe site-ul agenției." : "Oprit. Pe anunțuri apare telefonul agenției." };
+}
+
 export async function schimbaParola(_: StareSetari, f: FormData): Promise<StareSetari> {
   const u = await autentificat();
   const noua = String(f.get("noua") ?? "");

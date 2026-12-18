@@ -1,4 +1,5 @@
 import "server-only";
+import { agentDinRand } from "./agent";
 import { db } from "./db";
 import { notaPret } from "./anunturi";
 import { cheieProprietate } from "./duplicate";
@@ -39,7 +40,7 @@ export async function actualizeazaDinSite(max = MAX_PE_RULARE): Promise<RaportSi
     select: {
       id: true, proprietarId: true, sursaLink: true, sursaDisparut: true, sursaPoze: true, pret: true, titlu: true, descriere: true,
       ...SELECT_CARACTERISTICI,
-      proprietar: { select: { judet: true, oras: true } },
+      proprietar: { select: { judet: true, oras: true, agentPeAnunt: true } },
     },
   });
   if (!lista.length) return rap;
@@ -98,6 +99,7 @@ export async function actualizeazaDinSite(max = MAX_PE_RULARE): Promise<RaportSi
           ...date,
           // Caracteristicile: ce are pagina agenției înlocuiește; ce lipsește nu șterge ce s-a completat de mână.
           ...actualizareCaracteristici(a, r.caracteristici, r.extrase),
+          ...(a.proprietar.agentPeAnunt ? agentDinRand(v.rand) : {}),
           cheieProprietate: cheieProprietate({ ...vechi, camere: date.camere, zona: date.zona }),
           // Cât timp anunțul e pe site-ul agenției, rămâne public (ca la feed).
           expiraLa: new Date(Date.now() + ZILE_VALABILITATE * 864e5),

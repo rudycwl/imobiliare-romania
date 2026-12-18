@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { utilizatorCurent } from "@/lib/auth";
 import { CadruCont } from "../CadruCont";
-import { FormularDate, FormularParola, FormularStergere } from "./Formulare";
+import { FormularAgent, FormularDate, FormularParola, FormularStergere } from "./Formulare";
 
 export const metadata: Metadata = { title: "Setări cont", robots: { index: false } };
 
@@ -20,6 +20,13 @@ export default async function SetariPage() {
         Email: <strong>{u.email}</strong>. Dacă vrei să schimbi emailul, scrie-ne de pe <Link href="/contact">pagina de contact</Link>.
       </p>
       <FormularDate d={{ tip: u.tip, nume: u.nume, contact: u.contact, telefon: u.telefon, judet: u.judet, oras: u.oras }} />
+
+      {u.tip === "agentie" && (
+        <>
+          <h2>Agentul pe anunțuri</h2>
+          <FormularAgent pornit={u.agentPeAnunt} />
+        </>
+      )}
 
       <h2>Parola</h2>
       <FormularParola />
