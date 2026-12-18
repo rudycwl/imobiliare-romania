@@ -2,6 +2,7 @@ import "server-only";
 import { Prisma } from "@prisma/client";
 import { db } from "./db";
 import { anunturiActive, creeazaAnunt, limitaAnunturi, notaPret, type AnuntNou } from "./anunturi";
+import { agentDinRand } from "./agent";
 import { randDinJson } from "./api-format";
 import { actualizareCaracteristici, SELECT_CARACTERISTICI } from "./caracteristici";
 import { cheieProprietate } from "./duplicate";
@@ -182,7 +183,7 @@ export async function publicaPrinApi(utilizatorId: string, lista: unknown[]): Pr
         const a = await creeazaAnunt(
           utilizatorId,
           // Anunț nou: caracteristicile din descriere, peste ele cele trimise în câmpurile dedicate (au întâietate).
-          { ...citit.date, ...citit.extrase, ...citit.caracteristici, externId: cod } as AnuntNou,
+          { ...citit.date, ...citit.extrase, ...citit.caracteristici, ...agentDinRand(randDinJson(item)), externId: cod } as AnuntNou,
           { lat: null, lng: null, punctProprietar: false },
         );
         id = a.id;
@@ -211,6 +212,8 @@ export async function publicaPrinApi(utilizatorId: string, lista: unknown[]): Pr
         ...citit.date,
         // Ca la feed: ce trimite agenția înlocuiește; ce e ghicit din descriere completează doar câmpurile goale.
         ...actualizareCaracteristici(ex, citit.caracteristici, citit.extrase),
+        // Netrimis = neschimbat.
+        ...(randDinJson(item).agent === undefined ? {} : agentDinRand(randDinJson(item))),
         externId: cod,
         cheieProprietate: cheieProprietate(citit.date),
         // Cât timp agenția îl retrimite, anunțul rămâne public încă 60 de zile (ca la feed).

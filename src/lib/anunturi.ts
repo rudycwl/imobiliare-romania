@@ -46,7 +46,8 @@ type AnuntDb = Prisma.AnuntGetPayload<{ include: typeof cuProprietar }>;
 
 function laAnunt(a: AnuntDb, acum = new Date()) {
   // Strada și numărul ies din server doar cu bifa „Arată pe site locația exactă”; punctul e cel public (src/lib/locatie.ts).
-  const { strada, numar, ...rest } = a;
+  // Telefonul agentului nu pleacă în pagină: îl dă doar /api/anunt/[id]/telefon, la clic.
+  const { strada, numar, agentNume, agentTelefon: _t, ...rest } = a;
   const p = punctPublic(a);
   const loc = {
     lat: p?.lat ?? null,
@@ -58,13 +59,16 @@ function laAnunt(a: AnuntDb, acum = new Date()) {
   return {
     ...rest,
     ...loc,
+    agent: a.proprietar.agentPeAnunt ? agentNume : null,
+    /** ID-ul din programul agenției; la celelalte agenții codul poate fi doar numărul din link, deci nu-l afișăm. */
+    codOferta: a.proprietar.agentPeAnunt ? a.externId : null,
     evidentiat: !!a.evidentiatPanaLa && a.evidentiatPanaLa > acum,
     /** Afișat în zona „Promovate” (Top în oraș sau prima pagină a județului). */
     promovat: false as boolean,
     tip: a.tip as TipProprietate,
     tranzactie: a.tranzactie as Tranzactie,
     proprietar: laUtilizator(a.proprietar),
-  } satisfies Anunt & { proprietar: unknown; evidentiat: boolean; promovat: boolean };
+  } satisfies Anunt & { proprietar: unknown; evidentiat: boolean; promovat: boolean; agent: string | null; codOferta: string | null };
 }
 
 export type AnuntCuProprietar = ReturnType<typeof laAnunt>;

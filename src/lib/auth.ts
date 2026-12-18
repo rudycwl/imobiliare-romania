@@ -41,5 +41,6 @@ export async function utilizatorCurent() {
     email: s.utilizator.email,
     emailConfirmat: !!s.utilizator.emailConfirmatLa,
     gratuitPanaLa: s.utilizator.gratuitPanaLa,
+    agentPeAnunt: s.utilizator.agentPeAnunt,
   };
 }
