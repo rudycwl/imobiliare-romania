@@ -45,7 +45,7 @@ export function FormularAgent({ pornit }: { pornit: boolean }) {
     <form className="formular" action={actiune}>
       <label className="bifa">
         <input name="agentPeAnunt" type="checkbox" defaultChecked={pornit} />
-        <span>Arată pe fiecare anunț numele și telefonul agentului care se ocupă de el</span>
+        <span>Arată pe fiecare anunț numele și telefonul agentului, plus ID-ul ofertei</span>
       </label>
       <p className="muted small">
         Le preluăm de pe site-ul agenției, odată cu anunțul. Dacă un anunț nu are agent, apare telefonul agenției. Pornește opțiunea
