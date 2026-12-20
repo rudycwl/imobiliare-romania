@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Utilizator } from "@/modules/types";
 import { TIPURI_UTILIZATOR } from "@/lib/etichete";
 
-export function Vanzator({ u }: { u: Utilizator }) {
+export function Vanzator({ u, agent, codOferta }: { u: Utilizator; agent?: string | null; codOferta?: string | null }) {
   return (
     <div className="vanzator">
       <div className="avatar" style={{ background: u.culoare }}>{u.nume[0]}</div>
@@ -12,6 +12,8 @@ export function Vanzator({ u }: { u: Utilizator }) {
         <div>
           {u.tip === "agentie" ? <Link href={`/agentii/${u.slug}`}><strong>{u.nume}</strong></Link> : <strong>{u.nume}</strong>}
         </div>
+        {agent && <div className="small">Agent: <strong>{agent}</strong></div>}
+        {codOferta && <div className="muted small">ID ofertă: {codOferta}</div>}
         {u.cui && <div className="muted small">CUI {u.cui}</div>}
       </div>
     </div>

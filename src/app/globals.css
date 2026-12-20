@@ -969,3 +969,7 @@ a:hover .sageata { transform: translateX(4px); }
 .cifre-cont .cifra-sus, .cifre-cont .cifra-jos { display: block; }
 .cifre-cont .cifra-sus { color: #15803d; }
 .cifre-cont .cifra-jos { color: #b91c1c; }
+
+/* Bifă cu text pe mai multe rânduri în formulare (Setări cont → Agentul pe anunțuri). */
+.formular .bifa { display: flex; flex-direction: row; gap: 10px; align-items: flex-start; }
+.formular .bifa input { width: auto; margin-top: 4px; flex: none; }

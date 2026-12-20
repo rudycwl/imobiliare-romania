@@ -19,7 +19,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     return NextResponse.json({ eroare: "Ai văzut prea multe telefoane într-o oră. Încearcă mai târziu." }, { status: 429 });
   const a = await db.anunt.findFirst({
     where: { id, moderare: "ok" },
-    select: { proprietarId: true, proprietar: { select: { telefon: true } } },
+    select: { proprietarId: true, agentTelefon: true, proprietar: { select: { telefon: true, agentPeAnunt: true } } },
   });
   if (!a) return NextResponse.json({ eroare: "Nu există." }, { status: 404 });
   noteaza(`telefon:${ip}`);
@@ -29,5 +29,5 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     await db.anunt.update({ where: { id }, data: { afisariTelefon: { increment: 1 } } });
     await noteazaZi(id, "telefon");
   }
-  return NextResponse.json({ telefon: a.proprietar.telefon }, { headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json({ telefon: (a.proprietar.agentPeAnunt && a.agentTelefon) || a.proprietar.telefon }, { headers: { "Cache-Control": "no-store" } });
 }

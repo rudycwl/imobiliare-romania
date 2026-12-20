@@ -1,4 +1,5 @@
 import "server-only";
+import { agentDinRand } from "./agent";
 import { db } from "./db";
 import { anunturiActive, creeazaAnunt, limitaAnunturi, type AnuntNou } from "./anunturi";
 import { cursEuro } from "./curs";
@@ -38,7 +39,7 @@ export async function preiaAnunturiNoiDinSite(): Promise<RaportNoi> {
   const rap: RaportNoi = { agentii: 0, gasite: 0, publicate: 0, sarite: 0, erori: [] };
   const agentii = await db.utilizator.findMany({
     where: { tip: "agentie", stersLa: null, agentieConfirmataLa: { not: null }, siteSincronizat: { not: null } },
-    select: { id: true, siteSincronizat: true, judet: true, oras: true },
+    select: { id: true, siteSincronizat: true, agentPeAnunt: true, judet: true, oras: true },
   });
   let curs: number | null | undefined;
   for (const ag of agentii) {
@@ -78,7 +79,7 @@ export async function preiaAnunturiNoiDinSite(): Promise<RaportNoi> {
           rap.sarite++;
           continue;
         }
-        const a = await creeazaAnunt(ag.id, { ...citit.date, ...citit.extrase, ...citit.caracteristici, externId } as AnuntNou, { lat: null, lng: null, punctProprietar: false });
+        const a = await creeazaAnunt(ag.id, { ...citit.date, ...citit.extrase, ...citit.caracteristici, ...(ag.agentPeAnunt ? agentDinRand(r.rand) : {}), externId } as AnuntNou, { lat: null, lng: null, punctProprietar: false });
         const poze = pozeDinSite(r.rand.poze.split(/\s+/), sursa, 100);
         await db.anunt.update({ where: { id: a.id }, data: { sursaLink: sursa.slice(0, 1000), sursaActiva: true, sursaVerificatLa: new Date(), sursaStare: "ok", sursaPoze: poze.join(" ") } });
         await atasazaPozeDinSite(a.id, sursa, poze).catch((e) => console.error("poze agenție", e));
