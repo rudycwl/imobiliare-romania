@@ -3,10 +3,9 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { utilizatorCurent } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { abonamentActiv } from "@/lib/abonamente";
 import { formatData } from "@/lib/fondatori";
 import { CadruCont } from "../CadruCont";
-import { ABONAMENTE, LUNI_PLATITE_PE_AN, lei, pretAnual, pretLunar } from "@/lib/tarife";
+import { ABONAMENTE, LUNI_PLATITE_PE_AN, getAbonament, lei, pretAnual, pretLunar } from "@/lib/tarife";
 
 export const metadata: Metadata = { title: "Abonament și prețuri", robots: { index: false } };
 
@@ -18,13 +17,17 @@ export default async function AbonamentPage() {
   if (!s.agentieConfirmata) redirect("/cont");
   const u = await db.utilizator.findUniqueOrThrow({ where: { id: s.id } });
   const acum = new Date();
-  const activ = abonamentActiv(u);
+  const platit = u.abonamentPanaLa && u.abonamentPanaLa > acum ? getAbonament(u.abonament) : null;
   const gratuit = u.gratuitPanaLa && u.gratuitPanaLa > acum;
   return (
     <CadruCont u={s}>
       <h1>Abonament și prețuri</h1>
-      {u.abonamentPanaLa && u.abonamentPanaLa > acum ? (
-        <p className="succes">Ai abonamentul <strong>{activ?.nume}</strong> până la {formatData(u.abonamentPanaLa)}. Dacă plătești din nou același abonament, perioada se adaugă.</p>
+      {platit && gratuit ? (
+        <p className="succes">
+          Ai acces gratuit, cu toate funcțiile, până la {formatData(u.gratuitPanaLa!)}. După aceea începe abonamentul <strong>{platit.nume}</strong>, plătit până la {formatData(u.abonamentPanaLa!)}.
+        </p>
+      ) : platit && u.abonamentPanaLa ? (
+        <p className="succes">Ai abonamentul <strong>{platit.nume}</strong> până la {formatData(u.abonamentPanaLa)}. Dacă plătești din nou același abonament, perioada se adaugă.</p>
       ) : gratuit ? (
         <p className="succes">
           Ai acces gratuit, cu toate funcțiile, până la {formatData(u.gratuitPanaLa!)}. Abonamentul plătit acum începe după această dată.

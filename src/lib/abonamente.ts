@@ -10,8 +10,9 @@ const NIVEL_GRATUIT = "nelimitat";
 /** Abonamentul activ al unei agenții, sau null. */
 export function abonamentActiv(u: ContAgentie, acum = new Date()): Abonament | null {
   if (u.tip !== "agentie") return null;
-  if (u.abonamentPanaLa && u.abonamentPanaLa > acum) return getAbonament(u.abonament);
+  // Întâi perioada gratuită: abonamentul plătit în timpul ei începe abia după (altfel „Pro” ar limita imediat agenția la 100 de anunțuri).
   if (u.gratuitPanaLa && u.gratuitPanaLa > acum) return getAbonament(NIVEL_GRATUIT);
+  if (u.abonamentPanaLa && u.abonamentPanaLa > acum) return getAbonament(u.abonament);
   return null;
 }
 
@@ -40,9 +41,14 @@ export async function activeazaAbonament(utilizatorId: string, cod: string, anua
       abonament: cod,
       plataAnuala: anual,
       abonamentPanaLa: new Date(start.getTime() + (anual ? 365 : 30) * ZI),
-      creditReactualizari: a.credite.reactualizari,
-      creditTop: a.credite.top7,
-      crediteReincarcareLa: new Date(acum.getTime() + 30 * ZI),
+      // În perioada gratuită rămân creditele ei; cele ale abonamentului vin când începe el.
+      ...(gratuit
+        ? {}
+        : {
+            creditReactualizari: a.credite.reactualizari,
+            creditTop: a.credite.top7,
+            crediteReincarcareLa: new Date(acum.getTime() + 30 * ZI),
+          }),
     },
   });
 }

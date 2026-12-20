@@ -30,6 +30,16 @@ function contine(text: string, radacina: string) {
   return new RegExp(EXACTE.has(radacina) ? `\\b${r}\\b` : `\\b${r}`).test(text);
 }
 
+/**
+ * Scoate din text adresa site-ului agenției (cu sau fără https/www, cu tot cu cale). Agențiile își pun site-ul în toate
+ * descrierile („www.vanzarialba.ro”, 20.12.2026: 105 din 105 anunțuri oprite la proba de import). Orice alt link rămâne oprit.
+ */
+export function faraSiteulPropriu(text: string, site: string | null | undefined): string {
+  const gazda = (site ?? "").trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").split(/[/?#:]/)[0];
+  if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(gazda)) return text;
+  return text.replace(new RegExp(`(?<![\\w.-])(?:https?://)?(?:www\\.)?${gazda.replace(/\./g, "\\.")}(?![\\w-]|\\.\\w|[:@])(?:/[^\\s]*)?`, "gi"), " ");
+}
+
 /** Filtrul automat: întoarce motivul pentru care anunțul trebuie verificat de om, sau null. */
 export function verificaText(...campuri: string[]): string | null {
   // 14.12.2026: „pat matrimonial” / „paturi matrimoniale” e mobilier, nu anunț matrimonial (alarmă falsă la Grand Imob Expert, #589).
@@ -45,7 +55,10 @@ export function verificaText(...campuri: string[]): string | null {
  * doar dacă acolo îl pusese filtrul; raportările și respingerile rămân la decizia administratorului.
  */
 export async function aplicaFiltru(id: number, titlu: string, descriere: string) {
-  const motiv = verificaText(titlu, descriere);
+  // Doar agențiile confirmate (CUI verificat) își pot pune propriul site în descriere.
+  const p = (await db.anunt.findUnique({ where: { id }, select: { proprietar: { select: { tip: true, site: true, agentieConfirmataLa: true } } } }))?.proprietar;
+  const site = p?.tip === "agentie" && p.agentieConfirmataLa ? p.site : null;
+  const motiv = verificaText(titlu, faraSiteulPropriu(descriere, site));
   if (motiv)
     await db.anunt.updateMany({ where: { id, moderare: { not: "respins" } }, data: { moderare: "verificare", motivModerare: motiv } });
   else
