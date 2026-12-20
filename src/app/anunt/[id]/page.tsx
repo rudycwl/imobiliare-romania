@@ -188,7 +188,7 @@ export default async function AnuntPage({ params }: Props) {
               )}
             </tbody>
           </table>
-          <Vanzator u={u} agent={a.agent} codOferta={a.codOferta} />
+          <Vanzator u={u} agent={a.agent} codOferta={a.codOferta} idIntern={a.id} />
           <div className="actiuni-anunt">
             <ButonTelefon id={a.id} />
             <Favorit id={a.id} mare />
