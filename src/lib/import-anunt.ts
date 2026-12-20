@@ -116,6 +116,7 @@ const TIPURI_TEXT: [RegExp, string][] = [
   [/birou/, "birouri"],
   [/depozit|\bhala\b|\bhale\b/, "depozit"],
   [/spatiu|comercial/, "spatiu-comercial"],
+  [/\b(?:hotel|motel|hostel|pensiun)/, "hotel-pensiune"],
 ];
 
 /** Tipul proprietății: cuvântul cheie care apare primul în text („Casă cu teren” → casă; „Teren cu casă veche” → teren). */

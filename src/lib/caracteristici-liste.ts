@@ -72,6 +72,11 @@ export const CAMPURI_TIP: Record<TipProprietate, Partial<Record<CampCar, boolean
     aerConditionat: T, clasaEnergetica: O, dotari: O,
   },
   depozit: { suprafata: T, suprafataTotala: O, anConstructie: O, stare: O, incalzire: O, dotari: O },
+  // Hotelurile și pensiunile (cerute de Intermedia, 20.12.2026): camerele sunt cele de cazare.
+  "hotel-pensiune": {
+    suprafata: T, suprafataTotala: O, camere: T, etajeTotal: O, anConstructie: O, stare: O, bai: O, incalzire: O, mobilare: O,
+    aerConditionat: O, clasaEnergetica: O, dotari: O,
+  },
 };
 
 /** Câmpurile tipului, în ordinea afișării, cu obligativitatea. */
@@ -203,6 +208,7 @@ export const DOTARI_TIP: Record<TipProprietate, Dotare[]> = {
   "spatiu-comercial": ["vitrina", "grup-sanitar", "chicineta", "parcare", "alarma", "video", "internet", "acces-24"],
   birouri: ["amenajat", "grup-sanitar", "chicineta", "frigider", "parcare", "lift", "internet", "alarma", "acces-24"],
   depozit: ["rampa", "grup-sanitar", "parcare", "alarma", "video", "acces-24"],
+  "hotel-pensiune": ["curte", "parcare", "garaj", "lift", "termopan", "alarma", "video", "internet"],
 };
 
 export const dotariTip = (tip: string): Dotare[] => DOTARI_TIP[tip as TipProprietate] ?? DOTARI_TIP.apartament;
