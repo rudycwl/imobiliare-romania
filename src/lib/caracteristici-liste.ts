@@ -61,6 +61,10 @@ export const CAMPURI_TIP: Record<TipProprietate, Partial<Record<CampCar, boolean
     suprafata: T, suprafataTotala: T, camere: T, compartimentare: T, etajeTotal: T, anConstructie: T, stare: O,
     bai: T, balcon: T, incalzire: T, mobilare: T, aerConditionat: T, clasaEnergetica: O, dotari: O,
   },
+  "casa-vacanta": {
+    suprafata: T, suprafataTotala: T, camere: T, compartimentare: T, etajeTotal: T, anConstructie: T, stare: O,
+    bai: T, balcon: T, incalzire: T, mobilare: T, aerConditionat: T, clasaEnergetica: O, dotari: O,
+  },
   // Dotările terenului sunt utilitățile.
   teren: { suprafata: T, dotari: O },
   "spatiu-comercial": {
@@ -71,6 +75,12 @@ export const CAMPURI_TIP: Record<TipProprietate, Partial<Record<CampCar, boolean
     suprafata: T, suprafataTotala: O, etaj: T, etajeTotal: O, anConstructie: O, stare: O, incalzire: T, mobilare: O,
     aerConditionat: T, clasaEnergetica: O, dotari: O,
   },
+  // Clădirea întreagă: fără etaj, cu regimul de înălțime.
+  "cladire-birouri": {
+    suprafata: T, suprafataTotala: O, etajeTotal: T, anConstructie: O, stare: O, bai: O, incalzire: T, mobilare: O,
+    aerConditionat: T, clasaEnergetica: O, dotari: O,
+  },
+  hala: { suprafata: T, suprafataTotala: O, anConstructie: O, stare: O, incalzire: O, dotari: O },
   depozit: { suprafata: T, suprafataTotala: O, anConstructie: O, stare: O, incalzire: O, dotari: O },
   // Hotelurile și pensiunile (cerute de Intermedia, 20.12.2026): camerele sunt cele de cazare.
   "hotel-pensiune": {
@@ -78,6 +88,9 @@ export const CAMPURI_TIP: Record<TipProprietate, Partial<Record<CampCar, boolean
     aerConditionat: O, clasaEnergetica: O, dotari: O,
   },
 };
+
+/** Casă sau casă de vacanță: numărul de niveluri în loc de etaj și regim de înălțime. */
+export const esteCasa = (tip: string) => tip === "casa" || tip === "casa-vacanta";
 
 /** Câmpurile tipului, în ordinea afișării, cu obligativitatea. */
 export function campuriTip(tip: string): { camp: CampCar; obligatoriu: boolean }[] {
@@ -92,7 +105,7 @@ export const obligatoriu = (tip: string, camp: CampCar) => !!CAMPURI_TIP[tip as 
  * Locația: la apartament, casă și teren strada sau zona (fără stradă, anunțul apare pe hartă după zonă / localitate).
  */
 export function cerintaLocatie(tip: string): "strada-sau-zona" | null {
-  if (tip === "apartament" || tip === "casa" || tip === "teren") return "strada-sau-zona";
+  if (tip === "apartament" || esteCasa(tip) || tip === "teren") return "strada-sau-zona";
   return null;
 }
 
@@ -110,7 +123,7 @@ export function etichetaCamp(camp: CampCar, tip: string): string {
     case "etaj":
       return "Etaj";
     case "etajeTotal":
-      return tip === "casa" ? "Nr. niveluri" : "Regim de înălțime";
+      return esteCasa(tip) ? "Nr. niveluri" : "Regim de înălțime";
     case "anConstructie":
       return "An construcție";
     case "stare":
@@ -204,9 +217,12 @@ export type Dotare = keyof typeof DOTARI;
 export const DOTARI_TIP: Record<TipProprietate, Dotare[]> = {
   apartament: ["lift", "parcare", "boxa", "termopan", "usa-metalica", "interfon", "acces-securizat", "video", "alarma", "internet"],
   casa: ["curte", "garaj", "parcare", "termopan", "usa-metalica", "alarma", "video", "internet"],
+  "casa-vacanta": ["curte", "garaj", "parcare", "termopan", "usa-metalica", "alarma", "video", "internet"],
   teren: ["curent", "apa", "gaz-retea", "canalizare"],
   "spatiu-comercial": ["vitrina", "grup-sanitar", "chicineta", "parcare", "alarma", "video", "internet", "acces-24"],
   birouri: ["amenajat", "grup-sanitar", "chicineta", "frigider", "parcare", "lift", "internet", "alarma", "acces-24"],
+  "cladire-birouri": ["amenajat", "grup-sanitar", "chicineta", "frigider", "parcare", "lift", "internet", "alarma", "acces-24"],
+  hala: ["rampa", "grup-sanitar", "parcare", "alarma", "video", "acces-24"],
   depozit: ["rampa", "grup-sanitar", "parcare", "alarma", "video", "acces-24"],
   "hotel-pensiune": ["curte", "parcare", "garaj", "lift", "termopan", "alarma", "video", "internet"],
 };

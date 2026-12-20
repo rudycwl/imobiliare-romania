@@ -1,3 +1,4 @@
+import type { TipProprietate } from "@/modules/types";
 import "server-only";
 import { lookup } from "dns/promises";
 import { ipPrivat } from "./ip";
@@ -60,6 +61,18 @@ export function citesteCsv(text: string): string[][] {
   return randuri;
 }
 
+/**
+ * Agențiile pun des halele la „spațiu industrial / comercial” și cabanele la „case”: titlul spune tipul exact.
+ * Aceeași regulă a mutat anunțurile existente (migrarea 20261220200000_tipuri_noi).
+ */
+export function tipDinTitlu(tip: TipProprietate, titlu: string): TipProprietate {
+  const t = slugify(titlu);
+  if ((tip === "depozit" || tip === "spatiu-comercial") && /^hal[ae](-|$)/.test(t)) return "hala";
+  if (tip === "casa" && /^(cabana|casa-de-vacanta)(-|$)/.test(t)) return "casa-vacanta";
+  if ((tip === "spatiu-comercial" || tip === "birouri") && /^cladire-(de-)?birouri(-|$)/.test(t)) return "cladire-birouri";
+  return tip;
+}
+
 /** Acceptă atât codul („apartament”), cât și eticheta („Casă / vilă”, „casa”). */
 function gasesteCheie<T extends string>(lista: Record<T, string>, v: string): T | null {
   const s = slugify(v);
@@ -93,12 +106,13 @@ const numar = (v: string) => Number(v.replace(/[\s.€]/g, "").replace(",", ".")
 export function citesteRand(
   r: Record<string, string>,
 ): { eroare: string } | { date: AnuntNou; poze: string[]; caracteristici: Partial<CampuriCaracteristici>; extrase: Partial<CampuriCaracteristici> } {
-  const tip = gasesteCheie(TIPURI, /^\s*pensiune\s*$/i.test(r.tip ?? "") ? "hotel-pensiune" : r.tip ?? "");
+  const tipGasit = gasesteCheie(TIPURI, /^\s*pensiune\s*$/i.test(r.tip ?? "") ? "hotel-pensiune" : r.tip ?? "");
   const tranzactie = gasesteCheie(TRANZACTII, r.tranzactie ?? "");
   const titlu = (r.titlu ?? "").trim().slice(0, LUNGIME.titlu);
   const pret = numar(r.pret ?? "");
   const suprafata = numar(r.suprafata ?? "");
   const loc = gasesteLoc(r.judet ?? "", r.oras ?? "");
+  const tip = tipGasit && tipDinTitlu(tipGasit, titlu);
   if (!tip) return { eroare: `tipul „${r.tip ?? ""}” nu e recunoscut (ex. apartament, casa, teren)` };
   if (!tranzactie) return { eroare: `tranzacția „${r.tranzactie ?? ""}” nu e recunoscută (vanzare sau inchiriere)` };
   if (titlu.length < 10) return { eroare: "titlul are sub 10 caractere" };

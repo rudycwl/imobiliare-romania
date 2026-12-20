@@ -111,10 +111,13 @@ export function anuntIndisponibil(html: string, cerut: URL, final: URL, status =
 
 const TIPURI_TEXT: [RegExp, string][] = [
   [/apartament|garsonier|studio/, "apartament"],
+  [/cas[ae]\s+(?:de\s+)?vacanta|\bcabana/, "casa-vacanta"],
+  [/cladire\w*\s+(?:de\s+)?birouri/, "cladire-birouri"],
+  [/\bhal[ae]\b/, "hala"],
   [/\b(casa|case|vila|vile)\b|casa-|vila-/, "casa"],
   [/teren/, "teren"],
   [/birou/, "birouri"],
-  [/depozit|\bhala\b|\bhale\b/, "depozit"],
+  [/depozit/, "depozit"],
   [/spatiu|comercial/, "spatiu-comercial"],
   [/\b(?:hotel|motel|hostel|pensiun)/, "hotel-pensiune"],
 ];

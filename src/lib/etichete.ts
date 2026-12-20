@@ -3,9 +3,12 @@ import type { Anunt, TipProprietate, TipUtilizator, Tranzactie } from "@/modules
 export const TIPURI: Record<TipProprietate, string> = {
   apartament: "Apartament",
   casa: "Casă / vilă",
+  "casa-vacanta": "Casă de vacanță",
   teren: "Teren",
   "spatiu-comercial": "Spațiu comercial",
   birouri: "Spații birouri",
+  "cladire-birouri": "Clădire birouri",
+  hala: "Hală",
   depozit: "Depozit",
   "hotel-pensiune": "Hotel / pensiune",
 };
