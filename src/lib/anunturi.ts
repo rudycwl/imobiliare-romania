@@ -60,8 +60,8 @@ function laAnunt(a: AnuntDb, acum = new Date()) {
     ...rest,
     ...loc,
     agent: a.proprietar.agentPeAnunt ? agentNume : null,
-    /** ID-ul din programul agenției; la celelalte agenții codul poate fi doar numărul din link, deci nu-l afișăm. */
-    codOferta: a.proprietar.agentPeAnunt ? a.externId : null,
+    /** Codul ofertei de pe site-ul sau din programul agenției. Regulă (Rudy, 20.12.2026): apare la toate agențiile care îl au. */
+    codOferta: a.proprietar.tip === "agentie" ? a.externId : null,
     evidentiat: !!a.evidentiatPanaLa && a.evidentiatPanaLa > acum,
     /** Afișat în zona „Promovate” (Top în oraș sau prima pagină a județului). */
     promovat: false as boolean,

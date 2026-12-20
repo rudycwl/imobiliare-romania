@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Utilizator } from "@/modules/types";
 import { TIPURI_UTILIZATOR } from "@/lib/etichete";
 
-export function Vanzator({ u, agent, codOferta }: { u: Utilizator; agent?: string | null; codOferta?: string | null }) {
+export function Vanzator({ u, agent, codOferta, idIntern }: { u: Utilizator; agent?: string | null; codOferta?: string | null; idIntern?: number }) {
   return (
     <div className="vanzator">
       <div className="avatar" style={{ background: u.culoare }}>{u.nume[0]}</div>
@@ -13,7 +13,9 @@ export function Vanzator({ u, agent, codOferta }: { u: Utilizator; agent?: strin
           {u.tip === "agentie" ? <Link href={`/agentii/${u.slug}`}><strong>{u.nume}</strong></Link> : <strong>{u.nume}</strong>}
         </div>
         {agent && <div className="small">Agent: <strong>{agent}</strong></div>}
-        {codOferta && <div className="muted small">ID ofertă: {codOferta}</div>}
+        {codOferta && <div className="muted small">ID ofertă agenție: {codOferta}</div>}
+        {/* Regulă (Rudy, 20.12.2026): numărul anunțului de pe CheiaMea apare la toate anunțurile, sub cel al agenției dacă există. */}
+        {idIntern && <div className="muted small">ID intern: {idIntern}</div>}
         {u.cui && <div className="muted small">CUI {u.cui}</div>}
       </div>
     </div>

@@ -10,6 +10,7 @@ import { evolutiePret } from "@/lib/istoric-pret";
 import { pozeAnunt } from "@/lib/poze";
 import { urlPublic } from "@/lib/stocare";
 import { formatLei, formatPret, textAnunturi, TIPURI, TRANZACTII } from "@/lib/etichete";
+import { faraRanduriContact, siteAgentie } from "@/lib/descriere-contact";
 import { cursEuro } from "@/lib/curs";
 import { cartier, numeZona } from "@/lib/cartiere";
 import { getJudet, getOras } from "@/lib/geo";
@@ -48,7 +49,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // Anunțurile expirate rămân accesibile prin link, dar nu mai apar în Google.
   if (!a) return { title: "Anunț inexistent" };
   const url = `${SITE}/anunt/${a.id}`;
-  const description = a.descriere.replace(/\s+/g, " ").trim().slice(0, 160) || `${a.titlu}, ${formatPret(a)}`;
+  const description = (a.agent ? faraRanduriContact(a.descriere) : a.descriere).replace(/\s+/g, " ").trim().slice(0, 160) || `${a.titlu}, ${formatPret(a)}`;
   const o = getOras(a.judet, a.oras);
   // 12.12.2026: titlul pentru Google ≤ 60 caractere cu „ | CheiaMea”; titlul vânzătorului rămâne în pagină (H1).
   const title = titluSeoAnunt(a, TIPURI[a.tip as keyof typeof TIPURI] ?? a.tip, numeZona(a.zona, a.judet, a.oras), o?.nume ?? a.oras);
@@ -101,6 +102,7 @@ export default async function AnuntPage({ params }: Props) {
       : centru
         ? { ...centru, raza: RAZA_LOCALITATE_M, localitate: true }
         : null;
+  const site = a.agent ? siteAgentie(a.sursaLink) : null;
   const ev = evolutiePret(istoric, a.pret, a.publicatLa);
   const zona = numeZona(a.zona, a.judet, a.oras);
   const loc = localizare(zona, o.nume, j.nume, j.slug);
@@ -186,7 +188,7 @@ export default async function AnuntPage({ params }: Props) {
               )}
             </tbody>
           </table>
-          <Vanzator u={u} agent={a.agent} codOferta={a.codOferta} />
+          <Vanzator u={u} agent={a.agent} codOferta={a.codOferta} idIntern={a.id} />
           <div className="actiuni-anunt">
             <ButonTelefon id={a.id} />
             <Favorit id={a.id} mare />
@@ -214,7 +216,13 @@ export default async function AnuntPage({ params }: Props) {
         {/* Descrierea stă sub galerie, pe toată lățimea coloanei principale; pe mobil vine după preț și contact. */}
         <section className="anunt-descriere" aria-labelledby="titlu-descriere">
           <h2 id="titlu-descriere">Descriere</h2>
-          <Descriere text={a.descriere} />
+          {/* Agențiile cu agentul pe anunț: telefonul, codul și reclama din descriere sunt deja lângă butonul de telefon. */}
+          <Descriere text={a.agent ? faraRanduriContact(a.descriere) : a.descriere} />
+          {site && (
+            <p className="small">
+              Site agenție: <a href={site.url} target="_blank" rel="noopener nofollow">{site.nume}</a>
+            </p>
+          )}
         </section>
       </div>
       {a.expiraLa > new Date() && (
