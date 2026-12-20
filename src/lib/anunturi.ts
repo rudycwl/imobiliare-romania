@@ -3,6 +3,7 @@ import type { Prisma } from "@prisma/client";
 import type { Anunt, TipProprietate, Tranzactie } from "@/modules/types";
 import { db } from "./db";
 import { numeZona } from "./cartiere";
+import { faraRanduriContact, siteAgentie } from "./descriere-contact";
 import { TIPURI, TRANZACTII } from "./etichete";
 import { laUtilizator } from "./utilizatori";
 import { ZILE_VALABILITATE } from "./tarife";
@@ -139,7 +140,15 @@ export async function getAnunt(id: string) {
   const n = Number(id);
   if (!Number.isInteger(n) || n < 1) return null;
   const a = await db.anunt.findUnique({ where: { id: n }, include: cuProprietar });
-  return a && laAnunt(a);
+  if (!a) return null;
+  const u = a.proprietar;
+  // Regulă (Rudy, 20.12.2026): contactul care e deja în dreapta, lângă butonul de telefon, nu se mai repetă în descriere.
+  const cuAgent = u.agentPeAnunt && !!a.agentNume;
+  return {
+    ...laAnunt(a),
+    descriereAfisata: faraRanduriContact(a.descriere, cuAgent ? undefined : [u.telefon]),
+    siteAgentie: u.tip === "agentie" ? siteAgentie(a.sursaLink) ?? siteAgentie(u.site) : null,
+  };
 }
 
 /** Numărul de anunțuri pe județ sau, dacă e dat județul, pe orașele lui. */

@@ -12,6 +12,17 @@ test("rândurile de contact ale agenției dispar, textul despre proprietate răm
   assert.equal(faraRanduriContact("Sunati 0756334436"), "Sunati 0756334436"); // nu lăsăm descrierea goală
 });
 
+test("alt număr decât cel de pe buton rămâne în descriere", () => {
+  const d = "Casa cu 4 camere.\nPentru detalii, sunati la:\n0723 660160 - Adriana\n0745677647 - Iulian";
+  assert.equal(faraRanduriContact(d, ["0745677647"]), d);
+  assert.equal(faraRanduriContact("Casa cu 4 camere.\nPentru detalii, sunati la:\n0745 677 647 - Iulian", ["0745677647"]), "Casa cu 4 camere.");
+  assert.equal(faraRanduriContact("Teren.\nContactează echipa Grand Imob Expert și programează o vizionare!", ["0749905267"]), "Teren.");
+  assert.equal(faraRanduriContact("Se vinde la pretul de 10 euro / mp. Pentru alte informatii si pentru vizionare va rog sa ma contactati la telefon.", []), "Se vinde la pretul de 10 euro / mp.");
+  const info = "Teren.\nVizionările se efectuează exclusiv însoțiți de proprietar.";
+  assert.equal(faraRanduriContact(info, []), info);
+  assert.equal(siteAgentie("https://www.olx.ro/d/oferta/x"), null);
+});
+
 test("site-ul agenției vine din adresa anunțului", () => {
   assert.deepEqual(siteAgentie("https://www.vanzarialba.ro/teren-1"), { nume: "www.vanzarialba.ro", url: "https://www.vanzarialba.ro" });
   assert.equal(siteAgentie("javascript:alert(1)"), null);
