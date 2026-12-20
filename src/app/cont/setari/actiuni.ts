@@ -76,10 +76,14 @@ export async function stergeCont(_: StareSetari, f: FormData): Promise<StareSeta
   const u = await autentificat();
   if (text(f, "confirmare").toUpperCase() !== "STERGE") return { eroare: "Scrie STERGE în căsuță ca să confirmi." };
   if (!(await parolaCorecta(u.id, String(f.get("parola") ?? "")))) return { eroare: "Parola nu e corectă." };
-  const poze = await db.poza.findMany({ where: { anunt: { proprietarId: u.id } }, select: { cheie: true } });
+  const poze = [
+    ...(await db.poza.findMany({ where: { anunt: { proprietarId: u.id } }, select: { cheie: true } })),
+    ...(await db.pozaAgent.findMany({ where: { proprietarId: u.id }, select: { cheie: true } })),
+  ];
   await Promise.all(poze.map((p) => stergeObiect(p.cheie).catch((e) => console.error("R2", e))));
   await db.$transaction([
     db.anunt.deleteMany({ where: { proprietarId: u.id } }),
+    db.pozaAgent.deleteMany({ where: { proprietarId: u.id } }),
     db.favorit.deleteMany({ where: { utilizatorId: u.id } }),
     db.cautareSalvata.deleteMany({ where: { utilizatorId: u.id } }),
     db.sesiune.deleteMany({ where: { utilizatorId: u.id } }),

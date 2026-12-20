@@ -2,10 +2,15 @@ import Link from "next/link";
 import type { Utilizator } from "@/modules/types";
 import { TIPURI_UTILIZATOR } from "@/lib/etichete";
 
-export function Vanzator({ u, agent, codOferta, idIntern }: { u: Utilizator; agent?: string | null; codOferta?: string | null; idIntern?: number }) {
+export function Vanzator({ u, agent, pozaAgent, codOferta, idIntern }: { u: Utilizator; agent?: string | null; pozaAgent?: string | null; codOferta?: string | null; idIntern?: number }) {
   return (
     <div className="vanzator">
-      <div className="avatar" style={{ background: u.culoare }}>{u.nume[0]}</div>
+      {agent && pozaAgent ? (
+        // eslint-disable-next-line @next/next/no-img-element -- poza vine direct din stocare
+        <img className="avatar poza-agent" src={pozaAgent} alt={`Agent: ${agent}`} width={72} height={72} />
+      ) : (
+        <div className="avatar" style={{ background: u.culoare }}>{u.nume[0]}</div>
+      )}
       <div>
         <span className={`badge badge-${u.tip}`}>{TIPURI_UTILIZATOR[u.tip]}</span>
         {/* 08.12.2026 (Rudy): insigna publică „Agenție Fondatoare” scoasă – „scoate, oricum nu am făcut nimic cu ele”. Oferta rămâne doar în contul agenției. */}

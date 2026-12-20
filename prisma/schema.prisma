@@ -83,6 +83,7 @@ model Utilizator {
   cautari              CautareSalvata[]
   resetariParola       ResetareParola[]
   feeduri              FeedAgentie[]
+  pozeAgenti           PozaAgent[]
   /// Contul a fost șters de utilizator: datele personale sunt golite, comenzile și facturile rămân pentru contabilitate.
   stersLa              DateTime?
 
@@ -375,6 +376,19 @@ model Raportare {
 }
 
 /// O fotografie a unui anunț, stocată în afara Netlify (Cloudflare R2). Prima (ordine minimă) e coperta.
+/// Poza unui agent al agenției; numele e cel din Anunt.agentNume.
+model PozaAgent {
+  id           Int        @id @default(autoincrement())
+  proprietarId String
+  proprietar   Utilizator @relation(fields: [proprietarId], references: [id], onDelete: Cascade)
+  nume         String
+  /// Cheia obiectului în stocare, ex. agenti/<agenție>/abc.webp
+  cheie        String     @unique
+  actualizatLa DateTime   @default(now()) @updatedAt
+
+  @@unique([proprietarId, nume])
+}
+
 model Poza {
   id       Int      @id @default(autoincrement())
   anuntId  Int

@@ -973,3 +973,12 @@ a:hover .sageata { transform: translateX(4px); }
 /* Bifă cu text pe mai multe rânduri în formulare (Setări cont → Agentul pe anunțuri). */
 .formular .bifa { display: flex; flex-direction: row; gap: 10px; align-items: flex-start; }
 .formular .bifa input { width: auto; margin-top: 4px; flex: none; }
+
+/* 20.12.2026: poza agentului pe anunț și în contul agenției */
+.avatar.poza-agent { width: 72px; height: 72px; object-fit: cover; flex: none; background: var(--border); }
+.lista-agenti { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.lista-agenti > li, .agent-singur { display: flex; gap: 14px; align-items: center; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
+.lista-agenti .avatar, .agent-singur .avatar { width: 72px; height: 72px; flex: none; object-fit: cover; }
+.date-agent { min-width: 0; flex: 1; }
+.butoane-agent { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.butoane-agent .buton, .butoane-agent button { padding: 8px 14px; font-size: .9rem; }
