@@ -14,8 +14,8 @@ export function Vanzator({ u, agent, codOferta, idIntern }: { u: Utilizator; age
         </div>
         {agent && <div className="small">Agent: <strong>{agent}</strong></div>}
         {codOferta && <div className="muted small">ID ofertă agenție: {codOferta}</div>}
-        {/* 20.12.2026 (Rudy): și numărul anunțului de pe CheiaMea, sub cel al agenției. */}
-        {codOferta && idIntern && <div className="muted small">ID intern: {idIntern}</div>}
+        {/* Regulă (Rudy, 20.12.2026): numărul anunțului de pe CheiaMea apare la toate anunțurile, sub cel al agenției dacă există. */}
+        {idIntern && <div className="muted small">ID intern: {idIntern}</div>}
         {u.cui && <div className="muted small">CUI {u.cui}</div>}
       </div>
     </div>

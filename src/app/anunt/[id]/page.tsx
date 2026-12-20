@@ -49,7 +49,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // Anunțurile expirate rămân accesibile prin link, dar nu mai apar în Google.
   if (!a) return { title: "Anunț inexistent" };
   const url = `${SITE}/anunt/${a.id}`;
-  const description = (a.codOferta ? faraRanduriContact(a.descriere) : a.descriere).replace(/\s+/g, " ").trim().slice(0, 160) || `${a.titlu}, ${formatPret(a)}`;
+  const description = (a.agent ? faraRanduriContact(a.descriere) : a.descriere).replace(/\s+/g, " ").trim().slice(0, 160) || `${a.titlu}, ${formatPret(a)}`;
   const o = getOras(a.judet, a.oras);
   // 12.12.2026: titlul pentru Google ≤ 60 caractere cu „ | CheiaMea”; titlul vânzătorului rămâne în pagină (H1).
   const title = titluSeoAnunt(a, TIPURI[a.tip as keyof typeof TIPURI] ?? a.tip, numeZona(a.zona, a.judet, a.oras), o?.nume ?? a.oras);
@@ -102,7 +102,7 @@ export default async function AnuntPage({ params }: Props) {
       : centru
         ? { ...centru, raza: RAZA_LOCALITATE_M, localitate: true }
         : null;
-  const site = a.codOferta ? siteAgentie(a.sursaLink) : null;
+  const site = a.agent ? siteAgentie(a.sursaLink) : null;
   const ev = evolutiePret(istoric, a.pret, a.publicatLa);
   const zona = numeZona(a.zona, a.judet, a.oras);
   const loc = localizare(zona, o.nume, j.nume, j.slug);
@@ -217,7 +217,7 @@ export default async function AnuntPage({ params }: Props) {
         <section className="anunt-descriere" aria-labelledby="titlu-descriere">
           <h2 id="titlu-descriere">Descriere</h2>
           {/* Agențiile cu agentul pe anunț: telefonul, codul și reclama din descriere sunt deja lângă butonul de telefon. */}
-          <Descriere text={a.codOferta ? faraRanduriContact(a.descriere) : a.descriere} />
+          <Descriere text={a.agent ? faraRanduriContact(a.descriere) : a.descriere} />
           {site && (
             <p className="small">
               Site agenție: <a href={site.url} target="_blank" rel="noopener nofollow">{site.nume}</a>
