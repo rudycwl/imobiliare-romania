@@ -68,7 +68,7 @@ export default function FeedAgentiiPage() {
       </p>
       <pre style={{ whiteSpace: "pre-wrap", overflowX: "auto" }}>{EXEMPLU}</pre>
       <p className="small muted">
-        Valori pentru <code>tip</code>: apartament, garsonieră, casă, vilă, teren, spațiu comercial, birouri, depozit. Pentru <code>tranzactie</code>: vânzare
+        Valori pentru <code>tip</code>: apartament, garsonieră, casă, vilă, teren, spațiu comercial, birouri, depozit, hotel, pensiune. Pentru <code>tranzactie</code>: vânzare
         sau închiriere (merg și sale / rent). Pozele: linkuri https, JPG sau WebP, maximum 10 pe anunț. Feed-ul poate avea până la 3.000 de anunțuri.
       </p>
       <p className="small muted">

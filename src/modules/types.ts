@@ -15,7 +15,7 @@ export type Judet = {
   orase: Oras[];
 };
 
-export type TipProprietate = "apartament" | "casa" | "teren" | "spatiu-comercial" | "birouri" | "depozit";
+export type TipProprietate = "apartament" | "casa" | "teren" | "spatiu-comercial" | "birouri" | "depozit" | "hotel-pensiune";
 export type Tranzactie = "vanzare" | "inchiriere";
 
 export type Anunt = {

@@ -7,6 +7,7 @@ export const TIPURI: Record<TipProprietate, string> = {
   "spatiu-comercial": "Spațiu comercial",
   birouri: "Spații birouri",
   depozit: "Depozit",
+  "hotel-pensiune": "Hotel / pensiune",
 };
 
 export const TRANZACTII: Record<Tranzactie, string> = {

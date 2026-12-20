@@ -310,7 +310,8 @@ export function titluSeoAnunt(
   oras: string,
   max = 49,
 ): string {
-  const tip = a.tip === "casa" ? "Casă" : tipNume.split(" / ")[0];
+  // „Hotel / pensiune” rămâne întreg: scurtat, o pensiune ar apărea ca hotel.
+  const tip = a.tip === "casa" ? "Casă" : a.tip === "hotel-pensiune" ? tipNume : tipNume.split(" / ")[0];
   const cam = a.tip === "apartament" && a.camere ? (a.camere === 1 ? " garsonieră" : ` ${a.camere} camere`) : "";
   const baza = (a.tip === "apartament" && a.camere === 1 ? "Garsonieră" : `${tip}${cam}`) + (a.tranzactie === "inchiriere" ? " de închiriat" : " de vânzare");
   const z = zona && zona !== oras ? zona : "";

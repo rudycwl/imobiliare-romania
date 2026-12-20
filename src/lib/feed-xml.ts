@@ -138,6 +138,8 @@ export const TIP: [RegExp, string][] = [
   [/teren|land|plot|lot/, "teren"],
   [/comercial|commercial|retail|shop|magazin|spatiu/, "spatiu-comercial"],
   [/casa|vila|villa|house|home|duplex|cabana/, "casa"],
+  // Ultimul: „apartament lângă hotel” rămâne apartament.
+  [/\b(?:hotel|motel|hostel|pensiun)/, "hotel-pensiune"],
 ];
 export const TRANZ: [RegExp, string][] = [
   [/inchir|chiri|rent|lease|letting/, "inchiriere"],

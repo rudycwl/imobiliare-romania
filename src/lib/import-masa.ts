@@ -93,7 +93,7 @@ const numar = (v: string) => Number(v.replace(/[\s.€]/g, "").replace(",", ".")
 export function citesteRand(
   r: Record<string, string>,
 ): { eroare: string } | { date: AnuntNou; poze: string[]; caracteristici: Partial<CampuriCaracteristici>; extrase: Partial<CampuriCaracteristici> } {
-  const tip = gasesteCheie(TIPURI, r.tip ?? "");
+  const tip = gasesteCheie(TIPURI, /^\s*pensiune\s*$/i.test(r.tip ?? "") ? "hotel-pensiune" : r.tip ?? "");
   const tranzactie = gasesteCheie(TRANZACTII, r.tranzactie ?? "");
   const titlu = (r.titlu ?? "").trim().slice(0, LUNGIME.titlu);
   const pret = numar(r.pret ?? "");
