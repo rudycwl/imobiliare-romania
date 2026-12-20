@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { utilizatorCurent } from "@/lib/auth";
 import { CadruCont } from "../CadruCont";
+import { PozeAgenti } from "@/components/agenti/PozeAgenti";
 import { FormularAgent, FormularDate, FormularParola, FormularStergere } from "./Formulare";
 
 export const metadata: Metadata = { title: "Setări cont", robots: { index: false } };
@@ -25,6 +26,8 @@ export default async function SetariPage() {
         <>
           <h2>Agentul pe anunțuri</h2>
           <FormularAgent pornit={u.agentPeAnunt} />
+          <h3 id="poze-agenti">Pozele agenților</h3>
+          <PozeAgenti proprietarId={u.id} acces={{ fel: "cont" }} />
         </>
       )}
 

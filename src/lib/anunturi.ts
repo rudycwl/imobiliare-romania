@@ -4,6 +4,7 @@ import type { Anunt, TipProprietate, Tranzactie } from "@/modules/types";
 import { db } from "./db";
 import { numeZona } from "./cartiere";
 import { faraRanduriContact, siteAgentie } from "./descriere-contact";
+import { pozaAgentului } from "./poza-agent";
 import { TIPURI, TRANZACTII } from "./etichete";
 import { laUtilizator } from "./utilizatori";
 import { ZILE_VALABILITATE } from "./tarife";
@@ -147,6 +148,7 @@ export async function getAnunt(id: string) {
   return {
     ...laAnunt(a),
     descriereAfisata: faraRanduriContact(a.descriere, cuAgent ? undefined : [u.telefon]),
+    pozaAgent: cuAgent ? await pozaAgentului(u.id, a.agentNume!) : null,
     siteAgentie: u.tip === "agentie" ? siteAgentie(a.sursaLink) ?? siteAgentie(u.site) : null,
   };
 }

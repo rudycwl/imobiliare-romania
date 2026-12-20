@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import type { Prisma } from "@prisma/client";
 import { cerePanou } from "@/lib/panou";
 import { db } from "@/lib/db";
+import { PozeAgenti } from "@/components/agenti/PozeAgenti";
 import { AgentPeAnunt } from "./AgentPeAnunt";
 import { CheieImport } from "./CheieImport";
 
@@ -87,6 +88,12 @@ export default async function AnunturiCont({
       </p>
       {cont.tip === "agentie" && cont.agentieConfirmataLa && <CheieImport id={cont.id} areCheie={!!cont.apiCheieHash} />}
       {cont.tip === "agentie" && cont.agentieConfirmataLa && <AgentPeAnunt id={cont.id} pornit={cont.agentPeAnunt} />}
+      {cont.tip === "agentie" && cont.agentieConfirmataLa && (
+        <details className="cheie-import">
+          <summary><b>Pozele agenților</b></summary>
+          <PozeAgenti proprietarId={cont.id} acces={{ fel: "panou", id: cont.id }} />
+        </details>
+      )}
 
       <nav className="file-cont" aria-label="Stare anunțuri">
         {(Object.keys(FILE) as Fila[]).map((f, i) => (
