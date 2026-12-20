@@ -78,7 +78,7 @@ export default async function ImportPage() {
           Descarcă <a href="/model-import-cheiamea.csv" download>modelul de fișier</a> și deschide-l în Excel.
         </li>
         <li>
-          Completează câte un rând pentru fiecare anunț. Coloana <em>tip</em>: apartament, casa, teren, spatiu-comercial, birouri, depozit sau hotel-pensiune.
+          Completează câte un rând pentru fiecare anunț. Coloana <em>tip</em>: apartament, casa, casa-vacanta, teren, spatiu-comercial, birouri, cladire-birouri, hala, depozit sau hotel-pensiune.
           Coloana <em>tranzactie</em>: vanzare sau inchiriere. Prețul e în euro (pe lună la închiriere).
         </li>
         <li>

@@ -486,7 +486,7 @@ export function anuntDinPaginaBe(html: string, url: string, opt: OptiuniPagina =
   const cale = new URL(url).pathname;
   const tranzactie = potrivire(cale + " " + titlu, TRANZ);
   const caleTip = cale.split("-de-")[0].replace(/^\//, "");
-  const tip = /^spatiu-industrial|^hala|^depozit/i.test(caleTip) ? "depozit" : potrivire(caleTip.replace(/-/g, " ") || titlu, TIP);
+  const tip = /^hala/i.test(caleTip) ? "hala" : /^spatiu-industrial|^depozit/i.test(caleTip) ? "depozit" : potrivire(caleTip.replace(/-/g, " ") || titlu, TIP);
 
   let camere = numarFeed(conditie(html, "Camere"));
   if (!camere && /garsonier|studio/i.test(caleTip + " " + titlu)) camere = 1;

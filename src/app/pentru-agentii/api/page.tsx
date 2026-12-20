@@ -80,7 +80,7 @@ export default function ApiAgentii() {
         <tbody>
           <tr><td>cod</td><td>nu, dar recomandat</td><td>codul anunțului în programul agenției (text sau număr, maximum 100 de caractere), unic în contul agenției</td></tr>
           <tr><td>titlu</td><td>da</td><td>minimum 10 caractere</td></tr>
-          <tr><td>tip</td><td>da</td><td>apartament, casa, teren, spatiu-comercial, birouri, depozit sau hotel-pensiune</td></tr>
+          <tr><td>tip</td><td>da</td><td>apartament, casa, casa-vacanta, teren, spatiu-comercial, birouri, cladire-birouri, hala, depozit sau hotel-pensiune</td></tr>
           <tr><td>tranzactie</td><td>da</td><td>vanzare sau inchiriere</td></tr>
           <tr><td>pret</td><td>da</td><td>în euro, număr întreg; la închiriere, pe lună</td></tr>
           <tr><td>suprafata</td><td>da</td><td>în m²</td></tr>

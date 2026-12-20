@@ -133,10 +133,13 @@ function linkuri(v: unknown, out: string[] = [], adancime = 0): string[] {
 
 export const TIP: [RegExp, string][] = [
   [/garsonier|studio|apart|flat|condo|bloc/, "apartament"],
+  [/cladire[^a-z]*(?:de)?[^a-z]*birouri/, "cladire-birouri"],
   [/birou|office/, "birouri"],
+  [/(?:^|[^a-z])hal[ae](?:[^a-z]|$)/, "hala"],
   [/depozit|hala|warehouse|industrial|logistic/, "depozit"],
   [/teren|land|plot|lot/, "teren"],
   [/comercial|commercial|retail|shop|magazin|spatiu/, "spatiu-comercial"],
+  [/cas[ae][^a-z]*(?:de)?[^a-z]*vacanta|cabana/, "casa-vacanta"],
   [/casa|vila|villa|house|home|duplex|cabana/, "casa"],
   // Ultimul: „apartament lângă hotel” rămâne apartament.
   [/\b(?:hotel|motel|hostel|pensiun)/, "hotel-pensiune"],

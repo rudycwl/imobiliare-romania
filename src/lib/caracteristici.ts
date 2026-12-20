@@ -19,6 +19,7 @@ import {
   STARE,
   type CampCar,
   type Dotare,
+  esteCasa,
 } from "./caracteristici-liste";
 
 export type CampuriCaracteristici = {
@@ -120,7 +121,7 @@ export function citesteCaracteristici(
 
   d.compartimentare = alegere("compartimentare", COMPARTIMENTARE);
   d.etaj = numar("etaj", -1, 60, "Alege etajul din listă.");
-  const casa = tip === "casa";
+  const casa = esteCasa(tip);
   d.etajeTotal = numar("etajeTotal", casa ? 1 : 0, casa ? 10 : 60, casa ? "Alege numărul de niveluri din listă." : "Alege regimul de înălțime din listă.");
   if (d.etaj != null && d.etajeTotal != null && d.etaj > d.etajeTotal)
     gresit("etaj", `Etajul (${d.etaj}) nu poate fi mai mare decât ultimul etaj al clădirii (P+${d.etajeTotal}).`);
@@ -288,7 +289,7 @@ export function caracteristiciDinRand(rand: Record<string, string>, tip: string,
     if (c && x?.trim() && !v[c]) v[c] = x.trim();
   }
   const r: Partial<CampuriCaracteristici> = {};
-  const casa = tip === "casa";
+  const casa = esteCasa(tip);
   if (v.etaj) {
     const e = etajText(v.etaj);
     if (e.etaj !== undefined) r.etaj = e.etaj;
@@ -369,7 +370,7 @@ function dinExtrase(c: Caracteristici, tip: string): Partial<CampuriCaracteristi
   if (c.stare) r.stare = dinLista(STARE, c.stare);
   if (c.dotari?.length) r.dotari = c.dotari;
   // La casă „etajul 2 din 4” din descriere nu spune numărul de niveluri.
-  if (tip === "casa") {
+  if (esteCasa(tip)) {
     delete r.etaj;
     delete r.etajeTotal;
   }
@@ -467,7 +468,7 @@ export function caracteristiciAfisate(
     else if (x.etaj) c.etaj = x.etaj;
     else if (s.etajeTotal !== undefined) c.regimInaltime = s.etajeTotal === 0 ? "Parter" : `P+${s.etajeTotal}`;
   }
-  if (tip === "casa" && s.etajeTotal) c.niveluri = s.etajeTotal;
+  if (esteCasa(tip) && s.etajeTotal) c.niveluri = s.etajeTotal;
   if (areCamp(tip, "anConstructie")) {
     if (s.anConstructie !== undefined) {
       if (s.anConstructie !== AN_NECUNOSCUT) c.anConstructie = s.anConstructie;

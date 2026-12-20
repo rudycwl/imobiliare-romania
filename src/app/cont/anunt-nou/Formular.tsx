@@ -21,6 +21,7 @@ import {
   obligatoriu,
   STARE,
   type CampCar,
+  esteCasa,
 } from "@/lib/caracteristici-liste";
 import { editeazaAnunt, publicaAnunt } from "../actiuni";
 import { importaAnunt } from "./import";
@@ -238,7 +239,7 @@ function SectiuneCaracteristici({ tip, v, erori }: { tip: string; v: Record<stri
   const [balcon, setBalcon] = useState(v.balcon ?? "");
   const [anNecunoscut, setAnNecunoscut] = useState(v.anConstructie === String(AN_NECUNOSCUT));
   const are = (c: CampCar) => areCamp(tip, c);
-  const casa = tip === "casa";
+  const casa = esteCasa(tip);
   const dotari = dotariTip(tip);
   const bifate = new Set((v.dotari ?? "").split(",").filter(Boolean));
   const lat = latimiMobil(tip);
