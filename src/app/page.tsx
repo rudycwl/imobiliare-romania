@@ -1,7 +1,8 @@
 import { FIRMA } from "@/lib/firma";
 import Link from "next/link";
 import { ListaAnunturi } from "@/components/AnuntCard";
-import { cautaAnunturi, numarAnunturi } from "@/lib/anunturi";
+import { cautaAnunturi, numarAnunturi, numarPeTranzactieTip } from "@/lib/anunturi";
+import { CategoriiAcasa } from "@/components/CategoriiAcasa";
 import { TIPURI } from "@/lib/etichete";
 import { JUDETE } from "@/lib/geo";
 import { ANUNTURI_GRATUITE } from "@/lib/tarife";
@@ -30,7 +31,7 @@ const RESEDINTE = JUDETE.filter((j) => !["iasi", "bucuresti", "cluj", "timis", "
 ).sort((a, b) => a.nume.localeCompare(b.nume, "ro"));
 
 export default async function Home() {
-  const [{ anunturi }, numar] = await Promise.all([cautaAnunturi({}, 8), numarAnunturi()]);
+  const [{ anunturi }, numar, peTip] = await Promise.all([cautaAnunturi({}, 8), numarAnunturi(), numarPeTranzactieTip()]);
   const MARI = ["bucuresti", "cluj", "timis", "iasi", "constanta", "brasov", "prahova", "bihor"];
   const cuAnunturi = JUDETE.filter((j) => numar[j.slug]).sort((a, b) => numar[b.slug] - numar[a.slug]);
   const populare = [...cuAnunturi, ...JUDETE.filter((j) => !numar[j.slug] && MARI.includes(j.slug)).sort((a, b) => MARI.indexOf(a.slug) - MARI.indexOf(b.slug))].slice(0, 6);
@@ -141,6 +142,8 @@ export default async function Home() {
             </div>
           )}
         </section>
+
+        <CategoriiAcasa numar={peTip} />
 
         <section aria-labelledby="orase">
           <h2 id="orase" className="titlu-mare">Caută în orașul tău</h2>
