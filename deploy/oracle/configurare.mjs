@@ -47,6 +47,9 @@ const CAMPURI = [
   { grup: "Măsurare (Google Analytics 4, pixel Meta)" },
   { k: "NEXT_PUBLIC_GA4_ID", ajutor: "Opțional. analytics.google.com → Admin → Data streams → fluxul web cheiamea.ro → Measurement ID (începe cu G-). Se încarcă doar la vizitatorii care acceptă „Statistici”." },
   { k: "NEXT_PUBLIC_META_PIXEL_ID", ajutor: "Opțional. business.facebook.com → Events Manager → Data sources → pixelul CheiaMea → Pixel ID (doar cifre). Se încarcă doar la cine acceptă „Marketing”." },
+  { grup: "Postări automate cu anunțuri (Facebook + Instagram)" },
+  { k: "META_TOKEN", secret: true, ajutor: "business.facebook.com → Setări → Utilizatori → Utilizatori de sistem → Adaugă (Administrator) → Atribuie active: pagina CheiaMea (control total) → Generează token, fără expirare, cu permisiunile pages_manage_posts, pages_read_engagement, instagram_basic, instagram_content_publish. Fără el nu se postează nimic." },
+  { k: "META_PAGINA_ID", implicit: "122112321081532828", ajutor: "Pagina de Facebook CheiaMea. Lasă așa." },
   { grup: "ERP Hugetech" },
   { k: "ERP_KEY", secret: true, ajutor: "Render → hugetech-erp → Environment → valoarea CHEIAMEA_ERP_KEY." },
 ];
