@@ -984,3 +984,12 @@ a:hover .sageata { transform: translateX(4px); }
 .butoane-agent .buton, .butoane-agent button { padding: 8px 14px; font-size: .9rem; }
 .paginare a[rel] { font-weight: 600; }
 @media (max-width: 600px) { .paginare { justify-content: center; } .paginare a { min-width: 2.6em; padding: 9px 10px; } }
+/* 21.12.2026 (Rudy): pe calculator și tabletă titlul de pe prima pagină stă pe un singur rând, centrat, cu tot blocul de căutare sub el. */
+@media (min-width: 761px) {
+  .a2-erou-interior { text-align: center; }
+  .a2-erou h1 { max-width: none; white-space: nowrap; font-size: clamp(2rem, 4.2vw, 3.5rem); }
+  .a2-erou-desc { margin-left: auto; margin-right: auto; }
+  .a2-cautare { margin-left: auto; margin-right: auto; text-align: left; }
+  .a2-populare { justify-content: center; }
+}
+@media (max-width: 760px) { .a2-erou h1 { text-wrap: balance; } }
