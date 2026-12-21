@@ -170,6 +170,14 @@ export async function numarPeTip(): Promise<Record<string, number>> {
   return Object.fromEntries(r.map((x) => [x.tip, x._count]));
 }
 
+/** Numărul de anunțuri publice pe tranzacție și tip, ex. { vanzare: { apartament: 120 }, inchiriere: {...} } (secțiunea de categorii de pe prima pagină). */
+export async function numarPeTranzactieTip(): Promise<Record<string, Record<string, number>>> {
+  const r = await db.anunt.groupBy({ by: ["tranzactie", "tip"], where: activ(), _count: true });
+  const o: Record<string, Record<string, number>> = {};
+  for (const x of r) (o[x.tranzactie] ??= {})[x.tip] = x._count;
+  return o;
+}
+
 /** Câte anunțuri publice se potrivesc filtrelor; cu `dupa`, doar cele publicate de atunci încoace. */
 export function numarPotriviri(f: Filtre, dupa?: Date) {
   return db.anunt.count({ where: { AND: [unde(f), dupa ? { publicatLa: { gt: dupa } } : {}] } });
