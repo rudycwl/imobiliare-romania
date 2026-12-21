@@ -1005,3 +1005,14 @@ a:hover .sageata { transform: translateX(4px); }
 .tabel-tipuri tbody td:nth-child(3), .tabel-tipuri tbody td:nth-child(5) { font-weight: 700; color: #ea580c; }
 .tabel-tipuri tbody td:nth-child(4) { border-left: 2px solid var(--border); }
 .tabel-tipuri thead tr:first-child th:nth-child(3) { border-left: 2px solid var(--border); }
+/* 21.12.2026 (Rudy): miniaturile și în vizualizarea pe tot ecranul, sub poza mare. */
+.lightbox-mini { display: flex; gap: 8px; justify-content: safe center; overflow-x: auto; padding: 4px 16px 14px; scrollbar-width: thin; }
+.lightbox .lightbox-mini button { flex: 0 0 88px; height: 62px; padding: 0; border: 2px solid transparent; border-radius: 8px; overflow: hidden; background: #222; opacity: 0.55; transition: opacity 0.15s, border-color 0.15s; }
+.lightbox .lightbox-mini button:hover, .lightbox .lightbox-mini button:focus-visible { opacity: 1; background: #222; }
+.lightbox .lightbox-mini button.activ { border-color: var(--portocaliu); opacity: 1; }
+.lightbox-mini img { width: 100%; height: 100%; object-fit: cover; display: block; }
+@media (max-width: 760px) {
+  .lightbox-scena { padding-bottom: 8px; }
+  .lightbox-mini { padding-bottom: 92px; }
+  .lightbox .lightbox-mini button { flex-basis: 64px; height: 48px; }
+}

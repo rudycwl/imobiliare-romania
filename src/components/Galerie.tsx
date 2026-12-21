@@ -15,19 +15,21 @@ export function Galerie({ poze, eticheta }: { poze: PozaGalerie[]; eticheta: str
   const n = poze.length;
   const mergi = useCallback((d: number) => setActiv((i) => (i + d + n) % n), [n]);
   const randMini = useRef<HTMLDivElement>(null);
+  const randMiniLb = useRef<HTMLDivElement>(null);
   const butonMare = useRef<HTMLButtonElement>(null);
   const butonInchide = useRef<HTMLButtonElement>(null);
   const atingere = useRef<{ x: number; y: number } | null>(null);
 
-  // Miniatura activă rămâne vizibilă în rândul derulabil.
+  // Miniatura activă rămâne vizibilă în rândul derulabil (pe pagină și pe tot ecranul).
   useEffect(() => {
-    const el = randMini.current?.children[activ] as HTMLElement | undefined;
-    const rand = randMini.current;
-    if (!el || !rand) return;
-    const st = el.offsetLeft - rand.offsetLeft;
-    if (st < rand.scrollLeft || st + el.offsetWidth > rand.scrollLeft + rand.clientWidth)
-      rand.scrollTo({ left: st - (rand.clientWidth - el.offsetWidth) / 2, behavior: "smooth" });
-  }, [activ]);
+    for (const rand of [randMini.current, randMiniLb.current]) {
+      const el = rand?.children[activ] as HTMLElement | undefined;
+      if (!el || !rand) continue;
+      const st = el.offsetLeft - rand.offsetLeft;
+      if (st < rand.scrollLeft || st + el.offsetWidth > rand.scrollLeft + rand.clientWidth)
+        rand.scrollTo({ left: st - (rand.clientWidth - el.offsetWidth) / 2, behavior: "smooth" });
+    }
+  }, [activ, deschis]);
 
   // Lightbox: blochează derularea paginii, tastatură, focus pe „Închide”.
   useEffect(() => {
@@ -114,6 +116,24 @@ export function Galerie({ poze, eticheta }: { poze: PozaGalerie[]; eticheta: str
             {/* eslint-disable-next-line @next/next/no-img-element -- pozele vin direct din stocare */}
             <img src={p.src} alt={p.alt} />
           </div>
+          {n > 1 && (
+            // 21.12.2026 (Rudy): și pe tot ecranul, miniaturile sub poza mare, ca să sari direct la o poză.
+            <div className="lightbox-mini" ref={randMiniLb}>
+              {poze.map((m, i) => (
+                <button
+                  key={m.src + i}
+                  type="button"
+                  className={i === activ ? "activ" : undefined}
+                  aria-current={i === activ ? "true" : undefined}
+                  aria-label={`Arată poza ${i + 1} din ${n}`}
+                  onClick={() => setActiv(i)}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element -- pozele vin direct din stocare */}
+                  <img src={m.src} alt="" loading="lazy" decoding="async" />
+                </button>
+              ))}
+            </div>
+          )}
           {n > 1 && (
             <>
               <button type="button" className="lightbox-sageata stanga" onClick={() => mergi(-1)} aria-label="Poza anterioară">
