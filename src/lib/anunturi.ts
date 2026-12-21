@@ -1,4 +1,5 @@
 import "server-only";
+import { chiriePlauzibila, tabelPeTip } from "./statistici-tip";
 import type { Prisma } from "@prisma/client";
 import type { Anunt, TipProprietate, Tranzactie } from "@/modules/types";
 import { db } from "./db";
@@ -222,9 +223,13 @@ const peste = (zile: number) => new Date(Date.now() + zile * 864e5);
 export type PunctAnunt = { lat: number | null; lng: number | null; punctProprietar: boolean };
 
 export async function creeazaAnunt(proprietarId: string, a: AnuntNou, punct: PunctAnunt) {
+  // 21.12.2026: „Investiție cu chiriaș existent… 129.000 €” intra ca închiriere din cauza cuvântului „chiriaș”;
+  // la locuințe, o chirie de la 15.000 € pe lună în sus e de fapt un preț de vânzare.
+  const tranzactie = a.tranzactie === "inchiriere" && !chiriePlauzibila(a.tip, a.pret) ? "vanzare" : a.tranzactie;
   return db.anunt.create({
     data: {
       ...a,
+      tranzactie,
       ...punct,
       proprietarId,
       imagine: "#64748b",
@@ -295,23 +300,21 @@ export async function retrageAnunt(id: number, proprietarId: string) {
 
 const MIN_MEDIE = 5;
 
-/** Statistici pentru paginile de oraș/județ: număr de anunțuri și prețuri medii (apartamente). */
+/** Statistici pentru paginile de oraș/județ: număr de anunțuri, prețuri tipice la apartamente și tabelul pe tipuri. */
 export async function statisticiZona(judet: string, oras?: string) {
   const zona = { judet, oras: oras || undefined, ...activ() };
-  const [vanzare, inchiriere, apVanzare, apChirie] = await Promise.all([
-    db.anunt.count({ where: { ...zona, tranzactie: "vanzare" } }),
-    db.anunt.count({ where: { ...zona, tranzactie: "inchiriere" } }),
-    db.anunt.aggregate({ where: { ...zona, tranzactie: "vanzare", tip: "apartament" }, _sum: { pret: true, suprafata: true }, _count: true }),
-    db.anunt.aggregate({ where: { ...zona, tranzactie: "inchiriere", tip: "apartament" }, _avg: { pret: true }, _count: true }),
-  ]);
-  const s = apVanzare._sum;
+  const randuri = await db.anunt.findMany({ where: zona, select: { tip: true, tranzactie: true, pret: true, suprafata: true } });
+  const peTip = tabelPeTip(randuri);
+  const ap = peTip.find((l) => l.tip === "apartament");
+  // 21.12.2026 (Rudy): media simplă a chiriilor ieșea enormă (vânzări „cu chiriaș” trecute la închiriere, 129.000 €/lună);
+  // acum: valoarea din mijloc (mediana), fără chiriile imposibile la locuințe, și doar de la MIN_MEDIE anunțuri.
+  const nAp = (t: string) => randuri.filter((r) => r.tip === "apartament" && r.tranzactie === t && (t === "vanzare" || chiriePlauzibila(r.tip, r.pret))).length;
   return {
-    vanzare,
-    inchiriere,
-    // Media ponderată: total preț / total suprafață, ca un apartament foarte mare să nu strice media.
-    // Din 1–2 anunțuri o „medie” ar induce în eroare, deci o arătăm doar de la MIN_MEDIE anunțuri.
-    pretMp: apVanzare._count >= MIN_MEDIE && s.suprafata ? Math.round((s.pret ?? 0) / s.suprafata) : null,
-    chirieMedie: apChirie._count >= MIN_MEDIE ? Math.round(apChirie._avg.pret ?? 0) : null,
+    vanzare: randuri.filter((r) => r.tranzactie === "vanzare").length,
+    inchiriere: randuri.filter((r) => r.tranzactie === "inchiriere").length,
+    pretMp: ap && nAp("vanzare") >= MIN_MEDIE ? ap.pretMp : null,
+    chirieMedie: ap && nAp("inchiriere") >= MIN_MEDIE ? ap.chirie : null,
+    peTip,
   };
 }
 

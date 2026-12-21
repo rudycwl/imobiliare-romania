@@ -116,7 +116,7 @@ export default async function JudetPage({ params, searchParams }: Props) {
       <Filtre valori={sp} action={`/${j.slug}`} />
       <SalveazaCautarea filtre={curataFiltre({ ...sp, judet: j.slug, oras: undefined })} />
       <ListaAnunturi anunturi={anunturi} total={total} />
-      <SeoZona loc={numeZona(j)} s={s} breadcrumb={[{ name: "Acasă", url: SITE }, { name: j.nume, url: `${SITE}/${j.slug}` }]} />
+      <SeoZona loc={numeZona(j)} s={s} cale={`/${j.slug}`} breadcrumb={[{ name: "Acasă", url: SITE }, { name: j.nume, url: `${SITE}/${j.slug}` }]} />
     </>
   );
 }

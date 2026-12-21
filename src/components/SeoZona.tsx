@@ -36,8 +36,11 @@ export function SeoZona({
   s,
   breadcrumb,
   indice,
+  cale,
 }: {
   loc: string;
+  /** Pagina zonei („/cluj/cluj-napoca”), pentru linkurile din tabel spre anunțuri. */
+  cale?: string;
   s: Stat;
   breadcrumb: { name: string; url: string }[];
   /** Linkul spre prețurile pe cartiere (doar la orașe). */
@@ -64,6 +67,35 @@ export function SeoZona({
         {s.pretMp && <div><strong>{nr(s.pretMp)} €/m²</strong><span>preț mediu apartamente</span></div>}
         {s.chirieMedie && <div><strong>{nr(s.chirieMedie)} €</strong><span>chirie medie apartament</span></div>}
       </div>
+      {s.peTip.length > 0 && (
+        <div className="tabel-tipuri">
+          <h2>Prețuri pe tipuri de proprietate în {loc}</h2>
+          <div className="tabel-derulare">
+            <table>
+              <thead>
+                <tr><th rowSpan={2}>Tip proprietate</th><th colSpan={2}>De vânzare</th><th colSpan={3}>De închiriat</th></tr>
+                <tr><th>Anunțuri</th><th>Preț €/m²</th><th>Anunțuri</th><th>Chirie pe lună</th><th>€/m² pe lună</th></tr>
+              </thead>
+              <tbody>
+                {s.peTip.map((l) => (
+                  <tr key={l.tip}>
+                    <th scope="row">{l.eticheta}</th>
+                    <td>{l.vanzare && cale ? <Link href={`${cale}?tranzactie=vanzare&tip=${l.tip}`}>{nr(l.vanzare)}</Link> : nr(l.vanzare)}</td>
+                    <td>{l.pretMp ? `${nr(l.pretMp)} €` : "–"}</td>
+                    <td>{l.inchiriere && cale ? <Link href={`${cale}?tranzactie=inchiriere&tip=${l.tip}`}>{nr(l.inchiriere)}</Link> : nr(l.inchiriere)}</td>
+                    <td>{l.chirie ? `${nr(l.chirie)} €` : "–"}</td>
+                    <td>{l.chirieMp ? `${nr(l.chirieMp)} €` : "–"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="muted small">
+            Prețurile cerute în anunțurile active de pe CheiaMea. Arătăm valoarea din mijloc, ca un anunț foarte scump sau foarte ieftin să nu strice
+            rezultatul; „–” înseamnă mai puțin de 3 anunțuri.
+          </p>
+        </div>
+      )}
       {indice && (
         <p>
           <Link href={indice}>Vezi prețurile pe fiecare cartier din {loc} →</Link>
