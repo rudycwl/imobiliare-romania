@@ -1,0 +1,7 @@
+[Unit]
+Description=CheiaMea - un anunț postat automat pe Facebook și Instagram
+After=cheiamea.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'curl -fsS -m 300 -X POST -H "x-cheie: $(cat /etc/cheiamea/cheie-alerte)" http://127.0.0.1:3000/api/postari-sociale/automat'

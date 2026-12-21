@@ -1,0 +1,10 @@
+[Unit]
+Description=CheiaMea - postări automate cu anunțuri, la 11:00 și 18:30 (ora României)
+
+[Timer]
+OnCalendar=*-*-* 11:00:00 Europe/Bucharest
+OnCalendar=*-*-* 18:30:00 Europe/Bucharest
+Persistent=false
+
+[Install]
+WantedBy=timers.target
