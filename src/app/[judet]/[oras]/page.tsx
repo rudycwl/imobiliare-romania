@@ -67,6 +67,7 @@ export default async function OrasPage({ params, searchParams }: Props) {
         loc={o.nume}
         s={s}
         indice={`/indice-preturi/${j.slug}/${o.slug}`}
+        cale={`/${j.slug}/${o.slug}`}
         breadcrumb={[
           { name: "Acasă", url: SITE },
           { name: j.nume, url: `${SITE}/${j.slug}` },

@@ -993,3 +993,15 @@ a:hover .sageata { transform: translateX(4px); }
   .a2-populare { justify-content: center; }
 }
 @media (max-width: 760px) { .a2-erou h1 { text-wrap: balance; } }
+/* 21.12.2026 (Rudy): tabelul cu prețuri și chirii pe tipuri de proprietate, pe paginile de oraș și județ. */
+.tabel-tipuri { margin: 28px 0 8px; }
+.tabel-tipuri h2 { margin: 0 0 10px; }
+.tabel-derulare { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
+.tabel-tipuri table { width: 100%; border-collapse: collapse; font-size: .95rem; min-width: 560px; }
+.tabel-tipuri th, .tabel-tipuri td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+.tabel-tipuri thead th { background: rgba(249, 115, 22, .08); font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); text-align: center; }
+.tabel-tipuri tbody th { text-align: left; font-weight: 700; }
+.tabel-tipuri tbody tr:last-child th, .tabel-tipuri tbody tr:last-child td { border-bottom: 0; }
+.tabel-tipuri tbody td:nth-child(3), .tabel-tipuri tbody td:nth-child(5) { font-weight: 700; color: #ea580c; }
+.tabel-tipuri tbody td:nth-child(4) { border-left: 2px solid var(--border); }
+.tabel-tipuri thead tr:first-child th:nth-child(3) { border-left: 2px solid var(--border); }
