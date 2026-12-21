@@ -1,0 +1,9 @@
+[Unit]
+Description=CheiaMea - carusel cu anunțurile săptămânii, duminica la 12:00 (ora României)
+
+[Timer]
+OnCalendar=Sun *-*-* 12:00:00 Europe/Bucharest
+Persistent=false
+
+[Install]
+WantedBy=timers.target

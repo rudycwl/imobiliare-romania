@@ -36,3 +36,32 @@ export function textPostare(a: AnuntPostare, retea: "facebook" | "instagram", si
 export function alegeAnunt<T extends { id: number; proprietarId: string }>(candidati: T[], proprietariRecenti: string[]): T | null {
   return candidati.find((c) => !proprietariRecenti.includes(c.proprietarId)) ?? candidati[0] ?? null;
 }
+
+/** Caruselul de duminică: cel mult `max` anunțuri, câte unul de la fiecare proprietar pe rând (nu 10 de la aceeași agenție). */
+export function alegeCarusel<T extends { proprietarId: string }>(candidati: T[], max = 10): T[] {
+  const pe = new Map<string, T[]>();
+  for (const c of candidati) pe.set(c.proprietarId, [...(pe.get(c.proprietarId) ?? []), c]);
+  const cozi = [...pe.values()];
+  const ales: T[] = [];
+  for (let i = 0; ales.length < max && cozi.some((q) => q.length > i); i++) for (const q of cozi) if (q[i] && ales.length < max) ales.push(q[i]);
+  return ales;
+}
+
+/** Textul caruselului: un rând pe anunț. Pe Facebook cu linkuri, pe Instagram cu numărul anunțului. */
+export function textCarusel(lista: AnuntPostare[], retea: "facebook" | "instagram", site: string): string {
+  const nrf = (n: number) => new Intl.NumberFormat("ro-RO").format(n);
+  const rand = (a: AnuntPostare, i: number) => {
+    const tip = TIPURI[a.tip as keyof typeof TIPURI] ?? a.tip;
+    const pret = `${nrf(a.pret)} €${a.tranzactie === "inchiriere" ? "/lună" : ""}`;
+    return `${i + 1}. ${tip}, ${a.numeOras} – ${pret}` + (retea === "facebook" ? ` 👉 ${site}/anunt/${a.id}` : ` (#${a.id})`);
+  };
+  return [
+    "🗝️ Anunțurile noi ale săptămânii pe CheiaMea",
+    "",
+    ...lista.map(rand),
+    "",
+    retea === "facebook" ? `Toate anunțurile: ${site}/cautare?utm_source=facebook&utm_medium=social&utm_campaign=carusel-saptamanal` : "Toate anunțurile pe cheiamea.ro (link în bio)",
+    "",
+    "#cheiamea #imobiliare #anunturiimobiliare #apartamente #case",
+  ].join("\n");
+}

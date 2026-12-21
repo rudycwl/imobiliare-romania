@@ -4,7 +4,7 @@ import { activ } from "./anunturi";
 import { adresaSite } from "./email";
 import { getOras } from "./geo";
 import { inregistreazaPostare } from "./postari-sociale";
-import { alegeAnunt, textPostare, type AnuntPostare } from "./postare-text";
+import { alegeAnunt, alegeCarusel, textCarusel, textPostare, type AnuntPostare } from "./postare-text";
 
 // 21.12.2026 (Rudy): anunțurile din site se postează singure pe pagina de Facebook CheiaMea și pe Instagram @cheiamea.ro,
 // direct de pe server (timerul cheiamea-postari, de 2 ori pe zi), fără sarcini Claude. Fiecare postare se înregistrează,
@@ -78,6 +78,59 @@ export async function posteazaUrmatorul({ simulare = false } = {}): Promise<Rezu
     const { permalink } = await graph(m.id, "GET", { fields: "permalink" });
     rez.instagram = permalink;
     if (permalink) await inregistreazaPostare({ anuntId: a.id, retea: "instagram", url: permalink });
+  } catch (e: any) {
+    rez.erori.push(String(e.message ?? e));
+  }
+  return rez;
+}
+
+// 21.12.2026 (Rudy: „la sfârșit de săptămână trebuie făcut un soi de carusel cu anunțurile din săptămâna ce a trecut”):
+// duminică la 12:00, un carusel cu cel mult 10 anunțuri publicate în ultimele 7 zile (proprietari diferiți), pe FB și IG.
+export async function posteazaCarusel({ simulare = false } = {}): Promise<RezultatAutomat & { anunturi?: number[] }> {
+  const rows = await db.anunt.findMany({
+    where: { ...activ(), poze: { some: {} }, publicatLa: { gte: new Date(Date.now() - 7 * 864e5) } },
+    orderBy: [{ publicatLa: "desc" }, { id: "desc" }],
+    take: 300,
+    select: { id: true, titlu: true, tranzactie: true, tip: true, pret: true, suprafata: true, camere: true, judet: true, oras: true, zona: true, proprietarId: true },
+  });
+  const lista = alegeCarusel(rows.map((r) => ({ ...r, numeOras: getOras(r.judet, r.oras)?.nume ?? r.oras })), 10);
+  if (lista.length < 2) return { erori: ["prea puține anunțuri noi săptămâna asta pentru carusel"] };
+  const site = adresaSite();
+  const img = (id: number) => `${site}/api/postari-sociale/imagine/${id}`;
+  const fb = textCarusel(lista, "facebook", site);
+  const ig = textCarusel(lista, "instagram", site);
+  const ids = lista.map((a) => a.id);
+  if (simulare) return { anunturi: ids, erori: [], simulare: { facebook: fb, instagram: ig, imagine: img(ids[0]) } };
+  if (!process.env.META_TOKEN?.trim()) return { anunturi: ids, erori: ["META_TOKEN nu e setat în pagina de configurare"] };
+  const pagina = process.env.META_PAGINA_ID?.trim() || PAGINA_IMPLICITA;
+  const rez: RezultatAutomat & { anunturi?: number[] } = { anunturi: ids, erori: [] };
+  try {
+    const foto: string[] = [];
+    for (const id of ids) foto.push((await graph(`${pagina}/photos`, "POST", { url: img(id), published: "false" })).id);
+    const param: Record<string, string> = { message: fb };
+    foto.forEach((f, i) => (param[`attached_media[${i}]`] = JSON.stringify({ media_fbid: f })));
+    const p = await graph(`${pagina}/feed`, "POST", param);
+    rez.facebook = `https://www.facebook.com/${pagina}/posts/${String(p.id).split("_").pop()}`;
+    for (const id of ids) await inregistreazaPostare({ anuntId: id, retea: "facebook", url: rez.facebook });
+  } catch (e: any) {
+    rez.erori.push(String(e.message ?? e));
+  }
+  try {
+    const { instagram_business_account: cont } = await graph(pagina, "GET", { fields: "instagram_business_account" });
+    if (!cont?.id) throw new Error("pagina nu are cont Instagram de firmă legat");
+    const copii: string[] = [];
+    for (const id of ids) copii.push((await graph(`${cont.id}/media`, "POST", { image_url: img(id), is_carousel_item: "true" })).id);
+    const c = await graph(`${cont.id}/media`, "POST", { media_type: "CAROUSEL", children: copii.join(","), caption: ig });
+    for (let i = 0; i < 20; i++) {
+      const s = await graph(c.id, "GET", { fields: "status_code" });
+      if (s.status_code === "FINISHED") break;
+      if (s.status_code === "ERROR") throw new Error("Instagram a respins caruselul");
+      await asteapta(3000);
+    }
+    const m = await graph(`${cont.id}/media_publish`, "POST", { creation_id: c.id });
+    const { permalink } = await graph(m.id, "GET", { fields: "permalink" });
+    rez.instagram = permalink;
+    if (permalink) for (const id of ids) await inregistreazaPostare({ anuntId: id, retea: "instagram", url: permalink });
   } catch (e: any) {
     rez.erori.push(String(e.message ?? e));
   }

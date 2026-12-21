@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { alegeAnunt, textPostare } from "../src/lib/postare-text";
+import { alegeAnunt, alegeCarusel, textPostare } from "../src/lib/postare-text";
 
 const a = { id: 1612, titlu: "Apartament 2 camere, renovat", tranzactie: "inchiriere", tip: "apartament", pret: 450, suprafata: 52, camere: 2, oras: "cluj-napoca", zona: "Mărăști", numeOras: "Cluj-Napoca", proprietarId: "p1" };
 
@@ -26,4 +26,11 @@ test("alegerea: sare peste proprietarii postați recent, altfel ia cel mai nou",
   assert.equal(alegeAnunt(c, ["x"])?.id, 2);
   assert.equal(alegeAnunt(c, ["x", "y"])?.id, 3);
   assert.equal(alegeAnunt([], []), null);
+});
+
+test("caruselul: cel mult 10, câte unul de la fiecare proprietar pe rând", () => {
+  const c = [...Array(8)].map((_, i) => ({ id: i, proprietarId: "agentie" })).concat([{ id: 100, proprietarId: "pf1" }, { id: 101, proprietarId: "pf2" }]);
+  const r = alegeCarusel(c, 4);
+  assert.deepEqual(r.map((x) => x.id), [0, 100, 101, 1]);
+  assert.equal(alegeCarusel(c).length, 10);
 });
