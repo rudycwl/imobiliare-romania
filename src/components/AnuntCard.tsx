@@ -29,14 +29,14 @@ export function AnuntCard({ a, curs = null }: { a: AnuntCuProprietar; curs?: num
   );
 }
 
-export async function ListaAnunturi({ anunturi, total }: { anunturi: AnuntCuProprietar[]; total?: number }) {
+export async function ListaAnunturi({ anunturi, total, de = 1 }: { anunturi: AnuntCuProprietar[]; total?: number; de?: number }) {
   if (!anunturi.length) return <p className="muted">Niciun anunț nu corespunde filtrelor.</p>;
   const curs = await cursEuro();
   const n = total ?? anunturi.length;
   return (
     <>
       <p className="muted">
-        {textAnunturi(n, n === 1 ? "găsit" : "găsite")}{n > anunturi.length ? `, primele ${anunturi.length} afișate` : ""}
+        {textAnunturi(n, n === 1 ? "găsit" : "găsite")}{de > 1 ? `, afișate ${de}–${de + anunturi.length - 1}` : n > anunturi.length ? `, primele ${anunturi.length} afișate` : ""}
       </p>
       <div className="grid">
         {anunturi.map((a) => (

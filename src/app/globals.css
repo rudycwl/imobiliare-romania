@@ -982,3 +982,5 @@ a:hover .sageata { transform: translateX(4px); }
 .date-agent { min-width: 0; flex: 1; }
 .butoane-agent { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .butoane-agent .buton, .butoane-agent button { padding: 8px 14px; font-size: .9rem; }
+.paginare a[rel] { font-weight: 600; }
+@media (max-width: 600px) { .paginare { justify-content: center; } .paginare a { min-width: 2.6em; padding: 9px 10px; } }
