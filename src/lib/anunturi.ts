@@ -108,7 +108,8 @@ function unde(f: Filtre): Prisma.AnuntWhereInput {
 
 /** Întoarce primele anunțuri care corespund filtrelor și numărul lor total. Promovatele (Top în oraș,
  * prima pagină a județului) vin primele, doar la ordonarea implicită. */
-export async function cautaAnunturi(f: Filtre, limita = LIMITA) {
+/** `pagina` (de la 1): pentru listele fără anunțuri promovate sus, ca profilul agenției. */
+export async function cautaAnunturi(f: Filtre, limita = LIMITA, pagina = 1) {
   await ruleazaReactualizari();
   const where = unde(f);
   const ordini: Record<string, Prisma.AnuntOrderByWithRelationInput[]> = {
@@ -127,6 +128,7 @@ export async function cautaAnunturi(f: Filtre, limita = LIMITA) {
       where: promovate.length ? { AND: [where, { id: { notIn: promovate.map((a) => a.id) } }] } : where,
       orderBy,
       take: limita - promovate.length,
+      skip: promovate.length ? 0 : (Math.max(1, pagina) - 1) * limita,
       include: cuProprietar,
     }),
     db.anunt.count({ where }),

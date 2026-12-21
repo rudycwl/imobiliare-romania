@@ -1,11 +1,6 @@
-import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { Vanzator } from "@/components/Vanzator";
-import { ListaAnunturi } from "@/components/AnuntCard";
-import { cautaAnunturi } from "@/lib/anunturi";
-import { getJudet, getOras } from "@/lib/geo";
 import { getAgentie } from "@/lib/utilizatori";
+import { ProfilAgentie } from "./ProfilAgentie";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -22,18 +17,5 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function AgentiePage({ params }: Props) {
-  const a = await getAgentie((await params).slug);
-  if (!a) notFound();
-  const { anunturi, total } = await cautaAnunturi({ proprietar: a.id });
-  return (
-    <>
-      <Breadcrumbs items={[{ href: "/agentii", label: "Agenții" }, { label: a.nume }]} />
-      <h1 className="ascuns-vizual">{a.nume}</h1>
-      <Vanzator u={a} />
-      <p className="muted">
-        {getOras(a.judet, a.oras)?.nume}, {getJudet(a.judet)?.nume} · Tel. {a.telefon}
-      </p>
-      <ListaAnunturi anunturi={anunturi} total={total} />
-    </>
-  );
+  return <ProfilAgentie slug={(await params).slug} pagina={1} />;
 }
