@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { Inter } from "next/font/google";
 import "./globals.css";
+import { CHEIE_REINCARCARE, eEroareVersiuneVeche, poateReincarca } from "@/lib/versiune-noua";
 
 const inter = Inter({ subsets: ["latin", "latin-ext"], display: "swap", variable: "--font-inter" });
 
@@ -14,6 +15,16 @@ const inter = Inter({ subsets: ["latin", "latin-ext"], display: "swap", variable
  */
 export default function EroareGlobala({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
+    // După o publicare: pagina deschisă cere fișiere din versiunea veche → o reîncărcăm o dată, fără să raportăm.
+    if (eEroareVersiuneVeche(error)) {
+      try {
+        if (poateReincarca(sessionStorage.getItem(CHEIE_REINCARCARE), Date.now())) {
+          sessionStorage.setItem(CHEIE_REINCARCARE, String(Date.now()));
+          location.reload();
+          return;
+        }
+      } catch {}
+    }
     // Erorile de pe server (au digest) le-a raportat deja serverul, cu detalii complete.
     if (error.digest) return;
     fetch("/api/eroare", {
