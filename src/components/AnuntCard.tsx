@@ -29,8 +29,8 @@ export function AnuntCard({ a, curs = null }: { a: AnuntCuProprietar; curs?: num
   );
 }
 
-export async function ListaAnunturi({ anunturi, total, de = 1 }: { anunturi: AnuntCuProprietar[]; total?: number; de?: number }) {
-  if (!anunturi.length) return <p className="muted">Niciun anunț nu corespunde filtrelor.</p>;
+export async function ListaAnunturi({ anunturi, total, de = 1, gol }: { anunturi: AnuntCuProprietar[]; total?: number; de?: number; gol?: string }) {
+  if (!anunturi.length) return <p className="muted">{gol ?? "Niciun anunț nu corespunde filtrelor."}</p>;
   const curs = await cursEuro();
   const n = total ?? anunturi.length;
   return (

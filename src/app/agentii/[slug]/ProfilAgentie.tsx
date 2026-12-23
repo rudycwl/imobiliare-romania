@@ -28,7 +28,7 @@ export async function ProfilAgentie({ slug, pagina }: { slug: string; pagina: nu
       <p className="muted">
         {getOras(a.judet, a.oras)?.nume}, {getJudet(a.judet)?.nume} · Tel. {a.telefon}
       </p>
-      <ListaAnunturi anunturi={anunturi} total={total} de={(pagina - 1) * PE_PAGINA + 1} />
+      <ListaAnunturi anunturi={anunturi} total={total} de={(pagina - 1) * PE_PAGINA + 1} gol="Agenția nu are încă anunțuri publicate." />
       <Paginare pagina={pagina} pagini={pagini} link={(p) => linkPagina(slug, p)} />
     </>
   );

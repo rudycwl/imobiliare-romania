@@ -2,6 +2,7 @@ import { JUDETE } from "@/modules/judete";
 import { slugify } from "./etichete";
 import { numarFeed, potrivire, TIP, TRANZ, type RandFeed } from "./feed-xml";
 import { anuntDinPaginaCrm, CDN_POZE, estePaginaCrm, LINK_IMMOFLUX, LINK_REBS } from "./import-site-crm";
+import { anuntDinPaginaHouzez, estePaginaHouzez, LINK_HOUZEZ } from "./import-site-houzez";
 import { caracteristiciDinDescriere, caracteristiciDinRand, stareDedusa, valoriCaracteristici } from "./caracteristici";
 import { areCamp } from "./caracteristici-liste";
 
@@ -181,6 +182,8 @@ export function anuntDinPagina(html: string, url: string, opt: OptiuniPagina = {
   try {
     const cale = new URL(url).pathname;
     if ((LINK_REBS.test(cale) || LINK_IMMOFLUX.test(cale)) && estePaginaCrm(html)) return anuntDinPaginaCrm(html, url, opt);
+    // 23.12.2026: tema WordPress Houzez (cartier-rhm.ro, bisimobiliare.ro).
+    if (LINK_HOUZEZ.test(cale) && estePaginaHouzez(html)) return anuntDinPaginaHouzez(html, url, opt);
   } catch {
     /* url invalid: continuă ca înainte */
   }
@@ -317,7 +320,7 @@ export function esteLinkAnuntAgentie(raw: string): boolean {
   try {
     const u = new URL(raw.trim());
     if (u.protocol !== "https:" && u.protocol !== "http:") return false;
-    if (LINK_REBS.test(u.pathname) || LINK_IMMOFLUX.test(u.pathname)) return true;
+    if (LINK_REBS.test(u.pathname) || LINK_IMMOFLUX.test(u.pathname) || LINK_HOUZEZ.test(u.pathname)) return true;
     return /^\/[a-z0-9-]+-\d+\.html$/i.test(u.pathname) && !/^\/(oferte-)?agent/i.test(u.pathname);
   } catch {
     return false;
