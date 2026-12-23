@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { cheieBuna } from "@/lib/cheie-erp";
+import { raportAnunturiNoi, type RandZi } from "@/lib/raport-anunturi-noi";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +20,7 @@ export async function GET(req: NextRequest) {
   const de = p && !Number.isNaN(Date.parse(p)) ? new Date(p) : new Date(0);
   const acum = new Date();
 
-  const [comenzi, facturi, utilizatori, toateId, idComenzi, idFacturi, pePeTip, anunturiActive, anunturiVerificare, vizite30] = await Promise.all([
+  const [comenzi, facturi, utilizatori, toateId, idComenzi, idFacturi, pePeTip, anunturiActive, anunturiVerificare, vizite30, noiPeZile] = await Promise.all([
     db.comanda.findMany({
       where: { OR: [{ creatLa: { gte: de } }, { platitaLa: { gte: de } }, { actualizatLa: { gte: de } }] },
       orderBy: { creatLa: "asc" },
@@ -44,6 +45,15 @@ export async function GET(req: NextRequest) {
     db.anunt.count({ where: { moderare: "ok", expiraLa: { gt: acum } } }),
     db.anunt.count({ where: { moderare: "verificare" } }),
     db.vizita.count({ where: { creatLa: { gte: new Date(acum.getTime() - 30 * ZI) }, robot: false } }),
+    // Anunțurile noi pe zile (ora României), pe tipul contului și import automat / adăugat de mână; 31 de zile ca să prindem ziua întreagă.
+    // publicatLa e TIMESTAMP(3) fără fus orar, în UTC (Prisma).
+    db.$queryRaw<RandZi[]>`
+      SELECT to_char((a."publicatLa" AT TIME ZONE 'UTC') AT TIME ZONE 'Europe/Bucharest', 'YYYY-MM-DD') AS zi,
+             u.tip AS tip, (a."externId" IS NOT NULL) AS importat, count(*)::int AS n,
+             (count(*) FILTER (WHERE a.moderare = 'ok' AND a."expiraLa" > ${acum}))::int AS active
+      FROM "Anunt" a JOIN "Utilizator" u ON u.id = a."proprietarId"
+      WHERE a."publicatLa" >= ${new Date(acum.getTime() - 31 * ZI)}
+      GROUP BY 1, 2, 3`,
   ]);
 
   return NextResponse.json({
@@ -53,6 +63,7 @@ export async function GET(req: NextRequest) {
       anunturiActive,
       anunturiVerificare,
       vizite30,
+      anunturiNoi: raportAnunturiNoi(noiPeZile, acum),
     },
     comenzi: comenzi.map((c) => ({
       id: c.id, creatLa: c.creatLa, platitaLa: c.platitaLa, tip: c.tip, produs: c.produs, descriere: c.descriere, anual: c.anual,
