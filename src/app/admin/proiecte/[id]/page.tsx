@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { cerePanou } from "@/lib/panou";
-import { MAX_POZE_PROIECT } from "@/lib/proiecte";
+import { conturiDezvoltator, MAX_POZE_PROIECT } from "@/lib/proiecte";
 import { unitatiDinJson, unitatiInText } from "@/lib/proiecte-unitati";
 import { stocareConfigurata, urlPublic } from "@/lib/stocare";
 import { facePrimaActiune, stergePozaActiune } from "../actiuni";
@@ -22,6 +22,7 @@ export default async function EditeazaProiectPage({ params, searchParams }: { pa
   const p = Number.isInteger(id) ? await db.proiect.findUnique({ where: { id } }) : null;
   if (!p) notFound();
   const { nou } = await searchParams;
+  const conturi = await conturiDezvoltator();
   return (
     <div className="ingust" style={{ maxWidth: 820 }}>
       <p><Link href="/admin/proiecte">← Toate proiectele</Link></p>
@@ -75,7 +76,9 @@ export default async function EditeazaProiectPage({ params, searchParams }: { pa
           termenFinalizare: p.termenFinalizare ?? "",
           activ: p.activ,
           gratuitPanaLa: dataInput(p.gratuitPanaLa),
+          utilizatorId: p.utilizatorId ?? "",
         }}
+        conturi={conturi}
       />
     </div>
   );

@@ -24,9 +24,13 @@ export type ValoriProiect = {
   termenFinalizare: string;
   activ: boolean;
   gratuitPanaLa: string;
+  utilizatorId: string;
 };
 
-export function FormularProiect({ v }: { v: ValoriProiect }) {
+/** Conturile de dezvoltator, pentru legarea proiectului de contul în care clientul își vede pagina. */
+export type ContDezvoltator = { id: string; nume: string };
+
+export function FormularProiect({ v, conturi }: { v: ValoriProiect; conturi: ContDezvoltator[] }) {
   const [stare, actiune, inLucru] = useActionState(salveazaProiect, undefined);
   return (
     // Trimis fără resetarea automată a formularului (React 19), ca la o eroare să nu se piardă ce s-a scris.
@@ -49,6 +53,14 @@ export function FormularProiect({ v }: { v: ValoriProiect }) {
           <input name="dezvoltator" defaultValue={v.dezvoltator} maxLength={120} required placeholder="ex.: Exemplu Construct SRL" />
         </label>
       </div>
+      <label>
+        Contul dezvoltatorului
+        <select name="utilizatorId" defaultValue={v.utilizatorId}>
+          <option value="">Fără cont legat</option>
+          {conturi.map((c) => <option key={c.id} value={c.id}>{c.nume}</option>)}
+        </select>
+        <span className="muted small">Clientul își vede pagina în „Contul meu”. Apar doar conturile de tip Dezvoltator.</span>
+      </label>
       <label>
         Adresa paginii (slug)
         <input name="slug" defaultValue={v.slug} maxLength={100} placeholder="se completează din nume dacă rămâne gol" />

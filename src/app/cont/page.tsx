@@ -10,6 +10,7 @@ import { formatData } from "@/lib/fondatori";
 import { db } from "@/lib/db";
 import { opresteActualizareSite, pornesteActualizareSite, prelungeste, retrage, retrimiteConfirmare, stergeDefinitiv, stergeToateExpirate } from "./actiuni";
 import { CadruCont } from "./CadruCont";
+import { ProiecteleMele } from "./ProiecteleMele";
 import { formatPret } from "@/lib/etichete";
 import { credite } from "@/lib/abonamente";
 import { ANUNTURI_GRATUITE, ZILE_VALABILITATE } from "@/lib/tarife";
@@ -119,6 +120,8 @@ export default async function ContPage({ searchParams }: { searchParams: Promise
           {u.fondator ? ", apoi ai 50% reducere permanent cât rămâi abonat." : "."}
         </p>
       )}
+
+      {u.tip === "dezvoltator" && <ProiecteleMele id={u.id} />}
 
       <div className="cifre-cont">
         <div><strong>{active}{limita !== null && <span className="muted small"> din {limita}</span>}</strong><span className="muted small">anunțuri active</span></div>

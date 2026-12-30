@@ -37,3 +37,10 @@ export async function stergePozaProiect(id: number, cheie: string) {
   await db.proiect.update({ where: { id }, data: { poze: p.poze.filter((c) => c !== cheie) } });
   await stergeObiect(cheie).catch((e) => console.error("Stocare", e));
 }
+
+/** Conturile de dezvoltator, pentru lista din formularul de proiect. */
+export const conturiDezvoltator = () =>
+  db.utilizator.findMany({ where: { tip: "dezvoltator", stersLa: null }, orderBy: { nume: "asc" }, select: { id: true, nume: true } });
+
+/** Paginile de proiect ale unui dezvoltator, pentru „Contul meu” (inclusiv cele oprite). */
+export const proiecteCont = (utilizatorId: string) => db.proiect.findMany({ where: { utilizatorId }, orderBy: { creatLa: "desc" } });
