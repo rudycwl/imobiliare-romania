@@ -31,6 +31,7 @@ function reimprospateaza(p: { slug: string; judet: string }, slugVechi?: string)
   if (slugVechi && slugVechi !== p.slug) revalidatePath(`/proiecte/${slugVechi}`);
   revalidatePath(`/${p.judet}`);
   revalidatePath("/sitemap.xml");
+  revalidatePath("/cont");
 }
 
 /** Creează sau modifică un proiect (câmpul ascuns „id” lipsește la creare). */
@@ -60,6 +61,10 @@ export async function salveazaProiect(_: StareProiect, f: FormData): Promise<Sta
   const gratuitPanaLa = gratuitText ? new Date(`${gratuitText}T23:59:59+02:00`) : finalGratuit(new Date(), LUNI_GRATUITE_PROIECT);
   if (Number.isNaN(gratuitPanaLa.getTime())) return { eroare: "Data de final a perioadei gratuite nu e validă." };
 
+  const cont = optional(f, "utilizatorId", 60);
+  if (cont && !(await db.utilizator.findFirst({ where: { id: cont, tip: "dezvoltator", stersLa: null }, select: { id: true } })))
+    return { eroare: "Contul ales nu e un cont de dezvoltator." };
+
   const altul = await db.proiect.findUnique({ where: { slug }, select: { id: true } });
   if (altul && altul.id !== id) return { eroare: `Adresa /proiecte/${slug} e deja folosită de alt proiect. Alege alt slug.` };
 
@@ -81,6 +86,7 @@ export async function salveazaProiect(_: StareProiect, f: FormData): Promise<Sta
     termenFinalizare: optional(f, "termenFinalizare", 80),
     activ: f.get("activ") === "on",
     gratuitPanaLa,
+    utilizatorId: cont,
   };
   if (id) {
     const vechi = await db.proiect.findUnique({ where: { id }, select: { slug: true, judet: true } });

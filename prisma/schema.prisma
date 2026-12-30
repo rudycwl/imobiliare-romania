@@ -75,6 +75,7 @@ model Utilizator {
   crediteReincarcareLa DateTime?
   anunturi             Anunt[]
   linkuriIgnorate      LinkIgnorat[]
+  proiecte             Proiect[]
   sesiuni              Sesiune[]
   invitatie            InvitatieAgentie?
   facturi              Factura[]
@@ -495,6 +496,11 @@ model Proiect {
   gratuitPanaLa    DateTime @default(dbgenerated("(now() + '3 months'::interval)"))
   creatLa          DateTime @default(now())
 
+  /// Contul dezvoltatorului, ca să-și vadă pagina în „Contul meu” (30.12.2026); null = nelegat de un cont.
+  utilizatorId String?
+  utilizator   Utilizator? @relation(fields: [utilizatorId], references: [id], onDelete: SetNull)
+
+  @@index([utilizatorId])
   @@index([activ, judet])
 }
 

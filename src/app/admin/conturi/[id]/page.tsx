@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { PozeAgenti } from "@/components/agenti/PozeAgenti";
 import { AgentPeAnunt } from "./AgentPeAnunt";
 import { CheieImport } from "./CheieImport";
+import { MutaTip } from "./MutaTip";
 
 export const metadata: Metadata = { title: "Anunțurile contului", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -86,6 +87,7 @@ export default async function AnunturiCont({
         {TIPURI[cont.tip] ?? cont.tip} · {cont.oras}, jud. {cont.judet} · {cont.email ?? "fără email"} · {cont.telefon}
         {cont.tip === "agentie" && <> · <Link href={`/agentii/${cont.slug}`}>profil public</Link></>}
       </p>
+      {(cont.tip === "firma" || cont.tip === "dezvoltator") && <MutaTip key={cont.tip} id={cont.id} tip={cont.tip} />}
       {cont.tip === "agentie" && cont.agentieConfirmataLa && <CheieImport id={cont.id} areCheie={!!cont.apiCheieHash} />}
       {cont.tip === "agentie" && cont.agentieConfirmataLa && <AgentPeAnunt id={cont.id} pornit={cont.agentPeAnunt} />}
       {cont.tip === "agentie" && cont.agentieConfirmataLa && (
