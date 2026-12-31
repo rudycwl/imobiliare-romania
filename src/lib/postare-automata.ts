@@ -12,11 +12,25 @@ import { alegeAnunt, alegeCarusel, textCarusel, textPostare, type AnuntPostare }
 // Setări în pagina de configurare: META_TOKEN (obligatoriu), META_PAGINA_ID (implicit pagina CheiaMea).
 
 const GRAPH = "https://graph.facebook.com/v21.0";
-const PAGINA_IMPLICITA = "122112321081532828";
+const PAGINA_IMPLICITA = "1412711321906055";
+// Până la 31.12.2026 era salvat alt ID decât al paginii CheiaMea din Meta Business; nu s-a postat nimic.
+const PAGINA_GRESITA = "122112321081532828";
 
-async function graph(cale: string, metoda: "GET" | "POST", param: Record<string, string>) {
-  const token = process.env.META_TOKEN?.trim();
-  const p = new URLSearchParams({ ...param, access_token: token ?? "" });
+/** ID-ul paginii din configurare; valoarea veche, greșită, e înlocuită cu cea bună. */
+export function idPagina(): string {
+  const v = process.env.META_PAGINA_ID?.trim();
+  return v && v !== PAGINA_GRESITA ? v : PAGINA_IMPLICITA;
+}
+
+/** Pe pagină se postează cu tokenul paginii, luat cu tokenul utilizatorului de sistem din META_TOKEN. */
+async function accesPagina(pagina: string): Promise<{ token: string; instagram?: string }> {
+  const p = await graph(pagina, "GET", { fields: "access_token,instagram_business_account" }, process.env.META_TOKEN?.trim() ?? "");
+  if (!p.access_token) throw new Error("Meta nu dă acces la pagină: cheia are nevoie și de pages_show_list și business_management");
+  return { token: p.access_token, instagram: p.instagram_business_account?.id };
+}
+
+async function graph(cale: string, metoda: "GET" | "POST", param: Record<string, string>, token: string) {
+  const p = new URLSearchParams({ ...param, access_token: token });
   const r = await fetch(metoda === "GET" ? `${GRAPH}/${cale}?${p}` : `${GRAPH}/${cale}`, {
     method: metoda,
     ...(metoda === "POST" ? { body: p } : {}),
@@ -54,10 +68,16 @@ export async function posteazaUrmatorul({ simulare = false } = {}): Promise<Rezu
   if (simulare) return { anuntId: a.id, erori: [], simulare: { facebook: fb, instagram: ig, imagine } };
   if (!process.env.META_TOKEN?.trim()) return { anuntId: a.id, erori: ["META_TOKEN nu e setat în pagina de configurare"] };
 
-  const pagina = process.env.META_PAGINA_ID?.trim() || PAGINA_IMPLICITA;
+  const pagina = idPagina();
   const rez: RezultatAutomat = { anuntId: a.id, erori: [] };
+  let acces: Awaited<ReturnType<typeof accesPagina>>;
   try {
-    const p = await graph(`${pagina}/photos`, "POST", { url: imagine, caption: fb });
+    acces = await accesPagina(pagina);
+  } catch (e: any) {
+    return { ...rez, erori: [String(e.message ?? e)] };
+  }
+  try {
+    const p = await graph(`${pagina}/photos`, "POST", { url: imagine, caption: fb }, acces.token);
     const idPostare = String(p.post_id ?? `${pagina}_${p.id}`).split("_").pop();
     rez.facebook = `https://www.facebook.com/${pagina}/posts/${idPostare}`;
     await inregistreazaPostare({ anuntId: a.id, retea: "facebook", url: rez.facebook });
@@ -65,17 +85,17 @@ export async function posteazaUrmatorul({ simulare = false } = {}): Promise<Rezu
     rez.erori.push(String(e.message ?? e));
   }
   try {
-    const { instagram_business_account: cont } = await graph(pagina, "GET", { fields: "instagram_business_account" });
-    if (!cont?.id) throw new Error("pagina nu are cont Instagram de firmă legat");
-    const c = await graph(`${cont.id}/media`, "POST", { image_url: imagine, caption: ig });
+    const cont = { id: acces.instagram };
+    if (!cont.id) throw new Error("pagina nu are cont Instagram de firmă legat");
+    const c = await graph(`${cont.id}/media`, "POST", { image_url: imagine, caption: ig }, acces.token);
     for (let i = 0; i < 10; i++) {
-      const s = await graph(c.id, "GET", { fields: "status_code" });
+      const s = await graph(c.id, "GET", { fields: "status_code" }, acces.token);
       if (s.status_code === "FINISHED") break;
       if (s.status_code === "ERROR") throw new Error("Instagram a respins imaginea");
       await asteapta(3000);
     }
-    const m = await graph(`${cont.id}/media_publish`, "POST", { creation_id: c.id });
-    const { permalink } = await graph(m.id, "GET", { fields: "permalink" });
+    const m = await graph(`${cont.id}/media_publish`, "POST", { creation_id: c.id }, acces.token);
+    const { permalink } = await graph(m.id, "GET", { fields: "permalink" }, acces.token);
     rez.instagram = permalink;
     if (permalink) await inregistreazaPostare({ anuntId: a.id, retea: "instagram", url: permalink });
   } catch (e: any) {
@@ -102,33 +122,39 @@ export async function posteazaCarusel({ simulare = false } = {}): Promise<Rezult
   const ids = lista.map((a) => a.id);
   if (simulare) return { anunturi: ids, erori: [], simulare: { facebook: fb, instagram: ig, imagine: img(ids[0]) } };
   if (!process.env.META_TOKEN?.trim()) return { anunturi: ids, erori: ["META_TOKEN nu e setat în pagina de configurare"] };
-  const pagina = process.env.META_PAGINA_ID?.trim() || PAGINA_IMPLICITA;
+  const pagina = idPagina();
   const rez: RezultatAutomat & { anunturi?: number[] } = { anunturi: ids, erori: [] };
+  let acces: Awaited<ReturnType<typeof accesPagina>>;
+  try {
+    acces = await accesPagina(pagina);
+  } catch (e: any) {
+    return { ...rez, erori: [String(e.message ?? e)] };
+  }
   try {
     const foto: string[] = [];
-    for (const id of ids) foto.push((await graph(`${pagina}/photos`, "POST", { url: img(id), published: "false" })).id);
+    for (const id of ids) foto.push((await graph(`${pagina}/photos`, "POST", { url: img(id), published: "false" }, acces.token)).id);
     const param: Record<string, string> = { message: fb };
     foto.forEach((f, i) => (param[`attached_media[${i}]`] = JSON.stringify({ media_fbid: f })));
-    const p = await graph(`${pagina}/feed`, "POST", param);
+    const p = await graph(`${pagina}/feed`, "POST", param, acces.token);
     rez.facebook = `https://www.facebook.com/${pagina}/posts/${String(p.id).split("_").pop()}`;
     for (const id of ids) await inregistreazaPostare({ anuntId: id, retea: "facebook", url: rez.facebook });
   } catch (e: any) {
     rez.erori.push(String(e.message ?? e));
   }
   try {
-    const { instagram_business_account: cont } = await graph(pagina, "GET", { fields: "instagram_business_account" });
-    if (!cont?.id) throw new Error("pagina nu are cont Instagram de firmă legat");
+    const cont = { id: acces.instagram };
+    if (!cont.id) throw new Error("pagina nu are cont Instagram de firmă legat");
     const copii: string[] = [];
-    for (const id of ids) copii.push((await graph(`${cont.id}/media`, "POST", { image_url: img(id), is_carousel_item: "true" })).id);
-    const c = await graph(`${cont.id}/media`, "POST", { media_type: "CAROUSEL", children: copii.join(","), caption: ig });
+    for (const id of ids) copii.push((await graph(`${cont.id}/media`, "POST", { image_url: img(id), is_carousel_item: "true" }, acces.token)).id);
+    const c = await graph(`${cont.id}/media`, "POST", { media_type: "CAROUSEL", children: copii.join(","), caption: ig }, acces.token);
     for (let i = 0; i < 20; i++) {
-      const s = await graph(c.id, "GET", { fields: "status_code" });
+      const s = await graph(c.id, "GET", { fields: "status_code" }, acces.token);
       if (s.status_code === "FINISHED") break;
       if (s.status_code === "ERROR") throw new Error("Instagram a respins caruselul");
       await asteapta(3000);
     }
-    const m = await graph(`${cont.id}/media_publish`, "POST", { creation_id: c.id });
-    const { permalink } = await graph(m.id, "GET", { fields: "permalink" });
+    const m = await graph(`${cont.id}/media_publish`, "POST", { creation_id: c.id }, acces.token);
+    const { permalink } = await graph(m.id, "GET", { fields: "permalink" }, acces.token);
     rez.instagram = permalink;
     if (permalink) for (const id of ids) await inregistreazaPostare({ anuntId: id, retea: "instagram", url: permalink });
   } catch (e: any) {
