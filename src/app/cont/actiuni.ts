@@ -322,6 +322,11 @@ export async function prelungeste(f: FormData) {
   // Un anunț expirat redevine activ, deci contează la limită; unul încă activ se poate prelungi oricând.
   if (a.expiraLa <= new Date() && !(await poatePublica(u))) redirect("/cont?eroare=limita#anunturile-mele");
   await prelungesteAnunt(id, u.id);
+  if (f.get("inapoi") === "anunt") {
+    revalidatePath("/");
+    revalidatePath(`/anunt/${id}`);
+    redirect(`/anunt/${id}`);
+  }
   dupaSchimbare(u, id);
 }
 
